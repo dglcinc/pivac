@@ -108,8 +108,8 @@ stage on `W1/E` below it. The relevant settings, from the installation guide:
 | Dual fuel operation | NO / YES | YES; requires the C7089U1006 wired outdoor sensor |
 | Dual-fuel heat stages | 1 / 2 | 1, the boiler |
 | Zone thermostat type, per zone | HTPUMP-O, HTPUMP-B, CONVENTIONAL | CONVENTIONAL: the Prestige IAQ zones are wired as heat/cool thermostats and the panel does the changeover |
-| Dual fuel changeover | OT / OT+MULTISTG | OT+MULTISTG: by outdoor temperature, and a second-stage heat call also switches to the boiler for at least an hour |
-| OT balance temperature | 0 to 50 °F, default 30 | 30 °F since 2026-10-18; capacity sets it, and price holds the chiller cheaper to about 20 °F (§8) |
+| Dual fuel changeover | OT / OT+MULTISTG | OT, read on the panel 2026-11-14. OT+MULTISTG, where a second-stage heat call hands the panel to the boiler for at least an hour, needs compressor stages 2 (§8.1) |
+| OT balance temperature | 0 to 50 °F, default 30 | 35 °F since 2026-11-13. The panel's sensor reads about 1 °F above RedLink at night, so the handover comes near 34 °F RedLink, where the load meets the chiller's capacity (§8.1) |
 | Changeover delay | 15 to 180 min, default 30 | 30 |
 | Auto changeover delay | 15 / 20 / 30 min | 30, the arbitration when one zone calls heat and another cool in the same hour |
 | Emergency Heat | button on the panel | Forces the boiler regardless of outdoor temperature |
@@ -450,10 +450,96 @@ their rating, so capacity decides before price does. The week from 11 to 18 Octo
 balance at 35 °F, put every heat call on the chiller. The night of the 17th fell to 38 °F, and
 from 01:00 to 08:00 the compressor ran 75 to 87 % of each hour for 49 to 61 kBTU/h, the first
 defrosts on record among them, with no room below its setpoint. Overall COP was 2.94 at 33 to
-36 °F ambient and 3.12 at 36 to 39 °F, so the chiller stays cheaper than gas down to about 20 °F,
-while the load, growing 2.6 % per °F, meets full duty near 30 to 32 °F. The panel offers 30 °F
-and not 32, so the balance is 30 °F since 18 October. Return it to 35 °F if an hour runs above
-95 % duty or a room falls 1 °F below its setpoint overnight.
+36 °F ambient and 3.12 at 36 to 39 °F. §8.1 measures the cutover from the November record.
+
+### 8.1 The cutover from the cold running of November 2026
+
+The balance point belongs at 35 °F on the panel. The load meets the chiller's capacity at 32 to
+34 °F on RedLink, and the panel's outdoor sensor reads about 1 °F above RedLink at night, so 35 °F
+hands over near 34 °F. The panel's next setting, 30 °F, hands over near 29 °F, below capacity.
+Price holds the chiller cheaper than gas to about 27 °F and does not set the cutover.
+
+The record from the 46 °C target (29 October 2026, 13:00 EDT) to 14 November 08:00 EST holds 272
+hours with the panel in heat mode all hour and no boiler call. Heat is the chiller's water side,
+flow × (205 − 281) for 25 % PG at 1.02 kg/L and 3.85 kJ/kg·K; power is the Emporia `chiltrix`
+circuit, so COP includes the fan, controls and defrost. Hours are grouped by their mean RedLink
+outdoor temperature, which reads about 3 °F above the Chiltrix's own sensor (register 202) while
+the unit runs. `scripts/chiltrix-heat-by-outdoor.py` produces the table from the per-minute export
+of `scripts/chiltrix-heat-fetch.sh`.
+
+| Outdoor | Hours | Heat delivered | Power | COP | Duty |
+|---|---|---|---|---|---|
+| 34–36 °F | 4 | 49 kBTU/h | 4.8 kW | 3.0 | 89 % |
+| 36–38 °F | 11 | 45 | 4.1 | 3.2 | 91 % |
+| 38–40 °F | 12 | 40 | 3.5 | 3.4 | 80 % |
+| 40–44 °F | 13 | 35 | 3.0 | 3.4 | 71 % |
+| 44–48 °F | 59 | 28 | 2.3 | 3.6 | 56 % |
+| 50–54 °F | 61 | 18 | 1.4 | 3.8 | 39 % |
+
+The night of 13 to 14 November held the record's coldest hours. RedLink read 36 to 37 °F until
+05:00 and 34 °F at 07:00. After the 17:36 restart from the day's P4 lockout, the compressor ran
+in stretches of 33 to 83 minutes with 7 to 10 minute gaps, at 75 to 79 Hz, with seven 4 to
+5 minute defrosts at 65 Hz. The hours at 37 °F ran 93 to 100 % duty for 40 to 55 kBTU/h, and the
+06:00 hour at 34.4 °F gave 63 kBTU/h at 98 %. No room fell below its heat setpoint, and the upper
+tank cycled between 105 and 124 °F, dipping to 95 °F in a defrost and recovering each time.
+
+Capacity sets the cutover. The load grows about 1.9 kBTU/h for each °F colder, to about
+54 kBTU/h at 32 °F and 58 kBTU/h at 30 °F, against 50 to 60 kBTU/h of full output at 34 to 37 °F.
+The two meet near 32 to 34 °F. Below that the rooms can slip on the coldest hours, which is an
+extrapolation until an hour below 34 °F is on record.
+
+The panel reads its own outdoor sensor, a C7089U1006, which nothing logs. Checkout step 1 shows it
+(`OT SENSOR VAL`), and that step turns every relay off, so read it between compressor runs. On
+14 November at 09:30 EST it read 41 °F against RedLink's 39 °F and 40.9 °F on the Chiltrix's
+register 202 with the compressor off. Register 202 with the compressor off for 20 minutes or more
+is therefore the logged stand-in for the panel: over 1,253 such night minutes (20:00 to 06:00,
+29 October to 14 November) it reads 1.0 °F above RedLink, sd 1.1 °F. In daylight sun on the unit
+spreads the difference to sd 3.3 °F, and with the compressor running the coil's air pulls it about
+3 °F below RedLink. The night of 13 November, RedLink's 34 °F low at 07:00 was about 35 to 36 °F
+at the panel, and the panel made no boiler call. The boiler's own outdoor sensor reads 7 to 8 °F
+above RedLink at night and 1 to 4 °F by day, which is its location; it plays no part here.
+
+Price does not. At 35 °F, COP 3.0 makes 100 kBTU cost $1.80 on the chiller against $2.24 on gas,
+about $5 a day saved. COP falls about 0.08 per °F, so it reaches the 2.4 break-even near 27 °F;
+defrost near freezing may bring that warmer.
+
+Judge the setting by the rooms and the tank, never by duty. Raise the balance to 40 °F if a room
+falls 1 °F below its setpoint overnight, or the upper tank stays under 105 °F outside a defrost.
+Five hours of the night of 13 November ran above 95 % duty with every room held, so a duty test
+would have handed the boiler a night the chiller carried for less.
+
+A latched lockout above the balance point leaves the house on the tank. The panel calls the boiler
+only below the balance point, so a P4 or double P1 that latches above it stops all heat until a
+breaker power cycle. On 7 November the lockout of 21:07 EST left the great room 3 °F and the
+master bedroom and kitchen 2 °F below setpoint for up to 131 minutes, with `BLR` open throughout.
+The P4 trips of 13 November came at 28.0 to 28.5 A at the top of fast ramps to 71 to 74 Hz at
+37 °F; through the night that followed the current held at 27.0 A with no fault, and 28.2 A came
+only on the run from 07:46. `chiltrix-fault-latched` emails six minutes into a latch, and 35 °F
+keeps the coldest nights on the boiler.
+
+The panel's dual fuel changeover is `OT` alone (read 14 November), which is why the 7 November
+shortfall raised no boiler call in 131 minutes. `OT+MULTISTG` would cover both cases: a
+second-stage heat call hands the panel to the boiler for at least an hour after the changeover
+delay. The manual offers it only on a dual-fuel panel configured for two heat pump stages, so it
+needs these settings:
+
+| Setting | Now | For the boiler as second stage |
+|---|---|---|
+| Compressor stages | 1 | 2 |
+| Dual fuel changeover | OT | OT+MULTISTG |
+| Dual fuel Mstage changeover delay | 30 min | 60 min |
+
+1. Compressor stages 2 makes the panel drive its `Y2` terminal on a second-stage call. The CX75 has
+   one stage on `C`-`H`-`COM`, so `Y2` must stay unwired at the panel.
+2. The changeover delay counts from the second-stage call. The thermostats call stage 2 at 1 °F
+   (ISU 3030), which also drives the air handlers' high fan, so 60 minutes keeps a morning recovery
+   of 2 to 3 °F on the chiller while a lockout reaches the boiler within the hour.
+3. A second-stage heat call must reach the panel. The zones are CONVENTIONAL, so that is each EIM's
+   stage 2 heat output on the panel's `W2` zone terminal. Check the wiring before changing the
+   settings; without it the setting does nothing.
+4. Prove it with the chiller's breaker off on a mild day: hold one thermostat 2 °F above the room,
+   and `BLR` should close one changeover delay after its stage 2 call.
+
 
 The gas side carries about ±10 % from reading the chart and the weather scatter above. The chiller
 side carries ±10 % on the measured COP at 50 and 55 °F and ±20 % on the estimate below 45 °F, where
@@ -464,7 +550,8 @@ cents per 100 kBTU that is not in the table.
 ## 9. Winter: the chiller stays on, and taking it out of service
 
 The chiller stays on through the winter in heat mode (decided 15 September 2026). The HZ-432
-balance point, 30 °F, sends every call below it to the boiler; the chiller holds the tank on
+balance point, 35 °F (§8.1), sends every call
+below it to the boiler; the chiller holds the tank on
 its 117 to 128 °F band, and the §4.1 bridge feeds the zones from it whenever the boiler refuses a
 call for DHW. Above the balance point the chiller heats the house as in the shoulder season. Below
 it the chiller sees both contacts closed, which under option 2 means the mode it last held, heat, and
@@ -552,7 +639,7 @@ Out of service is four settings together:
 1. Chiltrix controller to off on the HMI. The breaker stays on. Confirm through
    `hvac.chiller.chiltrix.switchOn` reading 0.
 2. HZ-432 to boiler-only: balance temperature to 50 °F or the Emergency Heat button (§3). The panel
-   cannot tell that the heat pump is stopped, and a January day above 30 °F would otherwise call it
+   cannot tell that the heat pump is stopped, and a January day above 35 °F would otherwise call it
    and heat nothing.
 3. The five hydronic thermostats on Heat, never Auto, so solar gain in the master bedroom cannot
    raise a cool call. With the chiller off a cool call harms nothing, but it runs the Taco against
@@ -564,7 +651,7 @@ Out of service is four settings together:
    tank at room temperature.
 
 Return to service is the reverse in the same order: controller back on, `DHWX` inhibit closed,
-balance temperature back to 30 °F, thermostats back to Heat. No warm-up wait is needed because the
+balance temperature back to 35 °F, thermostats back to Heat. No warm-up wait is needed because the
 unit never lost power. Spring, whether the unit ran all winter or not, is thermostats to Cool or
 Auto, Loop B to LOW and the 45 °F loop-probe offsets swapped in, then a check of the loop pressure,
 the glycol reading and the first cooling run's `startupFlow` against 51.7 L/min.
@@ -584,9 +671,56 @@ The bridge covers DHW refusals of 12 to 15 minutes, up to 39, that the house wou
 through; with the chiller on all winter it costs nothing beyond the standby above, and on its own it
 would not justify that standby.
 
+### 9.1 The boiler's reset curve and DHW water
+
+The Sentry 2100 sets the heating water target from its own outdoor sensor as
+`RES + (RES − outdoor) × (HI − RES) / RES` (Trinity manual, Table 13-3 and p. 51), so the curve
+only matters below the balance point and through a chiller lockout. The settings are:
+
+| Item | Setting | Purpose |
+|---|---|---|
+| `HI` | 175 | Heating target with the sensor at 0 °F |
+| `RES` | 82 | Where the curve meets the outdoor temperature |
+| `DIF` | 10 | Relight below target |
+| `LO` | 160 | Boiler water on a DHW call |
+| `SFS`/`HFS`/`LFS` | 85/240/40 | Gas input start, maximum, minimum |
+| `ER5`, `FRE` | ON | DHW timeout, freeze protection |
+
+1. **What the coils need.** Above the balance point the chiller's 115 to 122 °F water held every
+   room this season, and the great room is the zone that limits the curve: from 34 to 38 °F
+   outside it held setpoint calling 73 to 100 % of the time on 119 °F supply, with its coil's mean
+   water 40.5 °F above the room. Scaled with the measured boiler load, `1884 − 28.9 × T`
+   kBTU/day (zero at 65 °F), at 85 % duty, the supply needed against RedLink's outdoor reading is
+   about 125 °F at 35 °F, 140 °F at 20 °F, 150 °F at 10 °F and 160 °F at 0 °F.
+2. **The boiler's outdoor sensor reads warm.** It is NTI's 6000083604 (10 kΩ), on 50 ft of
+   thermostat wire to O and D, with no heat source near it. On 2026-11-14 at 39 °F it read 20.7 kΩ
+   on its own and 19.75 kΩ through the run, against about 27.5 kΩ for a sound 10k sensor, while
+   the boiler showed 47 °F. From 2026-10-15 to 11-14 at night the display read above RedLink by
+   5.1 °F at 65 °F, 5.9 at 55, 7.6 at 45, 8.5 at 40 and 8.2 at 35, so the gap is modelled as
+   `11.85 − 0.1 × RedLink`, extrapolated to 10 °F at 20 °F and 12 °F at 0 °F. HI 175 and RES 82
+   put the targets above back on RedLink's scale: 110 °F at 50 °F, 126 at 35, 141 at 20, 151 at
+   10 and 160 at 0. With a sound sensor the same curve is HI 160, RES 80. The control reads the Type II 10k curve: fixed resistors across O and D showed 77 °F at 10 kΩ and 32 °F at 33 kΩ (Type II gives 32.9 °F, Type III 26.6 °F), so a replacement is any 10K Type II outdoor sensor, such as the BAPI BA/10K-2-O-BB.
+3. **Condensing.** The previous curve, HI 190 and RES 100, gave 151 °F at 35 °F and returned
+   water above 140 °F on every call. On this one the return is under 130 °F, and the boiler
+   condenses, whenever RedLink reads above about 20 °F.
+4. **Checking it.** `sentry-outdoor-divergence` fires when the boiler's outdoor reading departs
+   from the modelled drift by more than 5 °F for two hours, so a sensor that drifts further
+   announces itself (`docs/grafana-alerting-notes.md`). On the first nights below 30 °F, where
+   the drift is extrapolated, compare the boiler's `air` reading with RedLink; if the gap reaches
+   12 °F above 0 °F outside, raise `HI` by 5. If the great room falls 1 °F below setpoint on a
+   boiler call, raise `HI` by 5; if it never calls more than 80 % of an hour, lower it by 5.
+5. **DHW.** `LO` is the boiler water during a tank call and leaves the tank temperature to the
+   Burnham AL119CLT's own aquastat. At 160 °F the coil heats the 119 gal tank about a quarter
+   slower than at 180 °F (Burnham rates it at 200 °F boiler water), more of the recovery condenses,
+   and the tank calls, already 7.4 % of the day, run longer while the `DHWX` bridge carries the
+   zones. The recirc probe on the return beside the tank reads 94 to 110 °F between the recirc
+   pump's runs, inside Legionella's 77 to 113 °F growth range, so the tank goes no lower: 140 °F
+   behind an ASSE 1017 mixing valve at 120 to 125 °F, with the return held at 115 °F or more, or
+   125 to 130 °F until a mixing valve is fitted.
+
 ## 10. What this plan does not touch
 
-The boiler, its pump and the Sentry path. The BOVA condensers, which cool their two zones and take
+The boiler beyond the Sentry 2100 settings of §9.1, its pump and the Sentry path. The BOVA condensers, which cool their two zones and take
 no part in heating. The buffer tank and the glycol loop, which run at 110 to 120 °F on 25 %
 propylene glycol without complaint. The `.wlyt` layouts, since the SwitchBank enumerates the relay
 roster on its own.
@@ -599,5 +733,6 @@ roster on its own.
   in parallel with its coil?
 - How far do the rooms fall during a refused call? The RedLink record over last spring's 38 refused
   calls would say, and it decides how much the bridge is worth.
+- Does each EIM's stage 2 heat output reach the panel's `W2` zone terminal (§8.1)?
 - Has the glycol been re-measured since the 3 September top-up? The concentration sets nothing in
   heating, but the record wants it.

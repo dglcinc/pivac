@@ -18,17 +18,21 @@ IMG_BACKUP=/home/pi/github/RonR-RPi-image-utils/image-backup
 # and trips the Grafana mlb-availability alert every month. Leave it running.
 # Every pivac unit has Requires=signalk.service, so stopping signalk stops them
 # all regardless of this list — but any service missing from START_SVCS stays
-# dead after the backup. Keep both lists in sync with the Active Services table
-# in CLAUDE.md (learned 2026-09-01: loop-delta, sprinkler, domestic-water and
+# dead after the backup. Keep both lists in sync with scripts/pivac-services.sh
+# (tests/test_claude_md_size.py checks it) (learned 2026-09-01: loop-delta, sprinkler, domestic-water and
 # chiltrix were down 4.5h+ after the monthly run).
 STOP_SVCS=(pivac-1wire pivac-redlink pivac-gpio pivac-arduino-psi
            pivac-arduino-therm-psi pivac-emporia pivac-sentry
            pivac-sprinkler pivac-domestic-water pivac-chiltrix pivac-loop-delta
-           pivac-grafana-alerts pivac-ah-mbr pivac-ah-utility pivac-scb-utility signalk influxdb)
+           pivac-grafana-alerts pivac-ah-mbr pivac-ah-utility pivac-scb-utility pivac-scb-mbr
+           pivac-ah-greatroom pivac-scb-greatroom pivac-ah-kids pivac-scb-kids
+           pivac-ah-kitchen pivac-scb-kitchen signalk influxdb)
 START_SVCS=(signalk influxdb pivac-1wire pivac-redlink pivac-gpio
             pivac-arduino-psi pivac-arduino-therm-psi pivac-emporia pivac-sentry
             pivac-sprinkler pivac-domestic-water pivac-chiltrix pivac-loop-delta
-            pivac-grafana-alerts pivac-ah-mbr pivac-ah-utility pivac-scb-utility)
+            pivac-grafana-alerts pivac-ah-mbr pivac-ah-utility pivac-scb-utility pivac-scb-mbr
+            pivac-ah-greatroom pivac-scb-greatroom pivac-ah-kids pivac-scb-kids
+            pivac-ah-kitchen pivac-scb-kitchen)
 
 log() { echo "[$(date -Is)] $*"; }
 
