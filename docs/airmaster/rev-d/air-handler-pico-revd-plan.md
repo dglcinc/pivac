@@ -137,6 +137,33 @@ The top's four pins meet the board at x 2.4, y 14.5; x 62.6, y 7.6; x 2.4, y 44.
 12. One pocket in the face takes the printed label, a 56.8 × 54.4 mm rectangle: each port named at its notch with its pin letters at their true positions, the LED names down the left edge beside the windows, the blue monogram with `AirMaster` and "for the Unico SMART controller", and the QR code beside the WiFi name, password and serial number. Nothing is cut into the face. `Arduino AirMaster/factory/label.py` still prints the Rev C label; the case drawing shows the Rev D layout with sample values.
 13. The script stops unless all of these hold: none of 34 part, plug and screw-head bodies shares volume with either half; the board's path into the top and the top's path onto the base are clear at every millimetre but for the barbs and ears that bend; each light pipe has clearance in its shaft and play over its LED; each well top's floor has its thickness over each LED, whole or holed, with the face open above it; and the top, slid 0.5 mm in any direction and lifted, is still caught by both latches.
 
+### One-piece sleeve
+
+`hardware/ahpd-sleeve.py` writes the same case as one part, `hardware/ahpd-case/airmaster-sleeve.step`, for a service that charges by the piece. Its drawing is `air-handler-pico-revd-sleeve.svg`.
+
+![Sleeve, open end](air-handler-pico-revd-sleeve-open-end.png)
+![Sleeve, power end](air-handler-pico-revd-sleeve-power-end.png)
+
+| Item | Value |
+|---|---|
+| Outside | 71.0 × 61.6 × 22.1 mm at the corners |
+| Across the sides | 77.8 mm |
+| Volume | 27.5 cm³ |
+| Board to guide pad | 0.15 mm |
+| Catch travel | 1.5 mm |
+| LED holes | 6, 1.6 mm |
+
+1. The sleeve is the floor, the bowed side walls, the face and the power-end wall in one shell, with the sensor end open. The outside, the face edge, the groove and the label pocket are those of the two-piece case.
+2. The sleeve goes on the air handler first, on VHB tape or hung on two #6 pan heads in keyhole slots in its floor. A screw cannot be driven with the sleeve in place, so set the screws first, their heads 2.2 mm off the cabinet, and slide the sleeve on toward the sensor end.
+3. The board slides in through the open end, power end first. A ledge runs under each long edge and a rail over it; the right rail stops at y 24, short of C1, and the left runs the board's length. Three guide pads on each wall stand 0.15 mm from the board's edge.
+4. Four tabs on the power-end wall stand over the board's leading edge between the windows, and a stop under each tab sets the board 0.4 mm from the wall. The USB jack's nose then stands flush in its window.
+5. Three spring fingers on the floor press the board up against the rails and tabs with 2.5 N together. Nothing stands over the board's trailing right corner, where C1 and D1 pass on the way in; the board's stiffness holds that corner.
+6. The catch is a bump that rises 1.3 mm up the board's trailing edge, on a beam that runs across the floor from a root at x 25. Its tab stands 1 mm out of the open end between the J5 and J2 plugs. Pressing the tab 1.5 mm toward the floor, about 4 N, frees the board. A plug pushed into the power end loads the beam edgewise, where it is 16 mm wide at the root: 35 N stresses it to 11 MPa.
+7. The USB jack, the Pico's port and the 24 VAC plug pass through three windows in the power-end wall. J3, J5 and J2 stand in the open end.
+8. The LED well is the black-nylon one, with a floor 1.5 mm thick and a 1.6 mm hole over each LED. No wall stands between the LEDs under the floor, because the board slides beneath it; the depth of each hole keeps a neighbour's light out. The sleeve prints in an opaque nylon.
+9. To take the board out, unplug the power end, press the tab and draw the board out by its sensor headers. The sensor plugs can stay in.
+10. The script stops unless these hold: none of 34 part, plug and screw-head bodies shares volume with the sleeve with the board home; none does at any millimetre of the board's way in, with the fingers and the catch pressed down; the catch stands behind the board and the rails over it; the catch's beam frees the board before it meets the floor; and the well's floor has its thickness over each LED.
+
 ### Printing
 
 Print in nylon 12. Ask for each half to be built standing on one of its ends, so the hooks, the latch arms and the fingers lie in the layers; their strain is 1.5 % or less in case the service nests them another way. Order the two halves dyed black: raw white nylon shows every powder grain and scuff. The windowless top is the exception: order it in white SLS nylon 12, undyed, with vapor smoothing if the service offers it on white, and the base to match. MJF nylon is grey through its thickness and passes no light. The holed top suits MJF nylon dyed black or black SLS nylon. Vapor smoothing closes the surface to a semi-gloss; the services ask for features of 1 mm or more under it, which every hook, arm, finger and paddle here meets. The 0.8 mm lips over the light pipes are the thinnest features.

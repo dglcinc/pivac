@@ -3,6 +3,7 @@
 # Copyright David Lewis
 # Render the routed AirMaster carrier Rev D alone and in its printed case: needs KiCad in ~/Applications and FreeCAD.
 # The case models come from ahpd-case.py under FreeCAD, which this runs into a temporary folder.
+# AHPD_SCRIPT=ahpd-sleeve.py renders the one-piece sleeve in place of the base and top.
 # Usage: ahpd-render.sh OUT
 set -e
 cd "$(dirname "$0")"
@@ -10,7 +11,7 @@ PY=~/Applications/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bi
 CLI=~/Applications/KiCad.app/Contents/MacOS/kicad-cli
 FC=/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd
 O=$1; T=$(mktemp -d)
-AHPD_MODELS="$T/models" $FC ahpd-case.py >/dev/null 2>&1
+AHPD_MODELS="$T/models" $FC "${AHPD_SCRIPT:-ahpd-case.py}" >/dev/null 2>&1
 for v in "board none" "open open" "closed closed"; do
   set -- $v
   $PY ahp-add-models.py ahpd-board/ahpd-board.kicad_pcb "$T/models" $2 "$T/$1/ahpd-board.kicad_pcb" d >/dev/null 2>&1
