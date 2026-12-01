@@ -106,7 +106,11 @@ LABEL = (7.6, 65.0, 0.5, 55.5, 0.3)               # the label's pocket in the fa
 # board hooks: arms that hang from the face inside the bowed walls, each with a barb under the board's back.
 # side (+1 the right wall, -1 the left), centre along the wall measured from mid length toward the power end
 HOOKS = ((1, 14.0), (1, -14.0), (-1, 14.0), (-1, -19.3))
-HOOK_W, HOOK_T, CATCH = 5.0, 1.2, 0.8             # CATCH: how far a barb stands under the board
+HOOK_W, HOOK_T = 5.0, 1.2
+# a barb's catch face slopes, so the hook's spring wedges the board up against the pins and takes up the print's
+# tolerance: the slope in degrees, how far the hook stands bent with the board home, and how far the barb's tip
+# stands inboard of the board's edge with the hook at rest
+SLOPE, NIP, REACH = 25.0, 0.55, 1.2
 # ribs in the top that locate the board's edge: on the side walls (side, position as for HOOKS), and on the end
 # walls between the notches (board x)
 SIDE_RIBS = ((1, 18.5), (1, -18.5), (-1, 18.5), (-1, -24.0))
@@ -217,14 +221,17 @@ for end, xs in END_RIBS.items():
         s = -1 if end == "T" else 1
         top = top.fuse(prism_x([(e + s * d, z) for d, z in RIB(GAP + 0.5)], xc - RIB_W / 2, xc + RIB_W / 2))
 # the board's hooks hang from the face, inside the walls, and bend outward into the bow as the board passes
-zc = -BT - 0.15                                   # a hook's catch face, under the board's back
-HOOK_L = ROOM - zc
+TS = math.tan(math.radians(SLOPE))
+zp = -BT + 0.1                                    # the board's back with its face on the pins
+zc = zp - TS * (REACH - NIP)                      # the catch face at the barb's tip; it rises toward the arm
+za = zp + TS * (NIP + 0.2)
+HOOK_L = ROOM - zp
 barbs = []
 for sgn, yc in HOOKS:
     a0, a1 = yc - HOOK_W / 2, yc + HOOK_W / 2
-    top = top.cut(sbox(sgn, a0 - 0.8, a1 + 0.8, HX + 0.2, HX + 0.2 + HOOK_T + CATCH + 0.4, ZS - 1, ROOM))   # room to bend
-    top = top.fuse(sbox(sgn, a0, a1, HX + 0.2, HX + 0.2 + HOOK_T, zc - 2.4, ROOM + 0.1))
-    barbs.append(sprism(sgn, [(HX + 0.2, zc), (HX - CATCH, zc), (HX - CATCH, zc - 0.8), (HX + 0.2, zc - 2.4)], a0, a1))
+    top = top.cut(sbox(sgn, a0 - 0.8, a1 + 0.8, HX + 0.2, HX + 0.2 + HOOK_T + REACH + 0.4, ZS - 1, ROOM))   # room to bend
+    top = top.fuse(sbox(sgn, a0, a1, HX + 0.2, HX + 0.2 + HOOK_T, zc - 2.6, ROOM + 0.1))
+    barbs.append((sgn, sprism(sgn, [(HX + 0.2, za), (HX - REACH, zc), (HX - REACH, zc - 0.6), (HX + 0.2, zc - 2.6)], a0, a1)))
     for x0, dx in ((HX + 0.2, -1.0), (HX + 0.2 + HOOK_T, 1.0)):       # a gusset each side of the root
         top = top.fuse(sprism(sgn, [(x0, ROOM + 0.1), (x0 + dx, ROOM + 0.1), (x0, ROOM - 1.0)], a0, a1))
 # the latch: a slot for the paddle, open toward the base, and a pocket each side of it whose floor is a shoulder
@@ -232,8 +239,10 @@ for sgn in (1, -1):
     top = top.cut(sbox(sgn, -SLOT_HW, SLOT_HW, XW - 0.6, XW + WALL + 1, ZS - 1, ZSH + 3.7))
     top = top.cut(sbox(sgn, -POCKET_HW, POCKET_HW, XW - 0.6, XW + EAR + 0.15, ZSH, ZSH + 3.9))
 top_open = top                                    # the top with its hooks bent clear, as the board passes them
-for b in barbs:
+top_fit = top                                     # the top with the board home: each hook bent out by the board's edge
+for sgn, b in barbs:
     top = top.fuse(b)
+    top_fit = top_fit.fuse(b.translated(V(sgn * (NIP + 0.1 / TS + 0.02), 0, 0)))
 top = top.removeSplitter()
 
 # --- base: a plate, a tongue inside the top's walls, two latch arms and four spring fingers
@@ -313,7 +322,7 @@ for y, name, col in LED:
 board = box(BX0, BX1, 0, BL, -BT, 0)
 for part, (x0, x1, y0, y1, z0, z1) in BODIES.items():
     b = box(x0, x1, y0, y1, z0, z1)
-    for shape, name in ((top, "top"), (base_fit, "base")):
+    for shape, name in ((top_fit, "top"), (base_fit, "base")):
         if part.startswith("screw") and name == "base":
             continue                                # the heads sit on the plate
         v = shape.common(b).Volume
@@ -328,13 +337,15 @@ if LEDS != "pipe":     # over each LED the top is the well's floor and nothing e
         v = top.common(box(LED_X - 1.0, LED_X + 1.0, y - 1.0, y + 1.0, 0, ZT + 1)).Volume
         want = (2.0 * 2.0 - (math.pi * HOLE ** 2 / 4 if LEDS == "well" else 0)) * SKIN
         assert abs(v - want) < 0.01, "the floor over LED %s is not %.1f mm: %.2f mm3" % (name, SKIN, v)
-v = top.common(base_fit).Volume
+v = top_fit.common(base_fit).Volume
 assert v < 0.01, "top meets base: %.2f mm3" % v
-held = top.common(box(BX0, BX1, 0, BL, -BT - 2.5, -BT - 0.1)).Volume          # the hooks' barbs under the board
+held = top_fit.common(box(BX0, BX1, 0, BL, -BT - 2.5, -BT - 0.1)).Volume          # the hooks' barbs under the board
 assert held > 3.0, "the hooks do not reach under the board"
+grip = top.common(board).Volume                   # at rest the barbs stand in the board's edge: that is the preload
+assert grip > 1.0, "the hooks do not grip the board: %.2f mm3" % grip
 def lifted(dx, dy):
     """What the base's latch ears share with the top once it has slid dx, dy and risen 1 mm: one volume a side."""
-    t = top.translated(V(dx, dy, 1.0))
+    t = top_fit.translated(V(dx, dy, 1.0))
     return [t.common(base_fit.common(sbox(sgn, -POCKET_HW, POCKET_HW, XW - 3, XW + 3, ZSH, ZSH + 4))).Volume for sgn in (1, -1)]
 assert min(lifted(0, 0)) > 4.0, "the latch ears do not stand over their shoulders"
 hold = min(min(lifted(dx, dy)) for dx in (-SLOP, 0, SLOP) for dy in (-SLOP, 0, SLOP))
@@ -352,7 +363,7 @@ for k in range(1, 19):
 ears = Part.makeCompound([sbox(sgn, -POCKET_HW, POCKET_HW, XW - ARM_GAP, XW + 3, ZSH, ZSH + 3.3) for sgn in (1, -1)])
 base_open = base_fit.cut(ears)
 for k in range(1, 19):
-    v = top.translated(V(0, 0, k)).common(base_open).Volume
+    v = top_fit.translated(V(0, 0, k)).common(base_open).Volume
     assert v < 0.01, "the top meets the base %d mm short of closed: %.2f mm3" % (k, v)
     for part, (x0, x1, y0, y1, z0, z1) in BODIES.items():
         if not part.startswith("screw"):
@@ -365,7 +376,7 @@ push = lambda w, t, defl, length: 3 * 1700 * (w * t ** 3 / 12) * defl / length *
 print("fit: %d bodies clear of top and base; hooks bend %.1f mm, strain %.1f %%; latch arms bend %.1f mm at the ears, "
       "strain %.1f %%, %.0f N a paddle; held by %.1f mm3 of ear after a %.1f mm slide; fingers bend %.1f mm, "
       "strain %.1f %%, %.1f N together"
-      % (len(BODIES), CATCH + 0.2, strain(HOOK_T, CATCH + 0.2, HOOK_L), EAR + 0.3, strain(ARM_T, press, flex),
+      % (len(BODIES), REACH + 0.2, strain(HOOK_T, REACH + 0.2, HOOK_L), EAR + 0.3, strain(ARM_T, press, flex),
          push(2 * ARM_HW, ARM_T, press, flex), hold, SLOP, PRELOAD, strain(FINGER_T, PRELOAD, FINGER_L),
          4 * push(FINGER_W, FINGER_T, PRELOAD, FINGER_L)))
 
