@@ -92,6 +92,12 @@ LED = ((21.0, "PWR", "ledG"), (25.0, "FAN", "ledY"), (29.0, "Y1", "ledB"), (33.0
        (37.0, "W1", "ledR"), (41.0, "W2", "ledR"))
 CELL = (1.0, 5.4, 1.35)                           # the wide shaft over each LED: x0, x1, half length along y,
                                                   # the guide hole's radius, so the two meet without a step
+# the other top, AHPD_LEDS=skin, has no pipes and no holes: a well in the face goes down to a floor SKIN thick that
+# stands AIR above the LEDs, and each LED shows as a spot on the floor. It must print in white nylon, undyed.
+LEDS = os.environ.get("AHPD_LEDS", "pipe")
+SKIN, AIR = 0.8, 0.5
+WELL_R, MOUTH = 1.5, 0.8                          # the well's corner radius in plan, and the chamfer round its mouth
+SUFFIX = "" if LEDS == "pipe" else "-skin"
 BLOCK_X = 0.0          # the LED block's outer face: it hangs from the face and stands clear of the bowed wall
 LABEL = (7.6, 65.0, 0.5, 55.5, 0.3)               # the label's pocket in the face: x0, x1, y0, y1, depth
 # board hooks: arms that hang from the face inside the bowed walls, each with a barb under the board's back.
@@ -162,18 +168,27 @@ cx0, cx1, ch = CELL
 # 0.8 mm lip at the face, with a 1.5 mm window through it, and its LED, with 0.4 mm of play. A strip of the face is
 # sunk to put the lip at that height. With no pipe fitted the same shaft is an open hole over the LED.
 tr0, tr1 = LED[0][0] - 2.8, LED[-1][0] + 2.8      # flush with the outer faces of the first and last walls
-top = top.fuse(box(BLOCK_X, cx1 + 1.0, tr0, tr1, 1.2, ROOM + 0.1))      # 1.0 mm between a shaft and the room beside it
+ZF = 0.9 + AIR                                    # the well floor's underside
+top = top.fuse(box(BLOCK_X, cx1 + 1.0, tr0, tr1, 1.2 if LEDS == "pipe" else ZF, ROOM + 0.1))   # 1.0 mm between a shaft and the room beside it
 for y in [LED[0][0] - 2.0] + [l[0] + 2.0 for l in LED]:                             # the walls reach down between the LEDs
-    top = top.fuse(box(BLOCK_X, cx1, y - 0.8, y + 0.8, 0.3, 1.3))
-strip = box(cx0 - 0.4, cx1 + 0.4, tr0 + 0.6, tr1 - 0.6, ZT - SEAT, ZT + 1)          # the sunk strip, its ends rounded
-top = top.cut(strip.makeFillet(1.5, [e for e in strip.Edges if upright(e)]))
+    top = top.fuse(box(BLOCK_X, cx1, y - 0.8, y + 0.8, 0.3, 1.3 if LEDS == "pipe" else ZF + 0.1))
 ZL = ZT - SEAT - LIP                              # the lip's underside, which the pipe meets
-for y, name, col in LED:
-    top = top.cut(box(cx0, cx1, y - ch, y + ch, 0, ZL - GRIP))
-    top = top.cut(cyl(LED_X, y, PIPE_HOLE / 2, ZL - GRIP - 0.1, ZL))
-    top = top.cut(cyl(LED_X, y, APERTURE / 2, ZL - 0.1, ZT + 1))
-PIPES = [(cone(LED_X, y, PIPE_LENS / 2, PIPE_D / 2, ZL - PIPE_L, ZL - PIPE_L + 0.3)
-          .fuse(cyl(LED_X, y, PIPE_D / 2, ZL - PIPE_L + 0.3, ZL)), col) for y, name, col in LED]
+if LEDS == "pipe":
+    strip = box(cx0 - 0.4, cx1 + 0.4, tr0 + 0.6, tr1 - 0.6, ZT - SEAT, ZT + 1)      # the sunk strip, its ends rounded
+    top = top.cut(strip.makeFillet(1.5, [e for e in strip.Edges if upright(e)]))
+    for y, name, col in LED:
+        top = top.cut(box(cx0, cx1, y - ch, y + ch, 0, ZL - GRIP))
+        top = top.cut(cyl(LED_X, y, PIPE_HOLE / 2, ZL - GRIP - 0.1, ZL))
+        top = top.cut(cyl(LED_X, y, APERTURE / 2, ZL - 0.1, ZT + 1))
+    PIPES = [(cone(LED_X, y, PIPE_LENS / 2, PIPE_D / 2, ZL - PIPE_L, ZL - PIPE_L + 0.3)
+              .fuse(cyl(LED_X, y, PIPE_D / 2, ZL - PIPE_L + 0.3, ZL)), col) for y, name, col in LED]
+else:                  # the well: one trough over the column, its walls the block's, its floor the skin over the LEDs
+    wy0, wy1 = LED[0][0] - 2.0, LED[-1][0] + 2.0
+    well = box(cx0, cx1, wy0, wy1, ZF + SKIN, ZT + 1)
+    top = top.cut(well.makeFillet(WELL_R, [e for e in well.Edges if upright(e)]))
+    wb = box(cx0 - 0.1, cx1 + 0.1, wy0 - 0.1, wy1 + 0.1, ZT - 0.01, ZT + 0.01).BoundBox
+    top = top.makeChamfer(MOUTH, [e for e in top.Edges if wb.isInside(e.BoundBox)])
+    PIPES = []
 for x, y in PINS:      # the two pins beside the LED column are straight, so neither tapers into a shaft
     top = top.fuse(cyl(x, y, 1.2, 0.1, ROOM + 0.1) if x < 10 else cone(x, y, 1.2, 2.6, 0.1, ROOM + 0.1))
 for notches, end in ((TOP_NOTCH, "T"), (BOT_NOTCH, "B")):
@@ -300,6 +315,10 @@ for part, (x0, x1, y0, y1, z0, z1) in BODIES.items():
 for p, col in PIPES:      # drawn against its lip: clear of the top all round, and FLOAT above its LED
     assert top.common(p).Volume < 0.01, "a light pipe meets the top: %.2f mm3" % top.common(p).Volume
     assert abs(p.BoundBox.ZMin - 0.9 - FLOAT) < 0.01 and FLOAT - 0.3 > 0, "a light pipe has no play over its LED"
+if LEDS != "pipe":     # over each LED the top is the skin and nothing else, and the face above it is open
+    for y, name, col in LED:
+        v = top.common(box(LED_X - 1.0, LED_X + 1.0, y - 0.6, y + 0.6, 0, ZT + 1)).Volume
+        assert abs(v - 2.0 * 1.2 * SKIN) < 0.01, "the skin over LED %s is not %.1f mm: %.2f mm3" % (name, SKIN, v)
 v = top.common(base_fit).Volume
 assert v < 0.01, "top meets base: %.2f mm3" % v
 held = top.common(box(BX0, BX1, 0, BL, -BT - 2.5, -BT - 0.1)).Volume          # the hooks' barbs under the board
@@ -341,7 +360,7 @@ print("fit: %d bodies clear of top and base; hooks bend %.1f mm, strain %.1f %%;
          push(2 * ARM_HW, ARM_T, press, flex), hold, SLOP, PRELOAD, strain(FINGER_T, PRELOAD, FINGER_L),
          4 * push(FINGER_W, FINGER_T, PRELOAD, FINGER_L)))
 
-for shape, name in ((base, "airmaster-base"), (top, "airmaster-top")):
+for shape, name in ((base, "airmaster-base"), (top, "airmaster-top" + SUFFIX))[1 if SUFFIX else 0:]:
     assert shape.isValid() and len(shape.Solids) == 1, name
     thin = [e.Length for e in shape.Edges if 0.02 < e.Length < 0.3]       # the mark a sliver leaves: a very short edge
     print("%s: %d edges under 0.3 mm%s" % (name, len(thin), ", shortest %.2f" % min(thin) if thin else ""))
@@ -463,9 +482,10 @@ def section(v, at, clip=None):
 closed = top.fuse(base)
 v1 = View("plan", "1. Closed, from above, with its printed label", "Twice size. %.1f x %.1f mm at the corners, %.1f across the paddles. Power end up. Sample values on the label." % (2 * EX, 2 * EY, 2 * (XW + WALL + PROUD)))
 v1.outline(closed)
-for y, name, col in LED:                          # where each LED shows through the skin
+SPOT = APERTURE / 2 if LEDS == "pipe" else 1.0    # the window's radius, or the spot's on the well floor
+for y, name, col in LED:                          # where each LED shows
     c = v1.at(LED_X, y, 0)
-    v1.items.append(("fill", [[(c[0] + APERTURE / 2 * math.cos(a * math.pi / 18), c[1] + APERTURE / 2 * math.sin(a * math.pi / 18)) for a in range(36)]], LEDCOL[col]))
+    v1.items.append(("fill", [[(c[0] + SPOT * math.cos(a * math.pi / 18), c[1] + SPOT * math.sin(a * math.pi / 18)) for a in range(36)]], LEDCOL[col]))
 # the printed label, as proposed: the AirMaster label of Arduino AirMaster/factory/label.py, laid out for this face.
 # One rectangle: each port named at its notch with its pin letters at their true positions, the LED names down the
 # left edge beside the windows, the title block, and the unit's setup details.
@@ -528,8 +548,12 @@ for i, (key, value, font) in enumerate((("WiFi", "AirMaster-7K2Q", ""), ("Passwo
     v1.text(tx, GY + i * GP, key, 1.9, "normal", "start", LGREY)
     v1.text(tx, GY + i * GP + 3.2, value, 2.8, "bold", "start", "#111", font)
 v1.text(36.0, ly1 - 0.9, "© 2026 David Lewis", 1.5, "normal", "middle", LGREY)
-v1.call(LED_X, LED[0][0], ZT, "1.5 mm window over a light pipe, Bivar PLPC2-500", -8, -7)
-v1.call(cx0 - 0.4, LED[3][0], ZT, "strip sunk %.1f mm" % SEAT, -8, 0)
+if LEDS == "pipe":
+    v1.call(LED_X, LED[0][0], ZT, "1.5 mm window over a light pipe, Bivar PLPC2-500", -8, -7)
+    v1.call(cx0 - 0.4, LED[3][0], ZT, "strip sunk %.1f mm" % SEAT, -8, 0)
+else:
+    v1.call(LED_X, LED[0][0], ZT, "LED seen through the well's floor", -8, -7)
+    v1.call(cx0, LED[3][0], ZT, "well, %.1f mm deep, no opening" % (ZT - ZF - SKIN), -8, 0)
 v1.call(lx1 - 1.0, 40.0, ZT, "one printed label, %.1f x %.1f, in a 0.3 mm pocket" % (lx1 - lx0, ly1 - ly0), 16, 6)
 v1.call(OX - XW - WALL - PROUD, OY + 2, 6.0, "paddle: press both", -5, 8)
 v1.call(OX + XW + WALL + PROUD, OY - 2, 6.0, "paddle: press both", 4, -9)
@@ -539,7 +563,7 @@ for sgn, yc in HOOKS:
     v2.call(OX + sgn * (HX + 0.8), OY - yc, -BT - 1, "board hook", 7 * sgn, -7 if yc > 0 else 8)
 for i, (x, y) in enumerate(PINS):
     v2.call(x, y, 0.1, "pin", 5 if x < 40 else -5, -4 if i % 2 else 4)
-v2.call(LED_X, LED[2][0], 1.2, "pipe shafts", 9, 3)
+v2.call(LED_X, LED[2][0], 1.2, "pipe shafts" if LEDS == "pipe" else "skin over each LED", 9, 3)
 v2.call(OX + XW + 0.6, OY - 6.2, ZSH, "pocket and shoulder", 6, 3)
 v2.call(END_RIBS["B"][0], BL + 0.2, 0, "rib", 3, 9)
 v3 = View("plan", "3. Base, from above", "Tape under the plate, or two #6 pan heads in the slots.")
@@ -558,16 +582,22 @@ v5 = View("power", "5. Power end, closed", "24 VAC, PGM and USB notches, left to
 v5.outline(closed)
 v6 = View("sensor", "6. Sensor end, closed", "SUP, RET and 1-WIRE notches, left to right.")
 v6.outline(closed)
-va = View("left", "A. Section along the LED column, x 3.2", "Twice size. A loose light pipe over each LED, trapped between the lip and the board.")
+va = View("left", "A. Section along the LED column, x 3.2", "Twice size. A loose light pipe over each LED, trapped between the lip and the board."
+          if LEDS == "pipe" else "Twice size. The well's floor is a %.1f mm skin, %.1f mm above the LEDs, with a wall between each pair." % (SKIN, AIR))
 section(va, -X(LED_X))
-va.call(LED_X, LED[1][0], ZT - SEAT - 6.0, "light pipe, 12.7 mm", 36, 6)
-va.call(LED_X, LED[4][0], ZT - SEAT - LIP / 2, "0.8 mm lip, 1.5 mm window", 22, -9)
-va.call(LED_X + 0.0, LED[5][0] + 1.1, 5.0, "wide shaft", 14, 10)
-va.call(LED_X, LED[2][0], 1.1, "0.4 mm of play over the LED", 12, 16)
+if LEDS == "pipe":
+    va.call(LED_X, LED[1][0], ZT - SEAT - 6.0, "light pipe, 12.7 mm", 36, 6)
+    va.call(LED_X, LED[4][0], ZT - SEAT - LIP / 2, "0.8 mm lip, 1.5 mm window", 22, -9)
+    va.call(LED_X + 0.0, LED[5][0] + 1.1, 5.0, "wide shaft", 14, 10)
+    va.call(LED_X, LED[2][0], 1.1, "0.4 mm of play over the LED", 12, 16)
+else:
+    va.call(LED_X, LED[3][0], 8.0, "well, open to the face", 30, -6)
+    va.call(LED_X, LED[4][0], ZF + SKIN / 2, "%.1f mm skin" % SKIN, 22, 14)
+    va.call(LED_X, LED[2][0] + 2.0, 0.8, "wall between LEDs", 12, 16)
 va.call(LED_X, LED[1][0], 0.5, "LED", -12, 16)
 vb = View("sensor", "B. Section across at y 34, through LED Y2 and both latch ears", "Twice size.")
 section(vb, -Y(34.0))
-vb.call(LED_X, 34.0, ZT - SEAT - 0.3, "lip and window", -6, 5)
+vb.call(LED_X, 34.0, ZT - SEAT - 0.3, "lip and window", -6, 5) if LEDS == "pipe" else vb.call(LED_X, 34.0, ZF + SKIN, "well floor", -8, -6)
 vb.call(15.0, 34.0, ZT - 0.2, "label pocket", 3, 9)
 vb.call(35.0, 34.0, 3.0, "Pico W", 4, -8)
 vb.call(53.0, 34.0, 8.0, "U1", 5, -5)
@@ -595,10 +625,10 @@ for row in (((v1, 2), (vc, 4)), ((v2, 1), (v3, 1), (v4, 1)), ((v5, 1), (v6, 1)),
     width = max(x, locals().get("width", 0))
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="100%%" height="100%%" viewBox="0 0 %.0f %.0f" '
        'font-family="Helvetica, Arial, sans-serif">\n<rect width="100%%" height="100%%" fill="#fff"/>\n'
-       '<text x="48" y="9" font-size="4.6" font-weight="bold">AirMaster carrier Rev D: case, base and top</text>\n%s\n</svg>\n'
-       % (width, y, "\n".join(sheet)))
-open(os.path.join(DOCS, "air-handler-pico-revd-case.svg"), "w").write(svg)
-print("wrote docs/airmaster/rev-d/air-handler-pico-revd-case.svg")
+       '<text x="48" y="9" font-size="4.6" font-weight="bold">AirMaster carrier Rev D: case, base and top%s</text>\n%s\n</svg>\n'
+       % (width, y, "" if LEDS == "pipe" else ", with the LEDs under a skin", "\n".join(sheet)))
+open(os.path.join(DOCS, "air-handler-pico-revd-case%s.svg" % SUFFIX), "w").write(svg)
+print("wrote docs/airmaster/rev-d/air-handler-pico-revd-case%s.svg" % SUFFIX)
 
 # --- models for the render
 if MODELS:
@@ -637,7 +667,7 @@ if MODELS:
         parts.append((cbox(X(LED_X) - 1.0, X(LED_X) + 1.0, Y(y) - 0.625, Y(y) + 0.625, 0, 0.8), col))
     wrl("parts.wrl", parts)
     wrl("tray.wrl", [(base, "tray")])
-    lit = [(Part.makeCylinder(APERTURE / 2, 0.05, V(X(LED_X), Y(y), ZT - SEAT)), col) for y, name, col in LED]
+    lit = [(Part.makeCylinder(SPOT, 0.05, V(X(LED_X), Y(y), ZT - SEAT if LEDS == "pipe" else ZF + SKIN)), col) for y, name, col in LED]
     wrl("cap.wrl", [(top, "cap")] + lit)
     def wire(x, y0, y1, z, col, r=0.75):
         return (Part.makeCylinder(r, abs(y1 - y0), V(x, min(y0, y1), z), V(0, 1, 0)), col)
