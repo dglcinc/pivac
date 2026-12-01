@@ -457,9 +457,10 @@ defrosts on record among them, with no room below its setpoint. Overall COP was 
 The balance point belongs at 35 °F on the panel. The load meets the chiller's capacity at 32 to
 34 °F on RedLink, and the panel's outdoor sensor reads about 1 °F above RedLink at night, so 35 °F
 hands over near 34 °F. The panel's next setting, 30 °F, hands over near 29 °F, below capacity.
-Price holds the chiller cheaper than gas to about 27 °F and does not set the cutover.
+Price holds the chiller cheaper than gas at every temperature on record, down to 31 °F, and does
+not set the cutover.
 
-The record from the 46 °C target (29 October 2026, 13:00 EDT) to 14 November 08:00 EST holds 272
+The record from the 46 °C target (29 October 2026, 13:00 EDT) to 1 December 18:00 EST holds 616
 hours with the panel in heat mode all hour and no boiler call. Heat is the chiller's water side,
 flow × (205 − 281) for 25 % PG at 1.02 kg/L and 3.85 kJ/kg·K; power is the Emporia `chiltrix`
 circuit, so COP includes the fan, controls and defrost. Hours are grouped by their mean RedLink
@@ -469,24 +470,36 @@ of `scripts/chiltrix-heat-fetch.sh`.
 
 | Outdoor | Hours | Heat delivered | Power | COP | Duty |
 |---|---|---|---|---|---|
-| 34–36 °F | 4 | 49 kBTU/h | 4.8 kW | 3.0 | 89 % |
-| 36–38 °F | 11 | 45 | 4.1 | 3.2 | 91 % |
-| 38–40 °F | 12 | 40 | 3.5 | 3.4 | 80 % |
-| 40–44 °F | 13 | 35 | 3.0 | 3.4 | 71 % |
-| 44–48 °F | 59 | 28 | 2.3 | 3.6 | 56 % |
-| 50–54 °F | 61 | 18 | 1.4 | 3.8 | 39 % |
+| 30–34 °F | 3 | 61 kBTU/h | 5.7 kW | 3.1 | 99 % |
+| 34–36 °F | 6 | 52 | 4.9 | 3.1 | 92 % |
+| 36–38 °F | 25 | 47 | 4.2 | 3.3 | 89 % |
+| 38–40 °F | 65 | 44 | 3.7 | 3.4 | 83 % |
+| 40–44 °F | 100 | 37 | 3.1 | 3.5 | 71 % |
+| 44–48 °F | 128 | 28 | 2.3 | 3.6 | 56 % |
+| 48–52 °F | 120 | 23 | 1.8 | 3.7 | 46 % |
+| 52–56 °F | 89 | 14 | 1.1 | 3.9 | 31 % |
 
-The night of 13 to 14 November held the record's coldest hours. RedLink read 36 to 37 °F until
+Over the 616 hours the chiller delivered 16,300 kBTU for 1,341 kWh, a COP of 3.56.
+
+The night of 13 to 14 November was the first cold one. RedLink read 36 to 37 °F until
 05:00 and 34 °F at 07:00. After the 17:36 restart from the day's P4 lockout, the compressor ran
 in stretches of 33 to 83 minutes with 7 to 10 minute gaps, at 75 to 79 Hz, with seven 4 to
 5 minute defrosts at 65 Hz. The hours at 37 °F ran 93 to 100 % duty for 40 to 55 kBTU/h, and the
 06:00 hour at 34.4 °F gave 63 kBTU/h at 98 %. No room fell below its heat setpoint, and the upper
 tank cycled between 105 and 124 °F, dipping to 95 °F in a defrost and recovering each time.
 
-Capacity sets the cutover. The load grows about 1.9 kBTU/h for each °F colder, to about
-54 kBTU/h at 32 °F and 58 kBTU/h at 30 °F, against 50 to 60 kBTU/h of full output at 34 to 37 °F.
-The two meet near 32 to 34 °F. Below that the rooms can slip on the coldest hours, which is an
-extrapolation until an hour below 34 °F is on record.
+The night of 24 to 25 November held the record's coldest hours. From 22:00 to 03:00 RedLink fell
+from 36 to 33 °F and the compressor ran 98 to 100 % of each hour for 51 to 65 kBTU/h at a COP of
+3.1 to 3.4. Every room held to 02:00; in the 02:00 hour, at 33.0 °F, one room read 2 °F below its
+setpoint. The panel called the boiler at 03:00 with RedLink at 32.4 °F. The 07:00 hour, at 31.4 °F,
+gave 64.8 kBTU/h with a room 4 °F short, but it followed a power interruption at 06:26 and is a
+recovery, so it does not measure the shortfall.
+
+Capacity sets the cutover. The load grows 1.9 kBTU/h for each °F colder (118 − 1.92 × T over the
+table), to about 56 kBTU/h at 32 °F and 60 kBTU/h at 30 °F, against 56 to 65 kBTU/h of full output
+at 31 to 36 °F. The two meet near 32 to 34 °F, and the one room 2 °F short at 33 °F agrees. Three
+hours under 34 °F are on record, so the figure wants more cold nights before it is treated as
+settled.
 
 The panel reads its own outdoor sensor, a C7089U1006, which nothing logs. Checkout step 1 shows it
 (`OT SENSOR VAL`), and that step turns every relay off, so read it between compressor runs. On
@@ -499,9 +512,27 @@ spreads the difference to sd 3.3 °F, and with the compressor running the coil's
 at the panel, and the panel made no boiler call. The boiler's own outdoor sensor reads 7 to 8 °F
 above RedLink at night and 1 to 4 °F by day, which is its location; it plays no part here.
 
-Price does not. At 35 °F, COP 3.0 makes 100 kBTU cost $1.80 on the chiller against $2.24 on gas,
-about $5 a day saved. COP falls about 0.08 per °F, so it reaches the 2.4 break-even near 27 °F;
-defrost near freezing may bring that warmer.
+Price does not. At 35 °F, COP 3.1 makes 100 kBTU cost $1.74 on the chiller against $2.24 on gas.
+COP falls about 0.03 per °F from 57 to 31 °F and is still 3.1 at 31 to 33 °F, against the 2.4
+break-even of §8. A straight line through the table does not reach 2.4 above 10 °F, but no hour
+below 31 °F is on record, and defrost below freezing will bring the break-even warmer.
+
+Over the 616 hours the chiller's heat cost $248 in electricity, the Taco 0015 included. The same 16,300 kBTU from the
+boiler costs $366 by §8's formula, so the saving is about $118, or $4.60 a day; §8's table
+projected $1.65 to $3 a day from its estimated COP of 2.4 to 2.9 below 45 °F. The comparison
+assumes the boiler would deliver the same heat. On most of these days the chiller delivered 10 to
+50 % more than the spring gas regression of §8 gives for the same outdoor temperature, and against
+that regression the daily cost is about even. The boiler's few November hours favour the equal-heat
+reading: on 26 November from 11:00 to 15:00, at 38 to 39 °F, it burned a mean 45 kBTU/h, close to
+the chiller's 44 kBTU/h in that band and well above the regression's 32 kBTU/h. Those are five
+hours of one day with any hot-water firing included, so the saving lies between nothing and
+$4.60 a day, more likely near the top, until more boiler hours are on record.
+
+With the balance at 40 °F on trial since 25 November, the boiler took the hours of 26 November
+11:00 to 15:00 and 1 December 06:00 to 08:00, at 36 to 39 °F. The chiller carried 90 hours in
+that band at 83 to 89 % duty with no room below its setpoint. At 38 to 40 °F its heat costs about
+$0.68 an hour against about $0.91 on gas, so each hour handed to the boiler costs about 20 ¢. What
+40 °F buys is boiler cover on a cold night if the chiller latches.
 
 Judge the setting by the rooms and the tank, never by duty. Raise the balance to 40 °F if a room
 falls 1 °F below its setpoint overnight, or the upper tank stays under 105 °F outside a defrost.
@@ -542,8 +573,8 @@ needs these settings:
 
 
 The gas side carries about ±10 % from reading the chart and the weather scatter above. The chiller
-side carries ±10 % on the measured COP at 50 and 55 °F and ±20 % on the estimate below 45 °F, where
-no run has been recorded and defrost begins; the boiler efficiency band of 87 to 92 % moves the break-even by about 5 ¢. The chiller at a
+side carries ±10 % on the measured COP at 50 and 55 °F and ±20 % on §8's estimate below 45 °F, which the
+table above replaces with measurement down to 31 °F; the boiler efficiency band of 87 to 92 % moves the break-even by about 5 ¢. The chiller at a
 122 °F target also runs the air handlers about 40 % longer than 140 °F boiler water does, a few
 cents per 100 kBTU that is not in the table.
 
