@@ -199,16 +199,19 @@ pivac.LoopDelta:
     # is read locally every 0.5 s while the zone state comes from Honeywell's cloud with
     # a measured median lag of 48 s.
     loops:
-        # `relay` may be a list: any readable one closed proves the pump. The primary runs
-        # on HPCALL (Y1) and on DHWX (a refused boiler call bridged to the tank).
+        # `relay` may be a list: any readable one closed proves the pump. The HZ-432 raises
+        # Y1 (HPCALL) on a heat-pump call and W1 (BLR) on a boiler call, never both, and the
+        # zone pumps run on either, so every hydronic loop lists both. The primary also runs
+        # on DHWX (a refused boiler call bridged to the tank). On a boiler call the primary
+        # pair reads the header on boiler water.
         primary:
             supply: IN
             return: OUT
-            relay: [HPCALL, DHWX]
+            relay: [HPCALL, DHWX, BLR]
         LOOPA:
             supply: LOOPA_SUP
             return: LOOPA_RET
-            relay: HPCALL
+            relay: [HPCALL, BLR]
             zones: [KIDS_ROOM, MASTER_BR]
         # `heat_zones` are zones that heat from this loop but cool from their own
         # equipment: the kitchen and great room have Bosch compressors, so only their
@@ -217,7 +220,7 @@ pivac.LoopDelta:
         LOOPB:
             supply: LOOPB_SUP
             return: LOOPB_RET
-            relay: HPCALL
+            relay: [HPCALL, BLR]
             zones: [DSTRS_FAM_ROOM]
             heat_zones: [KITCHEN, GREAT_ROOM]
         # The master bedroom air-handler node (pivac.UnicoAH_MBR) publishes its probes
@@ -230,12 +233,12 @@ pivac.LoopDelta:
         ah.mbr.water:
             supply: ah.mbr.water.supply
             return: ah.mbr.water.return
-            relay: HPCALL
+            relay: [HPCALL, BLR]
             zones: [MASTER_BR]
         ah.mbr.air:
             supply: ah.mbr.air.supply
             return: ah.mbr.air.return
-            relay: HPCALL
+            relay: [HPCALL, BLR]
             zones: [MASTER_BR]
         # The utility zone's node (pivac.UnicoAH_Utility) sits beside the unit's SCB tap
         # (pivac.UnicoSCB_Utility), which publishes the control board's own call bits every
