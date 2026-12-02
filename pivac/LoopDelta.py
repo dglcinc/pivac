@@ -109,8 +109,9 @@ def _probe(name):
 def _any_relay(states):
     """Combine the states of a loop's relays.  None if none of them is readable
     (no evidence of flow), else True if any readable one is closed.  The
-    primary runs on `HPCALL` (the HZ-432's Y1) and on `DHWX` (a boiler call the
-    boiler refused for DHW, bridged to the tank), and either proves the pump."""
+    HZ-432 raises `HPCALL` (Y1) on a heat-pump call and `BLR` (W1) on a boiler
+    call, and the zone pumps run on either; the primary also runs on `DHWX` (a
+    boiler call the boiler refused for DHW, bridged to the tank)."""
     known = [s for s in states if s is not None]
     if not known:
         return None
