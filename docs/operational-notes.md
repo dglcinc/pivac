@@ -213,6 +213,8 @@ Before the changeover the idle coil cooled toward room temperature, 68 to 70 °F
 
 The kids room coil tracked the master bedroom coil within a degree through the fault, although that zone called 0.6 % of the time. Its node dates from 2026-11-22, inside the fault, so it has no baseline from before.
 
+The kids room valve was open or passing through the fault. That coil's probes sit on the coil side of its valve, on piping of its own, and with the kids room idle they read with the master bedroom coil on every master bedroom call: supply 106.7 °F against 106.6 °F, return within a degree of supply. Held open by the tied commons, the valve shuts once they are separated and the coil then stays cool through a master-bedroom-only call. A coil that still tracks after the correction has a valve that passes mechanically.
+
 **What the fault left alone.** `HPCALL`, `BLR` and `ZV` never read on without a zone calling. The loop ΔT gates were shut at idle, so the published ΔT values are unaffected. The Emporia utility sub-panel floor does not resolve one circulator, so the pump's run time has no electrical record.
 
 **The check for this fault** is the idle comparison above: a master bedroom coil that stays within 2 °F of `IN` through an idle hour means water is moving through loop A with no call.
