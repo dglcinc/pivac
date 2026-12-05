@@ -10,13 +10,16 @@ folder (tray.wrl, cap.wrl, parts.wrl, plugs.wrl).
 
 The base is a plate that stays on the air handler, on VHB tape or two #6 screws through its slots. The top is the
 shell and it carries the board: the board presses in from below, parts toward the face, against four pins under the
-face, and three snap hooks in the walls catch its back. Every connector stands in a notch that is open toward the
-base. Two latch tabs in the top's side walls, at opposite corners, catch a lug each on the base; squeezing the two
-tabs releases the top, which comes away with the board and its plugs. A low rim on the base stands inside the
-top's walls and locates it. Each of the six status LEDs stands under a shaft in a block on the left of the top,
-and a clear light pipe, Bivar PLPC2-500, drops into each from inside and is trapped between a lip at the face and
-the board. One pocket
-in the face takes that label, which names the LEDs down its left edge and each port at its notch.
+face, between eight ribs that locate its edge, and four hooks that hang from the face inside the walls catch its
+back. Every connector stands in a notch that is open toward the base. The side walls bow outward, and the hooks
+and the latch stand in the room that gives. The latch is an arm on each side of the base: two ears on the arm sit
+over shoulders in the top's wall, and a paddle on the arm fills a slot in the wall. Pressing the two paddles
+together frees the top, which comes away with the board and its plugs. A tongue on the base stands inside the top's
+walls and locates it, and four spring fingers on the base press the board against its pins and the top against the
+ears, so nothing rattles whatever the print's tolerance. Each of the six status LEDs stands under a shaft in a
+block on the left of the top, and a clear light pipe, Bivar PLPC2-500, drops into each from inside and is trapped
+between a lip at the face and the board. One pocket in the face takes the label, which names the LEDs down its left
+edge and each port at its notch.
 
 Positions are given in the board's own frame, as gen-ah-pico-d.py leaves it (x 0.3-65.7, y 0-56 from the top
 edge, millimetres), z 0 on the board's top face and positive toward the top's face.
@@ -40,26 +43,39 @@ X = lambda x: x - OX
 Y = lambda y: OY - y
 HX, HY = (BX1 - BX0) / 2, BL / 2                  # board half sizes
 
-GAP = 0.4              # board to wall, each side: Xometry holds SLS nylon to +/-0.38 mm
+GAP = 0.4              # board to wall at the ends and the corners; ribs in the top close it to SNUG
+SNUG = 0.15            # board to a locating rib: a rib is narrow, so a tight print scrapes it and still closes
 WALL = 2.4
 FLOOR = 2.0            # the base plate
 STAND = 3.5            # under the board: a #6 pan head stands 2.4, the through-hole leads 2.6
 ROOM = 13.0            # above the board: U1 is 12.0 tall
 TOP = 2.0
-IX, IY = HX + GAP, HY + GAP                       # cavity half sizes
-EX, EY = IX + WALL, IY + WALL                     # outside half sizes
+SAG = 3.4              # how far each side wall bows out at mid length: the room the hooks and latches stand in
+IX, IY = HX + GAP, HY + GAP                       # cavity half sizes at the corners
+EX, EY = IX + WALL, IY + WALL                     # outside half sizes at the corners
+XW = IX + SAG                                     # inside face of a side wall at mid length
+BOW_R = (IY ** 2 + SAG ** 2) / (2 * SAG)          # the side walls' radius, and its centre on the x axis
+BOW_C = XW - BOW_R
 ZS = -BT - STAND                                  # the seam: the top's walls stand on the base plate here
 ZB = ZS - FLOOR                                   # outside bottom
 ZT = ROOM + TOP                                   # outside top
-FIT = 0.3
-WL, WR = BX0 - GAP, BX1 + GAP                     # inside faces of the side walls, board frame
+CORNER, CROWN = 4.5, 2.5                          # the outside's corner radius in plan, and the face's edge radius
+REVEAL = (0.6, 0.8)                               # a groove round the seam, cut in the top: depth, height
+FIT, TOUCH = 0.25, 0.1                            # top's wall to the base's tongue, and to the bumps on it
+SLOP = 0.5             # the most the top can slide on the base: TOUCH and a print 0.4 mm wide of it
+WL, WR = BX0 - GAP, BX1 + GAP                     # inside faces of the side walls at the corners, board frame
 WT, WB = -GAP, BL + GAP                           # inside faces of the power-end and sensor-end walls
 
-# the four pins under the top's face that the hooks hold the board against
+# the four pins under the top's face; a spring finger on the base presses the board against each
 PINS = [(2.4, 14.5), (62.6, 7.6), (2.4, 44.1), (49.5, 42.0)]
+# the fingers: where each tip meets the board's back, and which way its beam runs from there to its root.
+# Every beam runs across the case, as the hooks and latch arms bend across it, so one build direction suits them all
+FINGERS = ((3.8, 14.5, 1, 0), (62.0, 12.5, -1, 0), (3.8, 44.1, 1, 0), (49.5, 42.0, -1, 0))
+FINGER_L, FINGER_W, FINGER_T, PRELOAD = 12.0, 4.0, 1.2, 0.5
 # notches in the top's end walls, open toward the base: centre x, half width, height above the board
 TOP_NOTCH = (("USB", 14.7, 7.0, 7.5), ("PGM", 35.5, 6.3, 5.6), ("24 VAC", 54.5, 5.3, 10.6))
 BOT_NOTCH = (("SUP", 6.25, 3.9, 6.0), ("RET", 17.85, 3.9, 6.0), ("1-WIRE", 56.5, 5.1, 6.0))
+NOTCH_R = 0.8
 # the light pipe over each LED: Bivar PLPC2-500, clear polycarbonate (drawing PLPC2-XXX rev F). Body 1.9 mm with ribs
 # to 2.1, lens 2.3 mm on a head 0.3 deep, 12.7 mm overall. It is made to press into a drilled 2.0 mm hole; here it
 # is dropped loose into a printed hole instead, head toward the LED, and trapped between a lip at the face and the
@@ -76,18 +92,38 @@ LED = ((21.0, "PWR", "ledG"), (25.0, "FAN", "ledY"), (29.0, "Y1", "ledB"), (33.0
        (37.0, "W1", "ledR"), (41.0, "W2", "ledR"))
 CELL = (1.0, 5.4, 1.35)                           # the wide shaft over each LED: x0, x1, half length along y,
                                                   # the guide hole's radius, so the two meet without a step
-LABEL = (7.6, 65.0, -1.1, 57.1, 0.3)              # the label's pocket in the face: x0, x1, y0, y1, depth
-# snap hooks for the board: a tab cut from the wall by two slits, hanging from ROOT, with a barb under the board.
-# side ("L", "R" or "S", the sensor end), then the tab's extent along its wall
-HOOKS = (("L", 3.5, 8.5), ("R", 30.0, 35.0), ("S", 33.0, 39.0))
-# latch tabs for the base, at opposite corners: side, extent
-LATCH = (("L", 48.9, 54.4), ("R", 2.5, 8.0))
-SLIT = 0.8
-TAB_T = 1.4            # a tab's thickness
-HOOK_ROOT, LATCH_ROOT = 11.0, 9.0
-CATCH = 0.8            # how far a hook's barb stands under the board
-BARB = 0.9             # how far a latch's barb stands out of the wall
-LUG_GAP, LUG_T, LUG_TOP, LIP_Z = 1.2, 2.0, -1.5, -2.7
+# the other top, AHPD_LEDS=skin, has no pipes and no holes: a well in the face goes down to a floor SKIN thick that
+# stands AIR above the LEDs, and each LED shows as a spot on the floor. It must print in white nylon, undyed.
+LEDS = os.environ.get("AHPD_LEDS", "pipe")
+# A third top, AHPD_LEDS=well, is for black nylon: the same well with a floor 1.0 mm thick and a hole through it over
+# each LED. Under the floor each LED stands in a cell walled on four sides, so its light leaves by its own hole.
+SKIN, AIR = (1.0 if LEDS == "well" else 0.8), 0.5
+HOLE = 1.6             # the hole over each LED in the well's floor
+WELL_R, MOUTH = 1.5, 0.8                          # the well's corner radius in plan, and the chamfer round its mouth
+SUFFIX = {"pipe": "", "skin": "-skin", "well": "-well"}[LEDS]
+BLOCK_X = 0.0          # the LED block's outer face: it hangs from the face and stands clear of the bowed wall
+LABEL = (7.6, 65.0, 0.5, 55.5, 0.3)               # the label's pocket in the face: x0, x1, y0, y1, depth
+# board hooks: arms that hang from the face inside the bowed walls, each with a barb under the board's back.
+# side (+1 the right wall, -1 the left), centre along the wall measured from mid length toward the power end
+HOOKS = ((1, 14.0), (1, -14.0), (-1, 14.0), (-1, -19.3))
+HOOK_W, HOOK_T = 5.0, 1.2
+# a barb's catch face slopes, so the hook's spring wedges the board up against the pins and takes up the print's
+# tolerance: the slope in degrees, how far the hook stands bent with the board home, and how far the barb's tip
+# stands inboard of the board's edge with the hook at rest
+SLOPE, NIP, REACH = 25.0, 0.55, 1.2
+# ribs in the top that locate the board's edge: on the side walls (side, position as for HOOKS), and on the end
+# walls between the notches (board x)
+SIDE_RIBS = ((1, 18.5), (1, -18.5), (-1, 18.5), (-1, -24.0))
+END_RIBS = {"T": (25.5, 45.5), "B": (28.0, 45.0)}
+RIB_W = 1.2
+# the latch: an arm on each side of the base, at mid length, standing inside the top's wall. Two ears on the arm
+# sit over shoulders in a pocket in the wall; a paddle on the arm fills a slot in the wall and stands proud of it.
+# Pressing the two paddles together moves the ears out of the pockets.
+ARM_T, ARM_HW, ARM_GAP = 1.2, 7.2, 0.45           # the arm: thickness, half width, clearance to the wall
+NECK_HW, SLOT_HW, POCKET_HW = 4.7, 5.0, 7.6
+ZSH = 8.0              # the shoulders' height above the board
+EAR, PROUD = 1.1, 1.0  # how far an ear stands into the wall past its inside face, and the paddle past its outside
+ZPAD = ZSH - 2.0       # the arm bends below this height; above it the paddle's neck stiffens it
 RIM_T, RIM_TOP = 1.4, -2.0
 SCREWS = ((12.0, 28.0, "x"), (44.0, 28.0, "y"))   # slots for #6 pan heads, 4.0 wide and 10 long
 SLOT_W, SLOT_L = 4.0, 10.0
@@ -101,101 +137,162 @@ def cyl(x, y, r, z0, z1):
     return Part.makeCylinder(r, z1 - z0, V(X(x), Y(y), z0))
 def cone(x, y, r0, r1, z0, z1):
     return Part.makeCone(r0, r1, z1 - z0, V(X(x), Y(y), z0))
-def rounded(hx, hy, z0, z1, r):
-    b = Part.makeBox(2 * hx, 2 * hy, z1 - z0, V(-hx, -hy, z0))
-    return b.makeFillet(r, [e for e in b.Edges if abs(e.Vertexes[0].Z - e.Vertexes[1].Z) > 1])
-def prism(pts, y0, y1):
-    """A profile in board x and z, extruded along board y."""
-    ya, yb = sorted((Y(y0), Y(y1)))
-    w = Part.makePolygon([V(X(x), ya, z) for x, z in pts] + [V(X(pts[0][0]), ya, pts[0][1])])
-    return Part.Face(w).extrude(V(0, yb - ya, 0))
+def upright(e):
+    return len(e.Vertexes) == 2 and abs(e.Vertexes[0].Z - e.Vertexes[1].Z) > 0.5
+def bow(y, off=0.0):
+    """Where the right wall's inside face, moved out by off, stands at y from mid length. The left wall mirrors it."""
+    return BOW_C + math.sqrt((BOW_R + off) ** 2 - y ** 2)
+def plan(off, z0, z1, r=0.0):
+    """The cavity's plan, grown by off, as a prism: straight ends, sides bowed to one centre, corners rounded to r."""
+    hy = IY + off
+    xe, xm = bow(hy, off), BOW_C + BOW_R + off
+    p = [V(xe, -hy, z0), V(xm, 0, z0), V(xe, hy, z0), V(-xe, hy, z0), V(-xm, 0, z0), V(-xe, -hy, z0)]
+    w = Part.Wire([Part.Arc(p[0], p[1], p[2]).toShape(), Part.makeLine(p[2], p[3]),
+                   Part.Arc(p[3], p[4], p[5]).toShape(), Part.makeLine(p[5], p[0])])
+    s = Part.Face(w).extrude(V(0, 0, z1 - z0))
+    return s.makeFillet(r, [e for e in s.Edges if upright(e)]) if r else s
+def sbox(sgn, y0, y1, x0, x1, z0, z1):
+    """A box on one side: y from mid length toward the power end, x outward from the case's centre line."""
+    xa, xb = sorted((sgn * x0, sgn * x1))
+    return Part.makeBox(xb - xa, y1 - y0, z1 - z0, V(xa, y0, z0))
+def sprism(sgn, pts, y0, y1):
+    """A profile in x outward and z, extruded along one side from y0 to y1."""
+    q = [V(sgn * x, y0, z) for x, z in pts]
+    return Part.Face(Part.makePolygon(q + [q[0]])).extrude(V(0, y1 - y0, 0))
 def prism_x(pts, x0, x1):
     """A profile in board y and z, extruded along board x."""
     w = Part.makePolygon([V(X(x0), Y(y), z) for y, z in pts] + [V(X(x0), Y(pts[0][0]), pts[0][1])])
     return Part.Face(w).extrude(V(x1 - x0, 0, 0))
-def legend(s, size, x, y, z, depth=1.0, left=False):
-    """Text cut down from height z, centred on board position x, y, or starting at x."""
-    faces = [Part.makeFace(ch, "Part::FaceMakerBullseye") for ch in
-             Part.makeWireString(s, os.path.dirname(FONT) + "/", os.path.basename(FONT), size, 0) if ch]
-    t = Part.makeCompound(faces)
-    b = t.BoundBox
-    t.translate(V(-b.XMin if left else -b.Center.x, -b.Center.y, 0))
-    t.translate(V(X(x), Y(y), z - depth))
-    return t.extrude(V(0, 0, depth + 0.1))
 
-# --- top
-top = rounded(EX, EY, ZS, ZT, 3.0).cut(rounded(IX, IY, ZS - 1, ROOM, 1.0))
+# --- top: a shell with bowed sides, a rounded face edge and a groove at the seam
+shell = plan(WALL, ZS, ZT, CORNER)
+shell = shell.makeFillet(CROWN, [e for e in shell.Edges if e.BoundBox.ZMin > ZT - 0.01])
+top = shell.cut(plan(0, ZS - 1, ROOM, 1.0))
+top = top.cut(plan(WALL + 1, ZS - 1, ZS + REVEAL[1]).cut(plan(WALL - REVEAL[0], ZS - 2, ZS + 2, CORNER - REVEAL[0])))
 cx0, cx1, ch = CELL
-# the LED column: a block from the left wall to the face with a shaft over each LED. With the top face down on the
+# the LED column: a block hanging from the face with a shaft over each LED. With the top face down on the
 # bench a pipe drops into each shaft, head up; pressing the board in traps all six. Each pipe then stands between a
 # 0.8 mm lip at the face, with a 1.5 mm window through it, and its LED, with 0.4 mm of play. A strip of the face is
 # sunk to put the lip at that height. With no pipe fitted the same shaft is an open hole over the LED.
 tr0, tr1 = LED[0][0] - 2.8, LED[-1][0] + 2.8      # flush with the outer faces of the first and last walls
-top = top.fuse(box(WL - 0.1, cx1 + 1.0, tr0, tr1, 1.2, ROOM + 0.1))      # 1.0 mm between a shaft and the room beside it
+ZF = 0.9 + AIR                                    # the well floor's underside
+top = top.fuse(box(BLOCK_X, cx1 + 1.0, tr0, tr1, 1.2 if LEDS == "pipe" else ZF, ROOM + 0.1))   # 1.0 mm between a shaft and the room beside it
 for y in [LED[0][0] - 2.0] + [l[0] + 2.0 for l in LED]:                             # the walls reach down between the LEDs
-    top = top.fuse(box(WL - 0.1, cx1, y - 0.8, y + 0.8, 0.3, 1.3))
-top = top.cut(box(cx0 - 0.4, cx1 + 0.4, tr0 + 0.6, tr1 - 0.6, ZT - SEAT, ZT + 1))  # the sunk strip
+    top = top.fuse(box(BLOCK_X, cx1, y - 0.8, y + 0.8, 0.3, 1.3 if LEDS == "pipe" else ZF + 0.1))
 ZL = ZT - SEAT - LIP                              # the lip's underside, which the pipe meets
-for y, name, col in LED:
-    top = top.cut(box(cx0, cx1, y - ch, y + ch, 0, ZL - GRIP))
-    top = top.cut(cyl(LED_X, y, PIPE_HOLE / 2, ZL - GRIP - 0.1, ZL))
-    top = top.cut(cyl(LED_X, y, APERTURE / 2, ZL - 0.1, ZT + 1))
-PIPES = [(cone(LED_X, y, PIPE_LENS / 2, PIPE_D / 2, ZL - PIPE_L, ZL - PIPE_L + 0.3)
-          .fuse(cyl(LED_X, y, PIPE_D / 2, ZL - PIPE_L + 0.3, ZL)), col) for y, name, col in LED]
+if LEDS == "pipe":
+    strip = box(cx0 - 0.4, cx1 + 0.4, tr0 + 0.6, tr1 - 0.6, ZT - SEAT, ZT + 1)      # the sunk strip, its ends rounded
+    top = top.cut(strip.makeFillet(1.5, [e for e in strip.Edges if upright(e)]))
+    for y, name, col in LED:
+        top = top.cut(box(cx0, cx1, y - ch, y + ch, 0, ZL - GRIP))
+        top = top.cut(cyl(LED_X, y, PIPE_HOLE / 2, ZL - GRIP - 0.1, ZL))
+        top = top.cut(cyl(LED_X, y, APERTURE / 2, ZL - 0.1, ZT + 1))
+    PIPES = [(cone(LED_X, y, PIPE_LENS / 2, PIPE_D / 2, ZL - PIPE_L, ZL - PIPE_L + 0.3)
+              .fuse(cyl(LED_X, y, PIPE_D / 2, ZL - PIPE_L + 0.3, ZL)), col) for y, name, col in LED]
+else:                  # the well: one trough over the column, its walls the block's, its floor the skin over the LEDs
+    wy0, wy1 = LED[0][0] - 2.0, LED[-1][0] + 2.0
+    well = box(cx0, cx1, wy0, wy1, ZF + SKIN, ZT + 1)
+    top = top.cut(well.makeFillet(WELL_R, [e for e in well.Edges if upright(e)]))
+    wb = box(cx0 - 0.1, cx1 + 0.1, wy0 - 0.1, wy1 + 0.1, ZT - 0.01, ZT + 0.01).BoundBox
+    top = top.makeChamfer(MOUTH, [e for e in top.Edges if wb.isInside(e.BoundBox)])
+    PIPES = []
+    if LEDS == "well":
+        top = top.fuse(box(BLOCK_X, cx0, tr0, tr1, 0.3, ZF + 0.1))                  # the cells' outer wall, down to the board
+        top = top.fuse(box(cx1, cx1 + 1.0, tr0, tr1, 1.1, ZF + 0.1))                # and inner wall, over R5 to R10
+        for y, name, col in LED:
+            top = top.cut(cyl(LED_X, y, HOLE / 2, ZF - 0.1, ZF + SKIN + 0.1))
 for x, y in PINS:      # the two pins beside the LED column are straight, so neither tapers into a shaft
     top = top.fuse(cyl(x, y, 1.2, 0.1, ROOM + 0.1) if x < 10 else cone(x, y, 1.2, 2.6, 0.1, ROOM + 0.1))
 for notches, end in ((TOP_NOTCH, "T"), (BOT_NOTCH, "B")):
-    for name, xc, hw, h in notches:
+    for name, xc, hw, h in notches:                # each notch's upper corners are rounded
         y0, y1 = (WT + 0.1, WT - WALL - 1) if end == "T" else (WB - 0.1, WB + WALL + 1)
-        top = top.cut(box(xc - hw, xc + hw, y0, y1, ZS - 1, h))
+        n = box(xc - hw, xc + hw, y0, y1, ZS - 1, h)
+        top = top.cut(n.makeFillet(NOTCH_R, [e for e in n.Edges if e.BoundBox.ZMin > h - 0.01 and e.BoundBox.XLength < 0.01]))
 lx0, lx1, ly0, ly1, ld = LABEL
 top = top.cut(box(lx0, lx1, ly0, ly1, ZT - ld, ZT + 1))
 
-def wall_box(side, a0, a1, d0, d1, z0, z1):
-    """A box in a wall: a0-a1 along the wall, d0-d1 outward from its inside face."""
-    if side == "L":
-        return box(WL - d1, WL - d0, a0, a1, z0, z1)
-    if side == "R":
-        return box(WR + d0, WR + d1, a0, a1, z0, z1)
-    return box(a0, a1, WB + d0, WB + d1, z0, z1)
-def wall_prism(side, pts, a0, a1):
-    """A profile in distance outward from the wall's inside face and z, extruded along the wall."""
-    if side == "L":
-        return prism([(WL - d, z) for d, z in pts], a0, a1)
-    if side == "R":
-        return prism([(WR + d, z) for d, z in pts], a0, a1)
-    return prism_x([(WB + d, z) for d, z in pts], a0, a1)
-def tab(shape, side, a0, a1, root, thin_inside, foot):
-    for s0, s1 in ((a0 - SLIT, a0), (a1, a1 + SLIT)):
-        shape = shape.cut(wall_box(side, s0, s1, -0.05, WALL + 0.1, ZS - 1, root))
-    d0, d1 = (-0.05, WALL - TAB_T) if thin_inside else (TAB_T, WALL + 0.1)
-    shape = shape.cut(wall_box(side, a0 - 0.01, a1 + 0.01, d0, d1, ZS - 1, root))
-    return shape.cut(wall_box(side, a0 - 0.01, a1 + 0.01, -0.05, WALL + 0.1, ZS - 1, ZS + foot))
-zc = -BT - 0.15                                   # a hook's catch face, under the board's back
-for side, a0, a1 in HOOKS:
-    top = tab(top, side, a0, a1, HOOK_ROOT, False, 0.6)
-    top = top.fuse(wall_prism(side, [(0.0, zc), (-GAP - CATCH, zc), (-GAP - CATCH, zc - 0.8), (0.0, zc - 2.4)], a0, a1))
-for side, a0, a1 in LATCH:
-    top = tab(top, side, a0, a1, LATCH_ROOT, True, 0.3)
-    top = top.fuse(wall_prism(side, [(WALL, -3.0), (WALL + BARB, -3.0), (WALL + BARB, -3.8), (WALL, -4.8)], a0, a1))
-    for z in (2.0, 3.7, 5.4):                     # three ribs mark where to press
-        top = top.fuse(wall_box(side, a0 + 0.6, a1 - 0.6, WALL - 0.05, WALL + 0.5, z, z + 0.8))
+# the board's edge is located by ribs, each with a lead toward the base
+RIB = lambda d: [(SNUG, -2.4), (SNUG, 1.0), (d, 1.0), (d, -3.9), (SNUG + 0.4, -3.9)]
+for sgn, yc in SIDE_RIBS:
+    top = top.fuse(sprism(sgn, [(HX + d, z) for d, z in RIB(bow(yc) - HX + 0.5)], yc - RIB_W / 2, yc + RIB_W / 2))
+for end, xs in END_RIBS.items():
+    for xc in xs:
+        e = 0 if end == "T" else BL
+        s = -1 if end == "T" else 1
+        top = top.fuse(prism_x([(e + s * d, z) for d, z in RIB(GAP + 0.5)], xc - RIB_W / 2, xc + RIB_W / 2))
+# the board's hooks hang from the face, inside the walls, and bend outward into the bow as the board passes
+TS = math.tan(math.radians(SLOPE))
+zp = -BT + 0.1                                    # the board's back with its face on the pins
+zc = zp - TS * (REACH - NIP)                      # the catch face at the barb's tip; it rises toward the arm
+za = zp + TS * (NIP + 0.2)
+HOOK_L = ROOM - zp
+barbs = []
+for sgn, yc in HOOKS:
+    a0, a1 = yc - HOOK_W / 2, yc + HOOK_W / 2
+    top = top.cut(sbox(sgn, a0 - 0.8, a1 + 0.8, HX + 0.2, HX + 0.2 + HOOK_T + REACH + 0.4, ZS - 1, ROOM))   # room to bend
+    top = top.fuse(sbox(sgn, a0, a1, HX + 0.2, HX + 0.2 + HOOK_T, zc - 2.6, ROOM + 0.1))
+    barbs.append((sgn, sprism(sgn, [(HX + 0.2, za), (HX - REACH, zc), (HX - REACH, zc - 0.6), (HX + 0.2, zc - 2.6)], a0, a1)))
+    for x0, dx in ((HX + 0.2, -1.0), (HX + 0.2 + HOOK_T, 1.0)):       # a gusset each side of the root
+        top = top.fuse(sprism(sgn, [(x0, ROOM + 0.1), (x0 + dx, ROOM + 0.1), (x0, ROOM - 1.0)], a0, a1))
+# the latch: a slot for the paddle, open toward the base, and a pocket each side of it whose floor is a shoulder
+for sgn in (1, -1):
+    top = top.cut(sbox(sgn, -SLOT_HW, SLOT_HW, XW - 0.6, XW + WALL + 1, ZS - 1, ZSH + 3.7))
+    top = top.cut(sbox(sgn, -POCKET_HW, POCKET_HW, XW - 0.6, XW + EAR + 0.15, ZSH, ZSH + 3.9))
+top_open = top                                    # the top with its hooks bent clear, as the board passes them
+top_fit = top                                     # the top with the board home: each hook bent out by the board's edge
+for sgn, b in barbs:
+    top = top.fuse(b)
+    top_fit = top_fit.fuse(b.translated(V(sgn * (NIP + 0.1 / TS + 0.02), 0, 0)))
 top = top.removeSplitter()
 
-# --- base
-base = rounded(EX, EY, ZB, ZS, 3.0)
-rim = rounded(IX - FIT, IY - FIT, ZS - 0.1, RIM_TOP, 0.8).cut(rounded(IX - FIT - RIM_T, IY - FIT - RIM_T, ZS - 1, 0, 0.4))
-for side, a0, a1 in HOOKS + LATCH:                # the rim stops where a tab comes down or moves in
-    # a gap that ends within 6 mm of a corner runs on through it, so no sliver of the end rim is left there
-    lo = a0 - 1.6 if a0 > 6 else a0 - 6
-    hi = a1 + 1.6 if a1 < BL - 6 else a1 + 6
-    rim = rim.cut(wall_box(side, lo, hi, -4.0, 0.5, ZS, 1))
+# --- base: a plate, a tongue inside the top's walls, two latch arms and four spring fingers
+base = plan(WALL, ZB, ZS, CORNER)
+base = base.makeChamfer(0.8, [e for e in base.Edges if e.BoundBox.ZMax < ZB + 0.01])
+rim = plan(-FIT, ZS - 0.1, RIM_TOP, 0.8).cut(plan(-FIT - RIM_T, ZS - 1, 0, 0.4))
+for sgn, lo, hi in ((1, -19.6, 19.6), (-1, -25.2, 19.6)):         # no tongue where a hook, a rib or a latch arm stands
+    rim = rim.cut(sbox(sgn, lo, hi, HX - 3, XW + 1, ZS, 1))
+for end, xs in END_RIBS.items():
+    for xc in xs:
+        rim = rim.cut(box(xc - RIB_W / 2 - 0.6, xc + RIB_W / 2 + 0.6, -3, 3, ZS, 1) if end == "T"
+                      else box(xc - RIB_W / 2 - 0.6, xc + RIB_W / 2 + 0.6, BL - 3, BL + 3, ZS, 1))
 base = base.fuse(rim)
-for side, a0, a1 in LATCH:
-    d = WALL + LUG_GAP
-    base = base.fuse(wall_prism(side, [(WALL - 0.5, ZB), (d + LUG_T, ZB), (d + LUG_T, LUG_TOP), (WALL + FIT + 0.4, LUG_TOP),
-                                       (WALL + FIT, LUG_TOP - 0.4), (WALL + FIT, LIP_Z), (d, LIP_Z), (d, ZS), (WALL - 0.5, ZS)],
-                               a0 + 0.3, a1 - 0.3))
+def bump(xc, yc, nx, ny):
+    """A bump on the tongue at a point on its outer face, standing to TOUCH from the top's wall."""
+    r, out = 0.8, FIT - TOUCH
+    c = V(xc - nx * (r - out), yc - ny * (r - out), 0)
+    return Part.makeCylinder(r, RIM_TOP - 0.6 - ZS + 0.1, c + V(0, 0, ZS - 0.1)).fuse(
+        Part.makeCone(r, r - 0.4, 0.6, c + V(0, 0, RIM_TOP - 0.6)))
+BUMPS = [(X(x), IY - FIT, 0, 1) for x in (25.5 + 2.4, 45.5 - 2.4)] + [(X(x), -IY + FIT, 0, -1) for x in (28.0 + 2.4, 45.0 - 2.4)]
+for sgn in (1, -1):
+    for yc in (23.5, -26.6 if sgn < 0 else -23.5):
+        a = math.atan2(yc, bow(yc, -FIT) - BOW_C)
+        BUMPS.append((sgn * bow(yc, -FIT), yc, sgn * math.cos(a), math.sin(a)))
+for b in BUMPS:
+    base = base.fuse(bump(*b))
+for sgn in (1, -1):
+    xa = XW - ARM_GAP                              # the arm's outer face
+    arm = sbox(sgn, -ARM_HW, ARM_HW, xa - ARM_T, xa, ZS - 0.1, ZSH + 3.3)
+    arm = arm.fuse(sprism(sgn, [(xa - ARM_T, ZS - 0.1), (xa - ARM_T - 1.2, ZS - 0.1), (xa - ARM_T, ZS + 1.2)], -ARM_HW, ARM_HW))
+    for a0, a1 in ((NECK_HW, ARM_HW), (-ARM_HW, -NECK_HW)):       # the ears: flat underneath, ramped on top
+        arm = arm.fuse(sprism(sgn, [(xa, ZSH + 0.1), (XW + EAR, ZSH + 0.1), (XW + EAR, ZSH + 0.9), (xa, ZSH + 3.2)], a0, a1))
+    arm = arm.fuse(sbox(sgn, -NECK_HW, NECK_HW, xa, XW + WALL - 0.1, ZPAD, ZSH + 3.3))          # the neck
+    pad = sbox(sgn, -NECK_HW, NECK_HW, XW + WALL - 0.2, XW + WALL + PROUD, ZS + 0.5, ZSH + 3.3)   # the paddle
+    pad = pad.makeFillet(0.6, [e for e in pad.Edges if abs(abs(e.CenterOfMass.x) - (XW + WALL + PROUD)) < 0.01])
+    base = base.fuse(arm.fuse(pad))
+tips = []
+for tx, ty, dx, dy in FINGERS:
+    w, zt = FINGER_W / 2, -BT - 0.8               # the beam's top face
+    ex, ey = tx + dx * FINGER_L, ty + dy * FINGER_L                 # where the beam meets its root block
+    fx, fy = ex + dx * 3.0, ey + dy * 3.0
+    beam = box(min(tx - w, fx - w) if dy else min(tx - dx * w, fx), max(tx + w, fx + w) if dy else max(tx - dx * w, fx),
+               min(ty - dy * w, fy) if dy else ty - w, max(ty - dy * w, fy) if dy else ty + w, zt - FINGER_T, zt)
+    root = box(min(ex, fx) if dx else tx - w, max(ex, fx) if dx else tx + w,
+               min(ey, fy) if dy else ty - w, max(ey, fy) if dy else ty + w, ZS - 0.1, zt)
+    base = base.fuse(beam).fuse(root)
+    tips.append(cone(tx, ty, 1.5, 0.7, zt - 0.05, -BT + PRELOAD))
+base_fit = base                                   # the base as it stands closed: the fingers' tips are bent down
+for t in tips:
+    base = base.fuse(t)
 for x, y, way in SCREWS:
     dx, dy = ((SLOT_L - SLOT_W) / 2, 0) if way == "x" else (0, (SLOT_L - SLOT_W) / 2)
     slot = box(x - dx - (SLOT_W / 2 if dy else 0), x + dx + (SLOT_W / 2 if dy else 0),
@@ -203,6 +300,7 @@ for x, y, way in SCREWS:
     for sx, sy in ((-dx, -dy), (dx, dy)):
         slot = slot.fuse(cyl(x + sx, y + sy, SLOT_W / 2, ZB - 1, ZS + 1))
     base = base.cut(slot)
+    base_fit = base_fit.cut(slot)
 base = base.removeSplitter()
 
 # --- fit: no part body may share volume with either half. x0, x1, y0, y1 in the board's frame, z0, z1 above its top
@@ -224,7 +322,7 @@ for y, name, col in LED:
 board = box(BX0, BX1, 0, BL, -BT, 0)
 for part, (x0, x1, y0, y1, z0, z1) in BODIES.items():
     b = box(x0, x1, y0, y1, z0, z1)
-    for shape, name in ((top, "top"), (base, "base")):
+    for shape, name in ((top_fit, "top"), (base_fit, "base")):
         if part.startswith("screw") and name == "base":
             continue                                # the heads sit on the plate
         v = shape.common(b).Volume
@@ -234,17 +332,55 @@ for part, (x0, x1, y0, y1, z0, z1) in BODIES.items():
 for p, col in PIPES:      # drawn against its lip: clear of the top all round, and FLOAT above its LED
     assert top.common(p).Volume < 0.01, "a light pipe meets the top: %.2f mm3" % top.common(p).Volume
     assert abs(p.BoundBox.ZMin - 0.9 - FLOAT) < 0.01 and FLOAT - 0.3 > 0, "a light pipe has no play over its LED"
-v = top.common(base).Volume
+if LEDS != "pipe":     # over each LED the top is the well's floor and nothing else, whole or with its hole
+    for y, name, col in LED:
+        v = top.common(box(LED_X - 1.0, LED_X + 1.0, y - 1.0, y + 1.0, 0, ZT + 1)).Volume
+        want = (2.0 * 2.0 - (math.pi * HOLE ** 2 / 4 if LEDS == "well" else 0)) * SKIN
+        assert abs(v - want) < 0.01, "the floor over LED %s is not %.1f mm: %.2f mm3" % (name, SKIN, v)
+v = top_fit.common(base_fit).Volume
 assert v < 0.01, "top meets base: %.2f mm3" % v
-held = top.common(box(BX0, BX1, 0, BL, -BT - 2.5, -BT - 0.1)).Volume          # the hooks' barbs under the board
+held = top_fit.common(box(BX0, BX1, 0, BL, -BT - 2.5, -BT - 0.1)).Volume          # the hooks' barbs under the board
 assert held > 3.0, "the hooks do not reach under the board"
-lat = sum(base.common(wall_box(side, a0, a1, WALL, WALL + BARB, -3.0, -2.0)).Volume for side, a0, a1 in LATCH)
-assert lat > 2.0, "the lugs do not stand over the latch barbs"
-strain = lambda defl, length: 150 * TAB_T * defl / length ** 2
-print("fit: %d bodies clear of top and base; hooks bend %.1f mm, strain %.1f %%; latches bend %.1f mm, strain %.1f %%"
-      % (len(BODIES), CATCH + GAP, strain(CATCH + GAP, HOOK_ROOT + BT + 1), BARB, strain(BARB, LATCH_ROOT + 3.9)))
+grip = top.common(board).Volume                   # at rest the barbs stand in the board's edge: that is the preload
+assert grip > 1.0, "the hooks do not grip the board: %.2f mm3" % grip
+def lifted(dx, dy):
+    """What the base's latch ears share with the top once it has slid dx, dy and risen 1 mm: one volume a side."""
+    t = top_fit.translated(V(dx, dy, 1.0))
+    return [t.common(base_fit.common(sbox(sgn, -POCKET_HW, POCKET_HW, XW - 3, XW + 3, ZSH, ZSH + 4))).Volume for sgn in (1, -1)]
+assert min(lifted(0, 0)) > 4.0, "the latch ears do not stand over their shoulders"
+hold = min(min(lifted(dx, dy)) for dx in (-SLOP, 0, SLOP) for dy in (-SLOP, 0, SLOP))
+assert hold > 1.5, "sliding the top %.1f mm frees a latch" % SLOP
+for sgn in (1, -1):    # a pressed arm, its ears clear of the wall, still stands clear of the board and the LED block
+    xa = XW - ARM_GAP - ARM_T
+    assert (xa - (EAR + 0.4)) - HX > 0.5 and (xa - (EAR + 0.4)) - (HX - (BLOCK_X - BX0)) > 0.3, "a pressed latch arm meets the board"
+# the board's way into the top, and the top's way onto the base, are clear but for the barbs and ears that bend
+inside = [k for k in BODIES if "plug" not in k and not k.startswith("screw")]
+for k in range(1, 19):
+    for part in inside:
+        x0, x1, y0, y1, z0, z1 = BODIES[part]
+        v = top_open.common(box(x0, x1, y0, y1, z0 - k, z1 - k)).Volume
+        assert v < 0.01, "%s meets the top %d mm short of its seat: %.2f mm3" % (part, k, v)
+ears = Part.makeCompound([sbox(sgn, -POCKET_HW, POCKET_HW, XW - ARM_GAP, XW + 3, ZSH, ZSH + 3.3) for sgn in (1, -1)])
+base_open = base_fit.cut(ears)
+for k in range(1, 19):
+    v = top_fit.translated(V(0, 0, k)).common(base_open).Volume
+    assert v < 0.01, "the top meets the base %d mm short of closed: %.2f mm3" % (k, v)
+    for part, (x0, x1, y0, y1, z0, z1) in BODIES.items():
+        if not part.startswith("screw"):
+            v = base_fit.common(box(x0, x1, y0, y1, z0 + k, z1 + k)).Volume
+            assert v < 0.01, "%s meets the base %d mm short of closed: %.2f mm3" % (part, k, v)
+strain = lambda t, defl, length: 150 * t * defl / length ** 2
+flex = ZPAD - ZS                                  # the latch arm bends over this length; the ears stand above it
+press = (EAR + 0.3) / (1 + 1.5 * (ZSH + 1 - ZPAD) / flex)
+push = lambda w, t, defl, length: 3 * 1700 * (w * t ** 3 / 12) * defl / length ** 3     # newtons, nylon 12 at 1700 MPa
+print("fit: %d bodies clear of top and base; hooks bend %.1f mm, strain %.1f %%; latch arms bend %.1f mm at the ears, "
+      "strain %.1f %%, %.0f N a paddle; held by %.1f mm3 of ear after a %.1f mm slide; fingers bend %.1f mm, "
+      "strain %.1f %%, %.1f N together"
+      % (len(BODIES), REACH + 0.2, strain(HOOK_T, REACH + 0.2, HOOK_L), EAR + 0.3, strain(ARM_T, press, flex),
+         push(2 * ARM_HW, ARM_T, press, flex), hold, SLOP, PRELOAD, strain(FINGER_T, PRELOAD, FINGER_L),
+         4 * push(FINGER_W, FINGER_T, PRELOAD, FINGER_L)))
 
-for shape, name in ((base, "airmaster-base"), (top, "airmaster-top")):
+for shape, name in ((base, "airmaster-base"), (top, "airmaster-top" + SUFFIX))[1 if SUFFIX else 0:]:
     assert shape.isValid() and len(shape.Solids) == 1, name
     thin = [e.Length for e in shape.Edges if 0.02 < e.Length < 0.3]       # the mark a sliver leaves: a very short edge
     print("%s: %d edges under 0.3 mm%s" % (name, len(thin), ", shortest %.2f" % min(thin) if thin else ""))
@@ -257,7 +393,8 @@ for shape, name in ((base, "airmaster-base"), (top, "airmaster-top")):
     MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.03, AngularDeflection=0.35).write(os.path.join(OUT, name + ".stl"))
     b = shape.BoundBox
     print("%s: %.1f x %.1f x %.1f mm, %.1f cm3" % (name, b.XLength, b.YLength, b.ZLength, shape.Volume / 1000))
-print("closed: %.1f x %.1f x %.1f mm, %.1f across the lugs" % (2 * EX, 2 * EY, ZT - ZB, 2 * (EX + LUG_GAP + LUG_T)))
+print("closed: %.1f x %.1f x %.1f mm at the corners, %.1f across the sides and %.1f across the paddles"
+      % (2 * EX, 2 * EY, ZT - ZB, 2 * (XW + WALL), 2 * (XW + WALL + PROUD)))
 
 # --- the review drawing: plans, elevations and three sections on one sheet
 def view_matrix(u, v, w):
@@ -276,9 +413,10 @@ class View:
         for x, y in pts:
             self.box = [min(self.box[0], x), min(self.box[1], y), max(self.box[2], x), max(self.box[3], y)]
     def outline(self, shape, stroke="#111", width=0.18):
-        vis = TechDraw.project(shape.transformGeometry(self.m), V(0, 0, 1))[0]
-        for e in vis.Edges:
-            p = poly(e); self._grow(p); self.items.append(("line", p, stroke, width))
+        g = TechDraw.projectEx(shape.transformGeometry(self.m), V(0, 0, 1))      # sharp edges, then a round's outline
+        for vis, w, col in ((g[0], width, stroke), (g[3], width, stroke), (g[1], 0.08, "#999")):
+            for e in vis.Edges:
+                p = poly(e); self._grow(p); self.items.append(("line", p, col, w))
     def cut(self, shape, at, fill):
         """The faces a plane cuts through shape: at is the cut's position along the view axis, in view coordinates."""
         t = shape.transformGeometry(self.m)
@@ -362,11 +500,12 @@ def section(v, at, clip=None):
             v.cut(p, at, CLEAR)
 
 closed = top.fuse(base)
-v1 = View("plan", "1. Closed, from above, with its printed label", "Twice size. 71.0 x 61.6 mm, 77.4 across the lugs. Power end up. Sample values on the label.")
+v1 = View("plan", "1. Closed, from above, with its printed label", "Twice size. %.1f x %.1f mm at the corners, %.1f across the paddles. Power end up. Sample values on the label." % (2 * EX, 2 * EY, 2 * (XW + WALL + PROUD)))
 v1.outline(closed)
-for y, name, col in LED:                          # where each LED shows through the skin
+SPOT = {"pipe": APERTURE / 2, "skin": 1.0, "well": HOLE / 2}[LEDS]   # the window's radius, or the spot's on the well floor
+for y, name, col in LED:                          # where each LED shows
     c = v1.at(LED_X, y, 0)
-    v1.items.append(("fill", [[(c[0] + APERTURE / 2 * math.cos(a * math.pi / 18), c[1] + APERTURE / 2 * math.sin(a * math.pi / 18)) for a in range(36)]], LEDCOL[col]))
+    v1.items.append(("fill", [[(c[0] + SPOT * math.cos(a * math.pi / 18), c[1] + SPOT * math.sin(a * math.pi / 18)) for a in range(36)]], LEDCOL[col]))
 # the printed label, as proposed: the AirMaster label of Arduino AirMaster/factory/label.py, laid out for this face.
 # One rectangle: each port named at its notch with its pin letters at their true positions, the LED names down the
 # left edge beside the windows, the title block, and the unit's setup details.
@@ -429,62 +568,76 @@ for i, (key, value, font) in enumerate((("WiFi", "AirMaster-7K2Q", ""), ("Passwo
     v1.text(tx, GY + i * GP, key, 1.9, "normal", "start", LGREY)
     v1.text(tx, GY + i * GP + 3.2, value, 2.8, "bold", "start", "#111", font)
 v1.text(36.0, ly1 - 0.9, "© 2026 David Lewis", 1.5, "normal", "middle", LGREY)
-v1.call(LED_X, LED[0][0], ZT, "1.5 mm window over a light pipe, Bivar PLPC2-500", -8, -7)
-v1.call(cx0 - 0.4, LED[3][0], ZT, "strip sunk %.1f mm" % SEAT, -8, 0)
-v1.call(lx1 - 1.0, 40.0, ZT, "one printed label, 56.8 x 57.6, in a 0.3 mm pocket", 16, 6)
-v1.call(WL - WALL, 51.5, 3.0, "latch tab: press", -8, -4)
-v1.call(WR + WALL, 5.0, 3.0, "latch tab: press", 4, -9)
-v1.call(WL - WALL - 2, 52.5, LUG_TOP, "lug on the base", -6, 7)
-v2 = View("under", "2. Top from below, board out", "Three hooks hold the board against four pins.")
+if LEDS == "pipe":
+    v1.call(LED_X, LED[0][0], ZT, "1.5 mm window over a light pipe, Bivar PLPC2-500", -8, -7)
+    v1.call(cx0 - 0.4, LED[3][0], ZT, "strip sunk %.1f mm" % SEAT, -8, 0)
+else:
+    v1.call(LED_X, LED[0][0], ZT, "LED seen through the well's floor" if LEDS == "skin" else "LED seen through its hole", -8, -7)
+    v1.call(cx0, LED[3][0], ZT, ("well, %.1f mm deep, no opening" if LEDS == "skin" else "well, %.1f mm deep, a 1.6 mm hole over each LED") % (ZT - ZF - SKIN), -8, 0)
+v1.call(lx1 - 1.0, 40.0, ZT, "one printed label, %.1f x %.1f, in a 0.3 mm pocket" % (lx1 - lx0, ly1 - ly0), 16, 6)
+v1.call(OX - XW - WALL - PROUD, OY + 2, 6.0, "paddle: press both", -5, 8)
+v1.call(OX + XW + WALL + PROUD, OY - 2, 6.0, "paddle: press both", 4, -9)
+v2 = View("under", "2. Top from below, board out", "Four hooks hang inside the bowed walls; eight ribs locate the board's edge.")
 v2.outline(top)
-for side, a0, a1 in HOOKS:
-    p = {"L": (WL, (a0 + a1) / 2), "R": (WR, (a0 + a1) / 2), "S": ((a0 + a1) / 2, WB)}[side]
-    v2.call(p[0], p[1], -BT - 1, "board hook", {"L": -7, "R": 6, "S": 4}[side], {"L": -7, "R": 9, "S": 8}[side])
+for sgn, yc in HOOKS:
+    v2.call(OX + sgn * (HX + 0.8), OY - yc, -BT - 1, "board hook", 7 * sgn, -7 if yc > 0 else 8)
 for i, (x, y) in enumerate(PINS):
     v2.call(x, y, 0.1, "pin", 5 if x < 40 else -5, -4 if i % 2 else 4)
-v2.call(LED_X, LED[2][0], 1.2, "pipe shafts", -9, 0)
+v2.call(LED_X, LED[2][0], 1.2, {"pipe": "pipe shafts", "skin": "skin over each LED", "well": "a walled cell and a hole over each LED"}[LEDS], 9, 3)
+v2.call(OX + XW + 0.6, OY - 6.2, ZSH, "pocket and shoulder", 6, 3)
+v2.call(END_RIBS["B"][0], BL + 0.2, 0, "rib", 3, 9)
 v3 = View("plan", "3. Base, from above", "Tape under the plate, or two #6 pan heads in the slots.")
 v3.outline(base)
 v3.call(SCREWS[0][0], SCREWS[0][1], ZS, "slot 4 x 10", 3, 14)
 v3.call(SCREWS[1][0], SCREWS[1][1], ZS, "slot 4 x 10", -3, 16)
-v3.call(30.0, WT + 1.0, RIM_TOP, "rim, stands inside the top", 5, 9)
-v3.call(WL - WALL - 2, 51.5, LUG_TOP, "lug", -4, 6)
-v3.call(WR + WALL + 2, 5.0, LUG_TOP, "lug", 3, -6)
-v4 = View("left", "4. Left side, closed", "22.1 mm high. Power end at the left.")
+v3.call(30.0, WT + 1.0, RIM_TOP, "tongue, stands inside the top", 5, 9)
+v3.call(OX - XW + 1.0, OY, ZSH, "latch arm", -9, 6)
+v3.call(OX + XW - 1.0, OY, ZSH, "latch arm", 8, -6)
+v3.call(FINGERS[2][0] + 6, FINGERS[2][1], -BT - 1, "spring finger", 6, 9)
+v4 = View("left", "4. Left side, closed", "%.1f mm high. Power end at the left." % (ZT - ZB))
 v4.outline(closed)
-v4.call(51.5, 51.5, 3.5, "latch tab", 6, -16)
-v4.call(51.5, 51.5, -2.0, "lug", 8, 8)
-v4.call(6.0, 6.0, -3.0, "board hook", 5, 13)
+v4.call(OX - XW - WALL - PROUD, OY, 4.0, "paddle, 1 mm proud", 9, -15)
+v4.call(OX - EX, 50.0, ZS + 0.4, "groove at the seam", 5, 9)
 v5 = View("power", "5. Power end, closed", "24 VAC, PGM and USB notches, left to right.")
 v5.outline(closed)
 v6 = View("sensor", "6. Sensor end, closed", "SUP, RET and 1-WIRE notches, left to right.")
 v6.outline(closed)
-v6.call(36.0, WB + WALL, -3.0, "board hook", 5, 13)
-va = View("left", "A. Section along the LED column, x 3.2", "Twice size. A loose light pipe over each LED, trapped between the lip and the board.")
+va = View("left", "A. Section along the LED column, x 3.2", "Twice size. A loose light pipe over each LED, trapped between the lip and the board."
+          if LEDS == "pipe" else ("Twice size. The well's floor is a %.1f mm skin, %.1f mm above the LEDs, with a wall between each pair." if LEDS == "skin"
+                               else "Twice size. The well's floor is %.1f mm thick, %.1f mm above the LEDs, with a hole over each and a wall between each pair.") % (SKIN, AIR))
 section(va, -X(LED_X))
-va.call(LED_X, LED[1][0], ZT - SEAT - 6.0, "light pipe, 12.7 mm", 36, 6)
-va.call(LED_X, LED[4][0], ZT - SEAT - LIP / 2, "0.8 mm lip, 1.5 mm window", 22, -9)
-va.call(LED_X + 0.0, LED[5][0] + 1.1, 5.0, "wide shaft", 14, 10)
-va.call(LED_X, LED[2][0], 1.1, "0.4 mm of play over the LED", 12, 16)
+if LEDS == "pipe":
+    va.call(LED_X, LED[1][0], ZT - SEAT - 6.0, "light pipe, 12.7 mm", 36, 6)
+    va.call(LED_X, LED[4][0], ZT - SEAT - LIP / 2, "0.8 mm lip, 1.5 mm window", 22, -9)
+    va.call(LED_X + 0.0, LED[5][0] + 1.1, 5.0, "wide shaft", 14, 10)
+    va.call(LED_X, LED[2][0], 1.1, "0.4 mm of play over the LED", 12, 16)
+else:
+    va.call(LED_X, LED[3][0], 8.0, "well, open to the face", 30, -6)
+    va.call(LED_X, LED[4][0], ZF + SKIN / 2, ("%.1f mm skin" if LEDS == "skin" else "%.1f mm floor, 1.6 mm hole") % SKIN, 22, 14)
+    va.call(LED_X, LED[2][0] + 2.0, 0.8, "wall between LEDs", 12, 16)
 va.call(LED_X, LED[1][0], 0.5, "LED", -12, 16)
-vb = View("sensor", "B. Section across at y 33, through LED Y2 and the right hook", "Twice size.")
-section(vb, -Y(33.0))
-vb.call(LED_X, 33.0, ZT - SEAT - 0.3, "lip and window", -6, 5)
-vb.call(LED_X, 33.0, 7.0, "light pipe", -9, 2)
-vb.call(15.0, 33.0, ZT - 0.2, "label pocket", 3, 9)
-vb.call(35.0, 33.0, 3.0, "Pico W", 4, -8)
-vb.call(53.0, 33.0, 8.0, "U1", 5, -5)
-vb.call(WR - 0.6, 33.0, -BT - 0.6, "hook under the board", -8, 12)
-vb.call(44.0, 33.0, ZS - 1.0, "screw slot", -6, 8)
-vb.call(20.0, 33.0, ZS - 1.0, "base plate", -4, 8)
-vc = View("sensor", "C. Section at y 51.5, the left latch", "Four times size.")
-section(vc, -Y(51.5), box(WL - WALL - LUG_GAP - LUG_T - 1, WL + 9, 40, 56, ZB - 1, ZT + 1))
-vc.call(WL - WALL - 0.4, 51.5, -3.6, "barb under the lug's lip", -6, 10)
-vc.call(WL - WALL + 0.5, 51.5, 5.0, "tab: press here", -8, -4)
-vc.call(WL - 1.2, 51.5, RIM_TOP - 0.5, "rim gap", 8, 6)
+vb = View("sensor", "B. Section across at y 34, through LED Y2 and both latch ears", "Twice size.")
+section(vb, -Y(34.0))
+vb.call(LED_X, 34.0, ZT - SEAT - 0.3, "lip and window", -6, 5) if LEDS == "pipe" else vb.call(LED_X, 34.0, ZF + SKIN, "well floor", -8, -6)
+vb.call(15.0, 34.0, ZT - 0.2, "label pocket", 3, 9)
+vb.call(35.0, 34.0, 3.0, "Pico W", 4, -8)
+vb.call(53.0, 34.0, 8.0, "U1", 5, -5)
+vb.call(OX + XW + 0.5, 34.0, ZSH + 0.5, "ear over its shoulder", 8, -6)
+vb.call(OX + XW - ARM_GAP - ARM_T / 2, 34.0, 1.0, "latch arm, part of the base", 8, 6)
+vb.call(44.0, 34.0, ZS - 1.0, "screw slot", -6, 8)
+vb.call(20.0, 34.0, ZS - 1.0, "base plate", -4, 8)
+vc = View("sensor", "C. Section at mid length, the left paddle", "Four times size.")
+section(vc, -Y(OY), box(OX - XW - WALL - PROUD - 1, OX - XW + 9, 0, BL, ZB - 1, ZT + 1))
+vc.call(OX - XW - WALL - PROUD + 0.3, OY, 8.0, "paddle: press", -6, -6)
+vc.call(OX - XW + ARM_GAP + ARM_T / 2, OY, -1.0, "arm bends here", 9, 9)
+vc.call(OX - XW - 1.0, OY, ZS + 0.4, "groove at the seam", -6, 10)
+vd = View("left", "D. Section along the right wall's hooks, 0.8 mm outside the board", "Twice size. The hooks hang from the face, clear of the wall.")
+section(vd, X(BX1 + 0.8))
+vd.call(BX1 + 0.8, OY - 14.0, 5.0, "board hook", -4, -14)
+vd.call(BX1 + 0.8, OY - 18.5, -1.0, "rib", -6, 12)
 
 sheet, y = [], 14.0
-for row in (((v1, 2), (vc, 4)), ((v2, 1), (v3, 1), (v4, 1)), ((v5, 1), (v6, 1)), ((va, 2), (vb, 2))):
+for row in (((v1, 2), (vc, 4)), ((v2, 1), (v3, 1), (v4, 1)), ((v5, 1), (v6, 1)), ((va, 2), (vb, 2)), ((vd, 2),)):
     x, hmax = 48.0, 0
     for v, k in row:
         g, w, h = v.svg(x, y + 8, k)
@@ -493,10 +646,10 @@ for row in (((v1, 2), (vc, 4)), ((v2, 1), (v3, 1), (v4, 1)), ((v5, 1), (v6, 1)),
     width = max(x, locals().get("width", 0))
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="100%%" height="100%%" viewBox="0 0 %.0f %.0f" '
        'font-family="Helvetica, Arial, sans-serif">\n<rect width="100%%" height="100%%" fill="#fff"/>\n'
-       '<text x="48" y="9" font-size="4.6" font-weight="bold">AirMaster carrier Rev D: case, base and top</text>\n%s\n</svg>\n'
-       % (width, y, "\n".join(sheet)))
-open(os.path.join(DOCS, "air-handler-pico-revd-case.svg"), "w").write(svg)
-print("wrote docs/airmaster/rev-d/air-handler-pico-revd-case.svg")
+       '<text x="48" y="9" font-size="4.6" font-weight="bold">AirMaster carrier Rev D: case, base and top%s</text>\n%s\n</svg>\n'
+       % (width, y, {"pipe": "", "skin": ", with the LEDs under a skin", "well": ", with a hole over each LED in a well"}[LEDS], "\n".join(sheet)))
+open(os.path.join(DOCS, "air-handler-pico-revd-case%s.svg" % SUFFIX), "w").write(svg)
+print("wrote docs/airmaster/rev-d/air-handler-pico-revd-case%s.svg" % SUFFIX)
 
 # --- models for the render
 if MODELS:
@@ -535,7 +688,7 @@ if MODELS:
         parts.append((cbox(X(LED_X) - 1.0, X(LED_X) + 1.0, Y(y) - 0.625, Y(y) + 0.625, 0, 0.8), col))
     wrl("parts.wrl", parts)
     wrl("tray.wrl", [(base, "tray")])
-    lit = [(Part.makeCylinder(APERTURE / 2, 0.05, V(X(LED_X), Y(y), ZT - SEAT)), col) for y, name, col in LED]
+    lit = [(Part.makeCylinder(SPOT, 0.05, V(X(LED_X), Y(y), ZT - SEAT if LEDS == "pipe" else ZF + SKIN)), col) for y, name, col in LED]
     wrl("cap.wrl", [(top, "cap")] + lit)
     def wire(x, y0, y1, z, col, r=0.75):
         return (Part.makeCylinder(r, abs(y1 - y0), V(x, min(y0, y1), z), V(0, 1, 0)), col)

@@ -2,7 +2,7 @@
 <!-- Copyright David Lewis -->
 # AirMaster carrier Rev D and its printed case
 
-Rev D is the AirMaster Pico W carrier laid out so that David can build it by hand or have JLCPCB assemble it, with a printed case that opens without tools. Every part is on the front and in JLCPCB's assembly stock, and the board has no mounting holes. The circuit and the Pico's pin assignments are Rev C's (`docs/airmaster/rev-a/air-handler-shield-pcb-plan.md` §0), so the `AirMaster` firmware runs on it unchanged. Nothing is ordered.
+Rev D is the AirMaster Pico W carrier laid out so that David can build it by hand or have JLCPCB assemble it, with a printed case that opens without tools. Every part is on the front and in JLCPCB's assembly stock, and the board has no mounting holes. The circuit and the Pico's pin assignments are Rev C's (`docs/airmaster/rev-a/air-handler-shield-pcb-plan.md` §0), so the `AirMaster` firmware runs on it unchanged. The hand build on bare boards from JLCPCB is in `air-handler-pico-revd-assembly.md`.
 
 ![Rev D from above](air-handler-pico-revd-board-top.png)
 ![Rev D](air-handler-pico-revd-board-iso.png)
@@ -11,6 +11,8 @@ Rev D is the AirMaster Pico W carrier laid out so that David can build it by han
 ![Closed, from above](air-handler-pico-revd-case-closed-top.png)
 ![Closed, power end](air-handler-pico-revd-case-closed-power.png)
 ![Closed, sensor end](air-handler-pico-revd-case-closed-sensors.png)
+![Windowless top, from above](air-handler-pico-revd-case-skin-closed-top.png)
+![Windowless top, sensor end](air-handler-pico-revd-case-skin-closed-sensors.png)
 
 Three drawings carry the detail: `air-handler-pico-revd-board-front.svg` and `air-handler-pico-revd-board-back.svg` show the pads and every legend as the fabricator prints them, and `air-handler-pico-revd-case.svg` shows the case in plan, elevation and section with its label.
 
@@ -104,29 +106,86 @@ The top's four pins meet the board at x 2.4, y 14.5; x 62.6, y 7.6; x 2.4, y 44.
 
 ## The case
 
-`hardware/ahpd-case.py`, run with `freecadcmd`, writes the base and the top to `hardware/ahpd-case/` as STEP and STL, and the case drawing to this folder. Closed, the case is 71.0 × 61.6 × 22.1 mm, and 77.4 mm across its two lugs.
+`hardware/ahpd-case.py`, run with `freecadcmd`, writes the base and the top to `hardware/ahpd-case/` as STEP and STL, and the case drawing to this folder. Closed, the case is 71.0 × 61.6 × 22.1 mm at its corners, 77.8 mm across its bowed sides and 79.8 mm across the two paddles.
 
 | Item | Value |
 |---|---|
 | Wall | 2.4 mm |
 | Base plate, face | 2.0 mm |
-| Board to wall | 0.4 mm |
+| Side bow | 3.4 mm |
+| Corner, face edge | R 4.5, R 2.5 mm |
+| Board to rib | 0.15 mm |
+| Top to tongue bump | 0.1 mm |
 | Under the board | 3.5 mm |
 | Above the board | 13.0 mm |
-| Base volume | 9.6 cm³ |
-| Top volume | 17.7 cm³ |
-| Label pocket | 57.4 × 58.2 × 0.3 mm |
+| Base volume | 11.3 cm³ |
+| Top volume | 18.1 cm³ |
+| Label pocket | 57.4 × 55.0 × 0.3 mm |
 | Light pipes | 6, Bivar PLPC2-500 |
 
-1. The base is a plate that stays on the air handler, on VHB tape or on two #6 pan-head screws through its 4 × 10 mm slots, one slot along each axis. A rim 1.4 mm thick stands inside the top's walls and locates it.
-2. The top carries the board. The board presses in from below, parts toward the face, against four pins, and three snap hooks catch its back: one in the left wall near the power end, one in the right wall at mid length and one at the sensor end under the antenna. Each hook bends 1.2 mm at 1.4 % strain.
-3. Every connector stands in a notch in one of the top's end walls, open toward the base, so the top comes away with the board and its plugs.
-4. Two latch tabs in the top's side walls, the left at the sensor end and the right at the power end, each carry a barb that sits under the lip of a lug on the base. Squeezing the two tabs across the diagonal moves the barbs clear and the top lifts off. Each tab bends 0.9 mm at 1.1 % strain. Three ribs mark where to press.
-5. A block on the left of the top has a shaft over each LED. With the top face down on the bench a light pipe drops into each shaft, head toward the LED, and pressing the board in traps all six: each pipe stands between a 0.8 mm lip at the face, with a 1.5 mm window through it, and its LED, with 0.4 mm of play. The shafts print at 2.7 mm and need no drilling, press fit or glue. A strip of the face over the column is sunk 0.2 mm to put the lip at that height. With no pipe fitted a shaft is an open hole over its LED.
-6. The pipes fall out when the board comes out, unless the top is face down.
-7. One pocket in the face takes the printed label, a 56.8 × 57.6 mm rectangle: each port named at its notch with its pin letters at their true positions, the LED names down the left edge beside the windows, the blue monogram with `AirMaster` and "for the Unico SMART controller", and the QR code beside the WiFi name, password and serial number. Nothing is cut into the face. `Arduino AirMaster/factory/label.py` still prints the Rev C label; the case drawing shows the Rev D layout with sample values.
-8. No wall in either part is under 0.8 mm, JLC3DP's limit for SLS. Print the base plate down and the top face down. In MJF or SLS nylon neither needs support, and nylon suits the hooks and latches. The printer is JLC3DP, SLS in 1172Pro, their white unfilled PA12, about $9 a case in a lot of five (quoted 2026-11-16 for the earlier two-part case, 30 cm³ against this one's 27 cm³), with no dye or polish. The fits are sized for SLS nylon 12 limits of ±0.38 mm on a dimension: 0.3 mm between the top and the rim, 0.8 mm slits round the hooks and tabs, and the pipe's play stays between 0.1 and 0.7 mm.
-9. The script checks 34 part, plug and screw-head bodies against both halves and stops if any shares volume with either, and checks each light pipe for clearance in its shaft and play over its LED.
+1. The base is a plate that stays on the air handler, on VHB tape or on two #6 pan-head screws through its 4 × 10 mm slots, one slot along each axis. Its lower edge has a 0.8 mm chamfer.
+2. The side walls bow outward on a 120 mm radius, 3.4 mm at mid length, and the ends are straight. The face meets the walls on a 2.5 mm radius, and a groove 0.6 mm deep and 0.8 mm high runs round the seam, so a seam that prints uneven reads as a line. No slit or lug shows on the outside.
+3. The top carries the board. The board presses in from below, parts toward the face, against four pins. Eight ribs locate its edge, two on each wall, 0.15 mm from it; a rib is 1.2 mm wide, so a tight print scrapes it and still closes. Four hooks hang from the face inside the bowed walls, two a side, and catch the board's back. Each catch face slopes 25°, rising toward the hook's arm, so the hook's spring wedges the board up against the pins. With the board home a hook stands bent 0.55 mm at 0.5 % strain; that bend takes up about 0.25 mm of print tolerance either way in the board's seat, so the board is firm in the top with the base off. A hook is 14.5 mm long and bends 1.4 mm at 1.2 % strain as the board passes. By beam formula a pull of 12 N frees the board with no friction, and near 38 N with a friction coefficient of 0.3.
+4. Every connector stands in a notch in one of the top's end walls, open toward the base, so the top comes away with the board and its plugs. The upper corners of each notch are rounded.
+5. The latch is an arm on each side of the base, at mid length, standing inside the top's wall. Two ears on the arm sit over shoulders in a pocket in the wall, 1.25 mm deep in engagement, with a square catch face. A paddle on the arm, 9.4 mm wide, fills a slot in the wall and stands 1 mm proud. Pressing the two paddles together, about 8 N each, moves the ears 1.4 mm out of the pockets at 1.5 % strain, and the top lifts off.
+6. A tongue on the base stands inside the top's walls, 0.25 mm from them, with eight bumps that close the gap to 0.1 mm. The top can slide 0.5 mm at most on a print 0.4 mm wide of nominal, and the ears then still hold by 0.75 mm.
+7. Four spring fingers on the base, each a 12 mm beam under or beside one of the pins, press the board against the pins and the top against the ears with 3.4 N together. They take up 0.5 mm of print tolerance either way, so neither the board nor the top rattles.
+8. A block on the left of the top has a shaft over each LED. With the top face down on the bench a light pipe drops into each shaft, head toward the LED, and pressing the board in traps all six: each pipe stands between a 0.8 mm lip at the face, with a 1.5 mm window through it, and its LED, with 0.4 mm of play. The shafts print at 2.7 mm and need no drilling, press fit or glue. A strip of the face over the column, its ends rounded, is sunk 0.2 mm to put the lip at that height. With no pipe fitted a shaft is an open hole over its LED.
+9. The pipes fall out when the board comes out, unless the top is face down.
+10. A second top, `airmaster-top-skin.step`, has no pipes and no opening. A well in the face, 4.4 mm wide, 24 mm long and 12.8 mm deep with a chamfered mouth, goes down to a floor 0.8 mm thick that stands 0.5 mm above the LEDs, and each LED shows as a spot on the floor. A wall under the floor between each pair of LEDs keeps one spot out of the next. The base, the latch, the hooks and the label are the same. `AHPD_LEDS=skin` makes the script write this top and its drawing, `air-handler-pico-revd-case-skin.svg`. This top must print in white nylon and stay undyed, because the light passes through the floor. Seen across the well, a spot is hidden from more than about 13° off square to the face; the well's wall then shows its light. Along the well the spots stay in view to about 45°.
+11. A third top, `airmaster-top-well.step`, is for black nylon, which passes no light. It has the same well with a floor 1.0 mm thick and a 1.6 mm hole through it over each LED. Under the floor each LED stands in its own cell: a wall between each pair of LEDs and a wall along the board's edge reach to 0.3 mm above the board, and the wall on the inner side stops 1.1 mm above it to clear R5 to R10. An LED's light leaves by its own hole, and the black well absorbs what strikes its walls. `AHPD_LEDS=well` writes this top and `air-handler-pico-revd-case-well.svg`. The viewing angles are those of the windowless top.
+12. One pocket in the face takes the printed label, a 56.8 × 54.4 mm rectangle: each port named at its notch with its pin letters at their true positions, the LED names down the left edge beside the windows, the blue monogram with `AirMaster` and "for the Unico SMART controller", and the QR code beside the WiFi name, password and serial number. Nothing is cut into the face. `Arduino AirMaster/factory/label.py` prints it, and the case drawing shows the same layout with sample values.
+13. The script stops unless all of these hold: none of 34 part, plug and screw-head bodies shares volume with either half; the board's path into the top and the top's path onto the base are clear at every millimetre but for the barbs and ears that bend; each light pipe has clearance in its shaft and play over its LED; each well top's floor has its thickness over each LED, whole or holed, with the face open above it; and the top, slid 0.5 mm in any direction and lifted, is still caught by both latches.
+
+### One-piece sleeve
+
+`hardware/ahpd-sleeve.py` writes the same case as one part, `hardware/ahpd-case/airmaster-sleeve.step`, for a service that charges by the piece. Its drawing is `air-handler-pico-revd-sleeve.svg`.
+
+![Sleeve, open end](air-handler-pico-revd-sleeve-open-end.png)
+![Sleeve, power end](air-handler-pico-revd-sleeve-power-end.png)
+
+| Item | Value |
+|---|---|
+| Outside | 71.0 × 61.6 × 22.1 mm at the corners |
+| Across the sides | 77.8 mm |
+| Volume | 27.5 cm³ |
+| Board to guide pad | 0.15 mm |
+| Catch travel | 1.5 mm |
+| LED holes | 6, 1.6 mm |
+
+1. The sleeve is the floor, the bowed side walls, the face and the power-end wall in one shell, with the sensor end open. The outside, the face edge, the groove and the label pocket are those of the two-piece case.
+2. The sleeve goes on the air handler first, on VHB tape or hung on two #6 pan heads in keyhole slots in its floor. A screw cannot be driven with the sleeve in place, so set the screws first, their heads 2.2 mm off the cabinet, and slide the sleeve on toward the sensor end.
+3. The board slides in through the open end, power end first. A ledge runs under each long edge and a rail over it; the right rail stops at y 24, short of C1, and the left runs the board's length. Three guide pads on each wall stand 0.15 mm from the board's edge.
+4. Four tabs on the power-end wall stand over the board's leading edge between the windows, and a stop under each tab sets the board 0.4 mm from the wall. The USB jack's nose then stands flush in its window.
+5. Three spring fingers on the floor press the board up against the rails and tabs with 2.5 N together. Nothing stands over the board's trailing right corner, where C1 and D1 pass on the way in; the board's stiffness holds that corner.
+6. The catch is a bump that rises 1.3 mm up the board's trailing edge, on a beam that runs across the floor from a root at x 25. Its tab stands 1 mm out of the open end between the J5 and J2 plugs. Pressing the tab 1.5 mm toward the floor, about 4 N, frees the board. A plug pushed into the power end loads the beam edgewise, where it is 16 mm wide at the root: 35 N stresses it to 11 MPa.
+7. The USB jack, the Pico's port and the 24 VAC plug pass through three windows in the power-end wall. J3, J5 and J2 stand in the open end.
+8. The LED well is the black-nylon one, with a floor 1.5 mm thick and a 1.6 mm hole over each LED. No wall stands between the LEDs under the floor, because the board slides beneath it; the depth of each hole keeps a neighbour's light out. The sleeve prints in an opaque nylon.
+9. To take the board out, unplug the power end, press the tab and draw the board out by its sensor headers. The sensor plugs can stay in.
+10. The script stops unless these hold: none of 34 part, plug and screw-head bodies shares volume with the sleeve with the board home; none does at any millimetre of the board's way in, with the fingers and the catch pressed down; the catch stands behind the board and the rails over it; the catch's beam frees the board before it meets the floor; and the well's floor has its thickness over each LED.
+
+### Printing
+
+Print in nylon 12. Ask for each half to be built standing on one of its ends, so the hooks, the latch arms and the fingers lie in the layers; their strain is 1.5 % or less in case the service nests them another way. Order the two halves dyed black: raw white nylon shows every powder grain and scuff. The windowless top is the exception: order it in white SLS nylon 12, undyed, with vapor smoothing if the service offers it on white, and the base to match. MJF nylon is grey through its thickness and passes no light. The holed top suits MJF nylon dyed black or black SLS nylon. Vapor smoothing closes the surface to a semi-gloss; the services ask for features of 1 mm or more under it, which every hook, arm, finger and paddle here meets. The 0.8 mm lips over the light pipes are the thinnest features.
+
+| Service, process | Tolerance at 78 mm | Finish |
+|---|---|---|
+| Xometry, SLS nylon 12 | ±0.38 mm | dyed black, vapor smoothed |
+| Xometry, MJF nylon 12 | ±0.39 mm reviewed | dyed black, vapor smoothed |
+| Protolabs, MJF nylon 12 | ±0.38 mm | black, vapor smoothed |
+| Shapeways, MJF nylon 12 Smooth | ±0.31 mm | black, smoothed |
+| JLC3DP, MJF nylon 12 | ±0.3 mm | dyed black |
+| JLC3DP, SLS 1172Pro | ±0.3 mm | none |
+| Form Now, SLS nylon 12 | ±0.39 mm | dyed black |
+
+1. Xometry MJF: the instant quote carries ±1.40 mm at 50 to 80 mm; the ±0.39 mm in XY and ±0.60 mm in Z need its engineering review. Ask for the review, or take SLS, whose published limit is ±0.015 in.
+2. Protolabs MJF: ±0.30 mm plus 0.1 % per inch. Its MJF is the tightest published limit that comes with vapor smoothing.
+3. Shapeways Smooth: ±0.4 % with a ±0.2 mm floor, and a 1.5 mm minimum wall, which the 1.2 mm arms and hooks and the 0.8 mm lips fall under; ask before ordering.
+4. JLC3DP MJF: the cheapest way to prove the fits before paying for a smoothed set. JLC3DP lists no vapor smoothing.
+5. JLC3DP SLS 1172Pro, undyed, printed the earlier two-latch case: the finish was rough and the fits loose.
+6. Vapor smoothing removes a little material from every face and no service publishes how much. Prove the fits on an unsmoothed pair, then order the smoothed set from the same service.
+7. Tumbling rounds thin features and is not for this part.
+8. Form Now, dyed black, printed the base and the holed-well top of this design: every fit works as drawn, and the surface is rough but acceptable. Its limit is ±0.3 mm or ±0.5 %, the larger.
 
 | | Digi-Key | Mouser |
 |---|---|---|
@@ -166,7 +225,7 @@ Through-hole soldering of U1 and J1 (about $4 an order by JLCPCB's FAQ), shippin
 1. Rotations. The placement file carries KiCad's angles. Check U4, U1, U2, U3, U5, Q1, C1, D1, D2 and the six LEDs in JLCPCB's placement preview.
 2. The URB4805S-3WR3 on the bench: start-up on the half-wave rail, whose valley is about 27 V, and ripple at the node's load.
 3. RSSI in the closed printed case, against the Rev B figure in the Hammond box.
-4. The LED windows on the first print: brightness and bleed into the neighbouring window with a Bivar pipe, with a cut fibre and with the shaft open.
-5. The fit of the first print: the board under its three hooks, each plug through its notch, the latch tabs on their lugs, and a pipe's play in its shaft.
+4. The LED windows on the first print: brightness and bleed into the neighbouring window with a Bivar pipe, with a cut fibre and with the shaft open; and on the windowless top, brightness through the 0.8 mm floor, bleed between spots, and the angle from which each can be read.
+5. A light pipe's play in its shaft, on the first pipe top printed.
 6. The headers. The five Phoenix 1808190 headers in stock have not been compared with the 1778764 footprint of J3 and J5.
 7. U1's alternatives. The Mean Well SPBW03G-05 body is not in the case's fit check.
