@@ -2,7 +2,7 @@
 <!-- Copyright David Lewis -->
 # AirMaster carrier Rev D and its printed case
 
-Rev D is the AirMaster Pico W carrier laid out so that David can build it by hand or have JLCPCB assemble it, with a printed case that opens without tools. Every part is on the front and in JLCPCB's assembly stock, and the board has no mounting holes. The circuit and the Pico's pin assignments are Rev C's (`docs/airmaster/rev-a/air-handler-shield-pcb-plan.md` §0), so the `AirMaster` firmware runs on it unchanged. Nothing is ordered.
+Rev D is the AirMaster Pico W carrier laid out so that David can build it by hand or have JLCPCB assemble it, with a printed case that opens without tools. Every part is on the front and in JLCPCB's assembly stock, and the board has no mounting holes. The circuit and the Pico's pin assignments are Rev C's (`docs/airmaster/rev-a/air-handler-shield-pcb-plan.md` §0), so the `AirMaster` firmware runs on it unchanged. The hand build on bare boards from JLCPCB is in `air-handler-pico-revd-assembly.md`.
 
 ![Rev D from above](air-handler-pico-revd-board-top.png)
 ![Rev D](air-handler-pico-revd-board-iso.png)
@@ -176,6 +176,7 @@ Print in nylon 12. Ask for each half to be built standing on one of its ends, so
 | Shapeways, MJF nylon 12 Smooth | ±0.31 mm | black, smoothed |
 | JLC3DP, MJF nylon 12 | ±0.3 mm | dyed black |
 | JLC3DP, SLS 1172Pro | ±0.3 mm | none |
+| Form Now, SLS nylon 12 | ±0.39 mm | dyed black |
 
 1. Xometry MJF: the instant quote carries ±1.40 mm at 50 to 80 mm; the ±0.39 mm in XY and ±0.60 mm in Z need its engineering review. Ask for the review, or take SLS, whose published limit is ±0.015 in.
 2. Protolabs MJF: ±0.30 mm plus 0.1 % per inch. Its MJF is the tightest published limit that comes with vapor smoothing.
@@ -184,6 +185,7 @@ Print in nylon 12. Ask for each half to be built standing on one of its ends, so
 5. JLC3DP SLS 1172Pro, undyed, printed the earlier two-latch case: the finish was rough and the fits loose.
 6. Vapor smoothing removes a little material from every face and no service publishes how much. Prove the fits on an unsmoothed pair, then order the smoothed set from the same service.
 7. Tumbling rounds thin features and is not for this part.
+8. Form Now, dyed black, printed the base and the holed-well top of this design: every fit works as drawn, and the surface is rough but acceptable. Its limit is ±0.3 mm or ±0.5 %, the larger.
 
 | | Digi-Key | Mouser |
 |---|---|---|
@@ -224,6 +226,6 @@ Through-hole soldering of U1 and J1 (about $4 an order by JLCPCB's FAQ), shippin
 2. The URB4805S-3WR3 on the bench: start-up on the half-wave rail, whose valley is about 27 V, and ripple at the node's load.
 3. RSSI in the closed printed case, against the Rev B figure in the Hammond box.
 4. The LED windows on the first print: brightness and bleed into the neighbouring window with a Bivar pipe, with a cut fibre and with the shaft open; and on the windowless top, brightness through the 0.8 mm floor, bleed between spots, and the angle from which each can be read.
-5. The fit of the first print: the board between its ribs and gripped by its four hooks with no play, each plug through its notch, the latch ears on their shoulders, the paddles' travel, and a pipe's play in its shaft.
+5. A light pipe's play in its shaft, on the first pipe top printed.
 6. The headers. The five Phoenix 1808190 headers in stock have not been compared with the 1778764 footprint of J3 and J5.
 7. U1's alternatives. The Mean Well SPBW03G-05 body is not in the case's fit check.
