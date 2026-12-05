@@ -10,6 +10,9 @@ __pycache__/
 venv/
 .venv/
 
+# uv writes a lock file on any `uv run` in the clone; the Pi installs with pip
+uv.lock
+
 # Distribution / packaging
 *.egg
 MANIFEST
