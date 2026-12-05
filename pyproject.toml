@@ -20,17 +20,21 @@ requires-python = ">=3.8"
 dependencies = [
     "w1thermsensor",
     "pytemperature",
-    "lxml",
     "requests",
-    "mechanize",
-    "beautifulsoup4",
     "PyYAML",
-    "soupsieve",
     "RPi.GPIO",
-    "regex",
     "websocket-client",
+    "aiosomecomfort",
+    "aiohttp",
     "pyemvue",
-    "pytapo",
+    "pyserial",
+]
+
+[project.optional-dependencies]
+# The Sentry reader is calibrated on OpenCV 4.13.
+sentry = [
+    "opencv-python-headless>=4.13,<4.14",
+    "numpy",
 ]
 
 [project.urls]
