@@ -78,11 +78,11 @@ FINGER_L, FINGER_W, FINGER_T, PRELOAD = 12.0, 4.0, 1.2, 0.9
 TOP_NOTCH = (("USB", 14.7, 7.0, 7.5), ("PGM", 35.5, 6.3, 5.6), ("24 VAC", 54.5, 5.3, 10.6))
 BOT_NOTCH = (("SUP", 6.25, 3.9, 6.0), ("RET", 17.85, 3.9, 6.0), ("1-WIRE", 56.5, 5.1, 6.0))
 NOTCH_R = 0.8
-# a tab on the base stands in each notch and closes it up to the connector: its top, above the board's top face.
-# The micro-USB plug hangs 1.2 mm below that face, so its tab stops under the board's back. The 24 VAC plug
-# reaches down to the base, so that notch has none
-TAB_TOP = {"PGM": -1.7, "24 VAC": None}
-TAB_Z = -0.5
+# a tab on the base stands in each notch and closes it to 1 mm under the connector: its top, above the board's top
+# face, and its clearance to each side of the notch. The micro-USB plug hangs 1.2 mm below that face, so its tab
+# stops at the tongue's height. The 24 VAC plug reaches down to the base, so that notch has none
+TAB_TOP = {"PGM": -2.0, "24 VAC": None}
+TAB_Z, TAB_GAP = -1.0, 0.3
 # the light pipe over each LED: Bivar PLPC2-500, clear polycarbonate (drawing PLPC2-XXX rev F). Body 1.9 mm with ribs
 # to 2.1, lens 2.3 mm on a head 0.3 deep, 12.7 mm overall. It is made to press into a drilled 2.0 mm hole; here it
 # is dropped loose into a printed hole instead, head toward the LED, and trapped between a lip at the face and the
@@ -286,9 +286,10 @@ for notches, end in ((TOP_NOTCH, "T"), (BOT_NOTCH, "B")):
         if zt is None:
             continue
         yi, yw, yo = (WT + FIT + RIM_T, WT, WT - WALL - 1) if end == "T" else (WB - FIT - RIM_T, WB, WB + WALL + 1)
-        up = box(xc - hw + FIT, xc + hw - FIT, yw, yo, RIM_TOP - 0.1, zt)
-        up = up.makeChamfer(min(0.4, (zt - RIM_TOP) / 2), [e for e in up.Edges if e.BoundBox.ZMin > zt - 0.01 and e.BoundBox.XLength < 0.01])
-        tab = box(xc - hw + FIT, xc + hw - FIT, yi, yo, ZS - 0.1, RIM_TOP).fuse(up)
+        tab = box(xc - hw + TAB_GAP, xc + hw - TAB_GAP, yi, yo, ZS - 0.1, RIM_TOP)
+        if zt > RIM_TOP + 0.2:
+            up = box(xc - hw + TAB_GAP, xc + hw - TAB_GAP, yw, yo, RIM_TOP - 0.1, zt)
+            tab = tab.fuse(up.makeChamfer(0.4, [e for e in up.Edges if e.BoundBox.ZMin > zt - 0.01 and e.BoundBox.XLength < 0.01]))
         base = base.fuse(tab.common(plan(WALL, ZS - 0.2, 1, CORNER)).cut(groove))
 for sgn in (1, -1):
     xa = XW - ARM_GAP                              # the arm's outer face
