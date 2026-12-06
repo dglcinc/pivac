@@ -105,10 +105,10 @@ Load the firmware and take the unit's label as `~/github/Arduino/AirMaster/READM
 
 ## The case
 
-1. **Base.** Fix the base to the air handler with VHB tape or with two #6 pan-head screws through its slots.
+1. **Base.** Fix the base to the air handler with VHB tape or with two #6 pan-head screws through its slots. The arrow in its floor points to the power end, where the 24 VAC and USB plugs go.
 2. **Board into the top.** Lay the top face down on the bench. Hold the board with its parts toward the face and the USB-A jack at the notch for it, and press it down until all four hooks catch its back. The board then sits against the four pins with each connector in its notch and does not move in the top.
 3. **Plugs.** With the top in the hand, plug in 24 VAC at J1, the Unico USB cable at J4, the supply-air sensor at J3, the return-air sensor at J5 and the 1-wire plug at J2. Mark the J3 and J5 plugs, which are alike.
-4. **Close.** Lower the top onto the base until both latches click.
+4. **Close.** Lower the top onto the base, power end over the arrow, until both latches click. The base's tabs rise into the notches under the connectors, and the top goes on one way only.
 5. **Open.** Press the two paddles together and lift. The top comes away with the board and its plugs, and the back of the live board faces up for the powered checks.
 6. **Board out of the top.** Pull the board straight out by its edges; the four hooks let go under a firm pull.
 7. **Label.** The face pocket takes the 56.8 × 54.4 mm Rev D label, which the factory tool prints by default. For a unit that keeps its identity from a Rev C box, `airmaster_factory.py labels AM-0003` prints its label in this shape.
