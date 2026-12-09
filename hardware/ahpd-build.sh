@@ -8,7 +8,7 @@
 # NOGERBERS=1 stops at the clean routed board, for review. Needs KiCad 10 in ~/Applications and Freerouting 1.9.0.
 set -e
 cd "$(dirname "$0")"
-rm -rf ahpd-board/gerbers ahpd-board/ahpd-board-gerbers.zip
+rm -rf ahpd-board/gerbers ahpd-board/ahpd-board-d1-gerbers.zip
 PY=~/Applications/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3
 CLI=~/Applications/KiCad.app/Contents/MacOS/kicad-cli
 P=ahpd-board/ahpd-board.kicad_pcb
@@ -24,7 +24,7 @@ for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
     rm -rf ahpd-board/gerbers; mkdir -p ahpd-board/gerbers
     $CLI pcb export gerbers --output ahpd-board/gerbers/ --layers F.Cu,B.Cu,F.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --no-x2 --subtract-soldermask $P >/dev/null 2>&1
     $CLI pcb export drill --output ahpd-board/gerbers/ --format excellon --excellon-units mm --generate-map --map-format gerberx2 $P >/dev/null 2>&1
-    (cd ahpd-board && zip -q -j ahpd-board-gerbers.zip gerbers/* && rm -rf gerbers ahpd-board.ses)
+    (cd ahpd-board && zip -q -j ahpd-board-d1-gerbers.zip gerbers/* && rm -rf gerbers ahpd-board.ses)
     python3 ahp-jlc.py d
     exit 0
   fi
