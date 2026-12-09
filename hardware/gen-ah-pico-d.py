@@ -120,7 +120,7 @@ B.lib("C2", "Capacitor_SMD", "C_1206_3216Metric_Pad1.33x1.80mm_HandSolder", 55.4
 # --- I2C: DS2482 and ADS1115 beside the Pico, under the jack
 B.lib("U2", "Package_SO", "SOIC-8_3.9x4.9mm_P1.27mm", 12.0, 20.7, 0, value="DS2482S-100+")
 B.lib("C3", *C_0805, 12.0, 26.3, 0, value="100n")
-B.lib("U3", "Package_SO", "MSOP-10_3x3mm_P0.5mm", 12.0, 31.5, 0, value="ADS1115IDGS")
+B.lib("U3", "Package_SO", "MSOP-10_3x3mm_P0.5mm", 12.3, 31.5, 0, value="ADS1115IDGS")
 B.lib("C4", *C_0805, 12.0, 35.9, 0, value="100n")
 B.lib("R1", *R_0805, 3.7, 26.3, 90, value="4k7")
 B.lib("R2", *R_0805, 6.9, 26.3, 90, value="4k7")
@@ -163,9 +163,23 @@ r13 = B.lib("R13", *R_0805, 2.3, B.pad_xy("U5", 10)[1], 0, value="33k")
 if B.pad_xy("R13", 1)[0] < 2.3:        # pad 1 (OE) toward U5
     r13.SetOrientationDegrees(180)
 
-for u in ("U3", "U5"):              # 0.5 mm pitch leaves 0.195 mm between pads
+# The two 0.5 mm parts get hand-build pads. Each is 0.28 mm wide, so a 0.22 mm dam of solder mask stands between
+# neighbours and keeps paste or a dragged bead from joining them, and each runs further out at its toe, where an
+# iron or braid can reach it clear of the body. U5's upper row grows less, to stay 0.45 mm from the jack's pads.
+PAD_W = 0.28
+TOE = {"U3": (0.5, 0.5), "U5": (0.3, 0.5)}        # mm added to the upper or left row, and to the lower or right row
+for u in ("U3", "U5"):
+    c = B.refs[u].GetPosition()
     for p in B.refs[u].Pads():
         p.SetLocalClearance(FromMM(0.15))
+        q = p.GetPosition()
+        dx, dy = q.x - c.x, q.y - c.y
+        out = (0, 1 if dy > 0 else -1) if abs(dy) > abs(dx) else (1 if dx > 0 else -1, 0)
+        grow = FromMM(TOE[u][1 if out[0] + out[1] > 0 else 0])
+        size = p.GetSize()
+        assert size.x > size.y, "%s pad %s is not long in its own x" % (u, p.GetNumber())
+        p.SetSize(pcbnew.VECTOR2I(size.x + grow, FromMM(PAD_W)))
+        p.SetPosition(pcbnew.VECTOR2I(q.x + out[0] * grow // 2, q.y + out[1] * grow // 2))
 
 # --- nets
 def nets(ref, *pairs):
@@ -228,10 +242,10 @@ path("SUP", "F.Cu", u3(4), (8.9, u3(4)[1]), (8.3, u3(4)[1] + 0.6), width=0.2)
 via("SUP", 8.3, u3(4)[1] + 0.6, 0.8, 0.4)
 path("RET", "F.Cu", u3(5), (9.3, u3(5)[1]), (9.3, u3(5)[1] + 0.8), width=0.2)
 via("RET", 9.3, u3(5)[1] + 0.8, 0.8, 0.4)
-path("3V3", "F.Cu", u3(8), (15.5, u3(8)[1]), (15.5, u3(6)[1] + 0.9), width=0.2)
-path("3V3", "F.Cu", u3(7), (15.5, u3(7)[1]), width=0.2); path("3V3", "F.Cu", u3(6), (15.5, u3(6)[1]), width=0.2)
-path("SDA", "F.Cu", u3(9), (15.9, u3(9)[1]), width=0.2)
-path("SCL", "F.Cu", u3(10), (15.5, u3(10)[1]), (15.5, u3(10)[1] - 0.7), width=0.2)
+path("3V3", "F.Cu", u3(8), (15.8, u3(8)[1]), (15.8, u3(6)[1] + 0.9), width=0.2)
+path("3V3", "F.Cu", u3(7), (15.8, u3(7)[1]), width=0.2); path("3V3", "F.Cu", u3(6), (15.8, u3(6)[1]), width=0.2)
+path("SDA", "F.Cu", u3(9), (16.2, u3(9)[1]), width=0.2)
+path("SCL", "F.Cu", u3(10), (15.8, u3(10)[1]), (15.8, u3(10)[1] - 0.7), width=0.2)
 pj1, pj2 = B.pad_xy("J1", 1), B.pad_xy("J1", 2)
 f1a, f1b = B.pad_xy("F1", 1), B.pad_xy("F1", 2)
 d2a, d2c = B.pad_xy("D2", 1), B.pad_xy("D2", 2)
@@ -282,7 +296,7 @@ path("COM", "F.Cu", (52.9, d2c[1]), d2c)
 path("COM", "F.Cu", c1c, (47.5, c1c[1])); via("COM", 47.5, c1c[1])
 
 # no vias through the monogram and legends, front or back
-for x0, y0, x1, y1, name in ((2.9, 37.5, 8.5, 43.1, "monogram"), (8.7, 38.6, 15.5, 40.4, "AirMaster"), (10.2, 40.4, 14.0, 41.9, "Rev D"),
+for x0, y0, x1, y1, name in ((2.9, 37.5, 8.5, 43.1, "monogram"), (8.7, 38.6, 15.5, 40.4, "AirMaster"), (9.6, 40.4, 14.6, 41.9, "Rev D.1"),
                              (CX - 8.0, 48.8, CX + 8.0, 52.0, "licence"),
                              *((LX + 4.3, y - 0.6, LX + 6.3, y + 0.6, "LED legend") for y in (21, 25, 29, 33, 37, 41))):
     B.rect_keepout(x0, y0, x1, y1, layers=("F.Cu", "B.Cu"), name=name, pads=False, footprints=False, tracks=False, vias=True, pour=False)
@@ -340,7 +354,7 @@ path("COM", "B.Cu", (56.2, 2.6), (52.9, 5.9), (52.9, 11.0))
 # --- legends
 gb.monogram(B, 5.7, 40.3, 0.6)         # smaller than Rev C's, to stand clear of the LED names
 B.text("AirMaster", 12.1, 39.5, size=0.9, bold=True)       # the two lines centred on each other and on the monogram
-B.text("Rev D", 12.1, 41.15, size=0.7)
+B.text("Rev D.1", 12.1, 41.15, size=0.7)
 # the sensor legends leave no room beside the title block on the front, so the licence goes on the back, in the
 # open pour under the Pico
 B.text("\u00a9 2026 David Lewis", CX, 49.6, layer="B.SilkS", size=0.9)
@@ -349,7 +363,7 @@ B.text("CC BY-NC 4.0", CX, 51.2, layer="B.SilkS", size=0.9)
 REFS = [("F1", 52.3, 14.2, 90, 0.8), ("D2", 57.7, 13.0, 90, 0.8), ("C1", 55.1, 24.2, 0, 0.8), ("D1", 56.9, 39.9, 0, 0.8), ("C2", 55.4, 44.0, 0, 0.8),
         ("R11", 41.57, 4.7, 0, 0.6), ("R12", 41.57, 5.9, 0, 0.6), ("Q1", 44.1, 11.8, 0, 0.6), ("J1", 52.95, 2.6, 90, 0.7),
         ("J2", 44.6, 47.7, 0, 0.7), ("J3", -4.4, 47.7, 0, 0.7), ("J5", 7.1, 47.7, 0, 0.7), ("J4", -1.65, 10.4, 0, 0.7),     # each beside its own pads
-        ("R13", -0.6, B.pad_xy("R13", 1)[1], 0, 0.7), ("C7", 0.8, 18.0, 0, 0.6), ("U5", 6.2, 20.75, 0, 0.7),
+        ("R13", -0.6, B.pad_xy("R13", 1)[1], 0, 0.7), ("C7", 0.8, 18.0, 0, 0.6), ("U5", 6.2, 21.25, 0, 0.7),
         ("R1", 2.2, 26.5, 90, 0.7), ("R3", 2.2, 30.5, 90, 0.7), ("C5", 2.2, 34.5, 90, 0.7),
         ("R2", 5.3, 26.5, 90, 0.7), ("R4", 5.3, 30.5, 90, 0.7), ("C6", 5.3, 34.5, 90, 0.7)]
 for ref, y, lab, rref, net, pin, part in LED:

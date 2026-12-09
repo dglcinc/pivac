@@ -79,6 +79,7 @@ Three drawings carry the detail: `air-handler-pico-revd-board-front.svg` and `ai
 9. U5, C7, R13: under the jack's pins, with U5's HSD1 pair going straight up into the jack's pins 2 and 3. Q1, R11 and R12 stand beside the Pico's VBUS and VSYS pins.
 10. The licence legend is on the back under the Pico, since the sensor legends leave no room beside the title block. The title block reads `AirMaster` over `Rev D`, centred on the monogram.
 11. R12 stands 2.4 mm below R11 so both references fit between them, and J1 to J5 each carry their reference beside their own pads.
+12. U3, U5: the 0.5 mm parts have hand-build pads. Each pad is 0.28 mm wide, which leaves a 0.22 mm dam of solder mask between neighbours, and 0.5 mm longer at its toe than KiCad's stock MSOP-10 pad. U5's row toward the jack gains 0.3 mm and stands 0.45 mm from J4's pads. U3 stands 0.3 mm right of its Rev D position, so its longer pads clear R4 and C6.
 
 The top's four pins meet the board at x 2.4, y 14.5; x 62.6, y 7.6; x 2.4, y 44.1; and x 49.5, y 42.0. The nearest pad to any of them is 0.95 mm away.
 
@@ -201,9 +202,11 @@ The pipe is clear polycarbonate, 12.7 mm long, with a 1.9 mm body and a 2.3 mm h
 
 | JLCPCB asks for | File in `hardware/ahpd-board/` |
 |---|---|
-| Gerbers | `ahpd-board-gerbers.zip` |
-| BOM | `ahpd-board-jlc-bom.csv` |
-| CPL | `ahpd-board-jlc-cpl.csv` |
+| Gerbers | `ahpd-board-d1-gerbers.zip` |
+| BOM | `ahpd-board-d1-jlc-bom.csv` |
+| CPL | `ahpd-board-d1-jlc-cpl.csv` |
+
+The board in these files is Rev D.1 and says so on its front. A board marked `Rev D` has the stock pads at U3 and U5.
 
 The assembly is one side: 40 parts on 26 BOM lines, 148 surface-mount joints and nine through-hole joints on U1 and J1. Eleven lines are basic parts and fifteen extended. The parts cost $27.99 a board, of which the Pico W is $12.84. Stock and prices are JLCPCB's of 2026-11-16.
 
