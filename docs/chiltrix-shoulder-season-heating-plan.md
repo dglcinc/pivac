@@ -583,14 +583,20 @@ on a mild one.
 The panel's dual fuel changeover is `OT` alone (read 14 November), which is why the 7 November
 shortfall raised no boiler call in 131 minutes. `OT+MULTISTG` would cover both cases: a
 second-stage heat call hands the panel to the boiler for at least an hour after the changeover
-delay. The manual offers it only on a dual-fuel panel configured for two heat pump stages, so it
-needs these settings:
+delay. The manual's flow chart shows `STAGE 2 CONTROL` only when a stage count is 2, so it needs
+these settings:
 
 | Setting | Now | For the boiler as second stage |
 |---|---|---|
 | Compressor stages | 1 | 2 |
+| Stage 2 control | not shown | TSTAT |
 | Dual fuel changeover | OT | OT+MULTISTG |
-| Dual fuel Mstage changeover delay | 30 min | 60 min |
+| Dual fuel Mstage changeover delay (15 to 180 min) | 30 min | 60 min |
+
+`STAGE 2 CONTROL` offers TSTAT, TIMER, % ZONES and OFF. TSTAT is the one that follows a lost
+setpoint. TIMER raises stage 2 after a call has stood for the `STAGE 2 TIMER` (5 to 60 minutes)
+and needs no wiring, but a cold night near the balance point holds a call for hours with every
+room at setpoint, so it would hand those nights to the boiler.
 
 1. Compressor stages 2 makes the panel drive its `Y2` terminal on a second-stage call. The CX75 has
    one stage on `C`-`H`-`COM`, so `Y2` must stay unwired at the panel.
@@ -598,10 +604,16 @@ needs these settings:
    (ISU 3030), which also drives the air handlers' high fan, so 60 minutes keeps a morning recovery
    of 2 to 3 °F on the chiller while a lockout reaches the boiler within the hour.
 3. A second-stage heat call must reach the panel. The zones are CONVENTIONAL, so that is each EIM's
-   stage 2 heat output on the panel's `W2` zone terminal. Check the wiring before changing the
-   settings; without it the setting does nothing.
+   stage 2 heat output on the panel's `W2` zone terminal. Check it before changing the settings;
+   without it the setting does nothing. Checkout steps 11 to 14 (`ZONE1 STAT INPTS` to
+   `ZONE4 STAT INPTS`) list the terminals each thermostat has energised with the equipment off:
+   hold a thermostat 2 °F above the room and look for `W2`.
 4. Prove it with the chiller's breaker off on a mild day: hold one thermostat 2 °F above the room,
    and `BLR` should close one changeover delay after its stage 2 call.
+
+The manual fallback needs no setting. The Emergency Heat button on the panel sends heat calls to
+the boiler at any outdoor temperature while the `EM HEAT` light is on, and a second press returns
+the panel to the heat pump. Checkout step 4 (`TEST EMERG HEAT`) confirms the boiler answers it.
 
 
 The gas side carries about ±10 % from reading the chart and the weather scatter above. The chiller
