@@ -109,7 +109,7 @@ stage on `W1/E` below it. The relevant settings, from the installation guide:
 | Dual-fuel heat stages | 1 / 2 | 1, the boiler |
 | Zone thermostat type, per zone | HTPUMP-O, HTPUMP-B, CONVENTIONAL | CONVENTIONAL: the Prestige IAQ zones are wired as heat/cool thermostats and the panel does the changeover |
 | Dual fuel changeover | OT / OT+MULTISTG | OT, read on the panel 2026-11-14. OT+MULTISTG, where a second-stage heat call hands the panel to the boiler for at least an hour, needs compressor stages 2 (§8.1) |
-| OT balance temperature | 0 to 50 °F, default 30 | 35 °F since 2026-11-13. The panel's sensor reads about 1 °F above RedLink at night, so the handover comes near 34 °F RedLink, where the load meets the chiller's capacity (§8.1) |
+| OT balance temperature | 0 to 50 °F, default 30 | 40 °F since 2026-11-25. The panel calls the boiler when RedLink reads 35 to 37 °F, just above the 32 to 34 °F where the load meets the chiller's capacity (§8.1) |
 | Changeover delay | 15 to 180 min, default 30 | 30 |
 | Auto changeover delay | 15 / 20 / 30 min | 30, the arbitration when one zone calls heat and another cool in the same hour |
 | Emergency Heat | button on the panel | Forces the boiler regardless of outdoor temperature |
@@ -454,11 +454,11 @@ defrosts on record among them, with no room below its setpoint. Overall COP was 
 
 ### 8.1 The cutover from the cold running of November 2026
 
-The balance point belongs at 35 °F on the panel. The load meets the chiller's capacity at 32 to
-34 °F on RedLink, and the panel's outdoor sensor reads about 1 °F above RedLink at night, so 35 °F
-hands over near 34 °F. The panel's next setting, 30 °F, hands over near 29 °F, below capacity.
-Price holds the chiller cheaper than gas at every temperature on record, down to 31 °F, and does
-not set the cutover.
+The balance point belongs at 40 °F on the panel. The load meets the chiller's capacity at 32 to
+34 °F on RedLink. Set to 40 °F, the panel called the boiler when RedLink read 35 to 37 °F on five
+nights from 1 to 10 December, just above that crossing. Set to 35 °F, it called at 32.0 °F on
+25 November, after a room had read 2 °F short for over an hour. Price holds the chiller
+cheaper than gas at every temperature on record, down to 31 °F, and does not set the cutover.
 
 The record from the 46 °C target (29 October 2026, 13:00 EDT) to 1 December 18:00 EST holds 616
 hours with the panel in heat mode all hour and no boiler call. Heat is the chiller's water side,
@@ -528,14 +528,42 @@ the chiller's 44 kBTU/h in that band and well above the regression's 32 kBTU/h. 
 hours of one day with any hot-water firing included, so the saving lies between nothing and
 $4.60 a day, more likely near the top, until more boiler hours are on record.
 
-With the balance at 40 °F on trial since 25 November, the boiler took the hours of 26 November
-11:00 to 15:00 and 1 December 06:00 to 08:00, at 36 to 39 °F. The chiller carried 90 hours in
-that band at 83 to 89 % duty with no room below its setpoint. At 38 to 40 °F its heat costs about
-$0.68 an hour against about $0.91 on gas, so each hour handed to the boiler costs about 20 ¢. What
-40 °F buys is boiler cover on a cold night if the chiller latches.
+The balance has been 40 °F since 25 November. From 26 November to 10 December 09:00 EST the
+record holds 346 hours. The chiller carried 315 of them alone, 9,470 kBTU for 771 kWh at a COP of
+3.60, and no room fell below its setpoint for want of capacity. Sixty-four of those hours were at
+36 to 40 °F on RedLink, at 86 % duty and 47 kBTU/h, and ten were at 35 to 37 °F, at 91 % duty and
+52 kBTU/h. The boiler ran in six episodes, 25 hours of `BLR` across 31 clock hours:
 
-Judge the setting by the rooms and the tank, never by duty. Raise the balance to 40 °F if a room
-falls 1 °F below its setpoint overnight, or the upper tank stays under 105 °F outside a defrost.
+| Boiler episode (EST) | Minutes | RedLink at start | RedLink at end |
+|---|---|---|---|
+| 26 Nov 10:57 to 15:46 | 249 | 39 °F | 39 °F |
+| 1 Dec 06:16 to 08:48 | 153 | 37 | 39 |
+| 2 Dec 03:05 to 09:12 | 348 | 35 | 36 |
+| 8 Dec 07:16 to 08:13 | 58 | 35 | 36 |
+| 9 Dec 02:22 to 08:52 | 377 | 36 | 38 |
+| 10 Dec 03:14 to 08:53 | 331 | 36 | 37 |
+
+The five December episodes began on a falling night at 35 to 37 °F and ended after sunrise at 36 to
+39 °F. The panel's 40 °F therefore acts at about 36 °F on RedLink, a wider gap than the single
+14 November reading below gives, and the chiller ran up to three hours at 36 to 37 °F before some
+of the calls. The 26 November episode began in daylight at 39 °F with the compressor off.
+
+The seven clock hours the boiler held throughout burned a mean 51 kBTU/h of gas at 34.9 °F, about
+46 kBTU/h delivered, against the 52 kBTU/h the chiller delivered at 35 to 37 °F. That is far above
+the 36 kBTU/h the spring regression of §8 gives at 35 °F, and it supports pricing the two at equal
+heat. An hour at 35 °F then costs about $0.84 on the chiller (4.5 kW and the Taco 0015) and about
+$1.03 on the boiler (0.51 therm and 0.28 kW), and the chiller drew a further 0.45 kW in those hours
+holding the tank. The boiler's 25 hours cost about $7 more than the chiller would have. What 40 °F
+buys for that is the boiler in service before the load passes the chiller's capacity.
+
+The next setting down, 35 °F, would act near 31 to 32 °F on RedLink, below the crossing. The night
+of 24 to 25 November is the only record of it: rooms 2 °F short from 02:00 and 4 °F short by 06:00.
+The next setting up, 45 °F, would hand the boiler the 40 to 44 °F band, where the chiller runs at
+69 % duty with every room held, for about 20 ¢ an hour more.
+
+Judge the setting by the rooms and the tank, never by duty. Raise the balance to 45 °F if a room
+falls 1 °F below its setpoint overnight above the handover, or the upper tank stays under 105 °F
+outside a defrost.
 Five hours of the night of 13 November ran above 95 % duty with every room held, so a duty test
 would have handed the boiler a night the chiller carried for less.
 
@@ -545,8 +573,12 @@ breaker power cycle. On 7 November the lockout of 21:07 EST left the great room 
 master bedroom and kitchen 2 °F below setpoint for up to 131 minutes, with `BLR` open throughout.
 The P4 trips of 13 November came at 28.0 to 28.5 A at the top of fast ramps to 71 to 74 Hz at
 37 °F; through the night that followed the current held at 27.0 A with no fault, and 28.2 A came
-only on the run from 07:46. `chiltrix-fault-latched` emails six minutes into a latch, and 35 °F
-keeps the coldest nights on the boiler.
+only on the run from 07:46. On 6 December the compressor stopped at 23:41 EST with a call standing
+and stayed off for 162 minutes, after P1 trips in each of the hours before, at 52 to 55 °F outdoor.
+The supply fell from 124 to 71 °F, the great room read 3 °F and the master bedroom and kitchen
+2 °F below setpoint, and `BLR` stayed open. `chiltrix-fault-latched` emails six minutes into a
+latch, and the 40 °F balance keeps the coldest nights on the boiler but does nothing for a latch
+on a mild one.
 
 The panel's dual fuel changeover is `OT` alone (read 14 November), which is why the 7 November
 shortfall raised no boiler call in 131 minutes. `OT+MULTISTG` would cover both cases: a
@@ -581,7 +613,7 @@ cents per 100 kBTU that is not in the table.
 ## 9. Winter: the chiller stays on, and taking it out of service
 
 The chiller stays on through the winter in heat mode (decided 15 September 2026). The HZ-432
-balance point, 35 °F (§8.1), sends every call
+balance point, 40 °F (§8.1), sends every call
 below it to the boiler; the chiller holds the tank on
 its 117 to 128 °F band, and the §4.1 bridge feeds the zones from it whenever the boiler refuses a
 call for DHW. Above the balance point the chiller heats the house as in the shoulder season. Below
@@ -682,7 +714,7 @@ Out of service is four settings together:
    tank at room temperature.
 
 Return to service is the reverse in the same order: controller back on, `DHWX` inhibit closed,
-balance temperature back to 35 °F, thermostats back to Heat. No warm-up wait is needed because the
+balance temperature back to 40 °F, thermostats back to Heat. No warm-up wait is needed because the
 unit never lost power. Spring, whether the unit ran all winter or not, is thermostats to Cool or
 Auto, Loop B to LOW and the 45 °F loop-probe offsets swapped in, then a check of the loop pressure,
 the glycol reading and the first cooling run's `startupFlow` against 51.7 L/min.
