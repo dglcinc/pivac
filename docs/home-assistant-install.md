@@ -92,7 +92,7 @@ The install erases the mini's drive.
    sync
    ```
 
-   It ends with about 34 GB written and no error from `xz` or `curl`.
+   It takes several minutes and must end with no error from `curl` or `xz`.
 
 5. Shut down from the menu at the top right. Pull the stick.
 
