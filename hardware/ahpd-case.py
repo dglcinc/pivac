@@ -4,7 +4,8 @@
 """The printed case of the AirMaster carrier Rev D: a base and a top (docs/airmaster/rev-d/air-handler-pico-revd-plan.md).
 
 Run with FreeCAD's command-line Python:  freecadcmd ahpd-case.py
-Writes ahpd-case/airmaster-base.{step,stl} and ahpd-case/airmaster-top.{step,stl} beside this script, the review
+Writes ahpd-case/airmaster-base-d1.{step,stl} and ahpd-case/airmaster-top-d1.{step,stl} beside this script (the
+name carries the case's revision, REV), the review
 drawing docs/airmaster/rev-d/air-handler-pico-revd-case.svg, and with AHPD_MODELS set, the VRML models of ahpd-render.sh in that
 folder (tray.wrl, cap.wrl, parts.wrl, plugs.wrl).
 
@@ -32,6 +33,7 @@ import TechDraw
 V = App.Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "ahpd-case")
+REV = "d1"             # the case's revision, in every file name it writes for a print service: Rev D.1
 DOCS = os.path.join(HERE, "..", "docs", "airmaster", "rev-d")
 MODELS = os.environ.get("AHPD_MODELS")
 FONT = os.environ.get("AHPD_FONT", "/System/Library/Fonts/Supplemental/Arial Bold.ttf")
@@ -61,8 +63,8 @@ ZB = ZS - FLOOR                                   # outside bottom
 ZT = ROOM + TOP                                   # outside top
 CORNER, CROWN = 4.5, 2.5                          # the outside's corner radius in plan, and the face's edge radius
 REVEAL = (0.6, 0.8)                               # a groove round the seam, cut in the top: depth, height
-FIT, TOUCH = 0.25, 0.1                            # top's wall to the base's tongue, and to the bumps on it
-SLOP = 0.5             # the most the top can slide on the base: TOUCH and a print 0.4 mm wide of it
+FIT, TOUCH = 0.25, 0.0                            # top's wall to the base's tongue, and to the bumps on it: they meet the wall
+SLOP = 0.5             # the most the top can slide on the base: bumps that print flat and a print 0.25 mm wide
 WL, WR = BX0 - GAP, BX1 + GAP                     # inside faces of the side walls at the corners, board frame
 WT, WB = -GAP, BL + GAP                           # inside faces of the power-end and sensor-end walls
 
@@ -71,11 +73,16 @@ PINS = [(2.4, 14.5), (62.6, 7.6), (2.4, 44.1), (49.5, 42.0)]
 # the fingers: where each tip meets the board's back, and which way its beam runs from there to its root.
 # Every beam runs across the case, as the hooks and latch arms bend across it, so one build direction suits them all
 FINGERS = ((3.8, 14.5, 1, 0), (62.0, 12.5, -1, 0), (3.8, 44.1, 1, 0), (49.5, 42.0, -1, 0))
-FINGER_L, FINGER_W, FINGER_T, PRELOAD = 12.0, 4.0, 1.2, 0.5
+FINGER_L, FINGER_W, FINGER_T, PRELOAD = 12.0, 4.0, 1.2, 0.9
 # notches in the top's end walls, open toward the base: centre x, half width, height above the board
 TOP_NOTCH = (("USB", 14.7, 7.0, 7.5), ("PGM", 35.5, 6.3, 5.6), ("24 VAC", 54.5, 5.3, 10.6))
 BOT_NOTCH = (("SUP", 6.25, 3.9, 6.0), ("RET", 17.85, 3.9, 6.0), ("1-WIRE", 56.5, 5.1, 6.0))
 NOTCH_R = 0.8
+# a tab on the base stands in each notch and closes it to 1 mm under the connector: its top, above the board's top
+# face, and its clearance to each side of the notch. The micro-USB plug hangs 1.2 mm below that face, so its tab
+# stops at the tongue's height. The 24 VAC plug reaches down to the base, so that notch has none
+TAB_TOP = {"PGM": -2.0, "24 VAC": None}
+TAB_Z, TAB_GAP = -1.0, 0.3
 # the light pipe over each LED: Bivar PLPC2-500, clear polycarbonate (drawing PLPC2-XXX rev F). Body 1.9 mm with ribs
 # to 2.1, lens 2.3 mm on a head 0.3 deep, 12.7 mm overall. It is made to press into a drilled 2.0 mm hole; here it
 # is dropped loose into a printed hole instead, head toward the LED, and trapped between a lip at the face and the
@@ -110,7 +117,7 @@ HOOK_W, HOOK_T = 5.0, 1.2
 # a barb's catch face slopes, so the hook's spring wedges the board up against the pins and takes up the print's
 # tolerance: the slope in degrees, how far the hook stands bent with the board home, and how far the barb's tip
 # stands inboard of the board's edge with the hook at rest
-SLOPE, NIP, REACH = 25.0, 0.55, 1.2
+SLOPE, NIP, REACH = 25.0, 0.8, 1.45
 # ribs in the top that locate the board's edge: on the side walls (side, position as for HOOKS), and on the end
 # walls between the notches (board x)
 SIDE_RIBS = ((1, 18.5), (1, -18.5), (-1, 18.5), (-1, -24.0))
@@ -127,6 +134,9 @@ ZPAD = ZSH - 2.0       # the arm bends below this height; above it the paddle's 
 RIM_T, RIM_TOP = 1.4, -2.0
 SCREWS = ((12.0, 28.0, "x"), (44.0, 28.0, "y"))   # slots for #6 pan heads, 4.0 wide and 10 long
 SLOT_W, SLOT_L = 4.0, 10.0
+# an arrow sunk in the base's floor, between the screw slots, points to the power end: centre x, tip y, tail y,
+# head length, head width, shaft width, depth
+ARROW = (29.0, 21.5, 34.5, 5.0, 7.0, 2.0, 0.6)
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -269,6 +279,18 @@ for sgn in (1, -1):
         BUMPS.append((sgn * bow(yc, -FIT), yc, sgn * math.cos(a), math.sin(a)))
 for b in BUMPS:
     base = base.fuse(bump(*b))
+groove = plan(WALL + 1, ZS - 1, ZS + REVEAL[1]).cut(plan(WALL - REVEAL[0], ZS - 2, ZS + 2, CORNER - REVEAL[0]))
+for notches, end in ((TOP_NOTCH, "T"), (BOT_NOTCH, "B")):
+    for name, xc, hw, h in notches:            # the tab fills the wall's thickness and stands on the tongue
+        zt = TAB_TOP.get(name, TAB_Z)
+        if zt is None:
+            continue
+        yi, yw, yo = (WT + FIT + RIM_T, WT, WT - WALL - 1) if end == "T" else (WB - FIT - RIM_T, WB, WB + WALL + 1)
+        tab = box(xc - hw + TAB_GAP, xc + hw - TAB_GAP, yi, yo, ZS - 0.1, RIM_TOP)
+        if zt > RIM_TOP + 0.2:
+            up = box(xc - hw + TAB_GAP, xc + hw - TAB_GAP, yw, yo, RIM_TOP - 0.1, zt)
+            tab = tab.fuse(up.makeChamfer(0.4, [e for e in up.Edges if e.BoundBox.ZMin > zt - 0.01 and e.BoundBox.XLength < 0.01]))
+        base = base.fuse(tab.common(plan(WALL, ZS - 0.2, 1, CORNER)).cut(groove))
 for sgn in (1, -1):
     xa = XW - ARM_GAP                              # the arm's outer face
     arm = sbox(sgn, -ARM_HW, ARM_HW, xa - ARM_T, xa, ZS - 0.1, ZSH + 3.3)
@@ -301,6 +323,14 @@ for x, y, way in SCREWS:
         slot = slot.fuse(cyl(x + sx, y + sy, SLOT_W / 2, ZB - 1, ZS + 1))
     base = base.cut(slot)
     base_fit = base_fit.cut(slot)
+ax, ay0, ay1, ah, aw, asw, ad = ARROW
+apts = [(ax, ay0), (ax + aw / 2, ay0 + ah), (ax + asw / 2, ay0 + ah), (ax + asw / 2, ay1), (ax - asw / 2, ay1),
+        (ax - asw / 2, ay0 + ah), (ax - aw / 2, ay0 + ah)]
+aw_ = Part.makePolygon([V(X(x), Y(y), ZS - ad) for x, y in apts + [apts[0]]])
+arrow = Part.Face(aw_).extrude(V(0, 0, ad + 1))
+assert abs(base.common(arrow).Volume - arrow.Volume * ad / (ad + 1)) < 0.01, "the arrow meets a slot, a finger or the tongue"
+base = base.cut(arrow)
+base_fit = base_fit.cut(arrow)
 base = base.removeSplitter()
 
 # --- fit: no part body may share volume with either half. x0, x1, y0, y1 in the board's frame, z0, z1 above its top
@@ -369,18 +399,23 @@ for k in range(1, 19):
         if not part.startswith("screw"):
             v = base_fit.common(box(x0, x1, y0, y1, z0 + k, z1 + k)).Volume
             assert v < 0.01, "%s meets the base %d mm short of closed: %.2f mm3" % (part, k, v)
+# the base goes on one way only: turned end for end, its tabs and tongue land on the top's walls, ribs and hooks
+turned = base_open.copy()
+turned.rotate(V(0, 0, 0), V(0, 0, 1), 180)
+wrong = next((k / 4 for k in range(0, 41) if top_fit.translated(V(0, 0, k / 4)).common(turned).Volume < 0.05), 10.0)
+assert wrong >= 1.5, "the base also goes on turned end for end: it stands %.2f mm open" % wrong
 strain = lambda t, defl, length: 150 * t * defl / length ** 2
 flex = ZPAD - ZS                                  # the latch arm bends over this length; the ears stand above it
 press = (EAR + 0.3) / (1 + 1.5 * (ZSH + 1 - ZPAD) / flex)
 push = lambda w, t, defl, length: 3 * 1700 * (w * t ** 3 / 12) * defl / length ** 3     # newtons, nylon 12 at 1700 MPa
 print("fit: %d bodies clear of top and base; hooks bend %.1f mm, strain %.1f %%; latch arms bend %.1f mm at the ears, "
       "strain %.1f %%, %.0f N a paddle; held by %.1f mm3 of ear after a %.1f mm slide; fingers bend %.1f mm, "
-      "strain %.1f %%, %.1f N together"
+      "strain %.1f %%, %.1f N together; turned end for end the base stands %.2f mm open"
       % (len(BODIES), REACH + 0.2, strain(HOOK_T, REACH + 0.2, HOOK_L), EAR + 0.3, strain(ARM_T, press, flex),
          push(2 * ARM_HW, ARM_T, press, flex), hold, SLOP, PRELOAD, strain(FINGER_T, PRELOAD, FINGER_L),
-         4 * push(FINGER_W, FINGER_T, PRELOAD, FINGER_L)))
+         4 * push(FINGER_W, FINGER_T, PRELOAD, FINGER_L), wrong))
 
-for shape, name in ((base, "airmaster-base"), (top, "airmaster-top" + SUFFIX))[1 if SUFFIX else 0:]:
+for shape, name in ((base, "airmaster-base-" + REV), (top, "airmaster-top%s-%s" % (SUFFIX, REV)))[1 if SUFFIX else 0:]:
     assert shape.isValid() and len(shape.Solids) == 1, name
     thin = [e.Length for e in shape.Edges if 0.02 < e.Length < 0.3]       # the mark a sliver leaves: a very short edge
     print("%s: %d edges under 0.3 mm%s" % (name, len(thin), ", shortest %.2f" % min(thin) if thin else ""))
