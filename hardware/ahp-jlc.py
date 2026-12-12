@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REV = sys.argv[1].lower() if len(sys.argv) > 1 else "c"
 NAME = {"c": "ahpc-board", "d": "ahpd-board"}[REV]
 BOARD = os.path.join(HERE, NAME, NAME + ".kicad_pcb")
+OUT = {"c": "ahpc-board", "d": "ahpd-board-d1"}[REV]      # the order files carry the board's printed revision
 
 # reference -> (comment for the BOM, LCSC number, library, unit price in USD at one board)
 BASIC, EXT = "basic", "extended"
@@ -124,12 +125,12 @@ def main():
         comment, lcsc, lib, usd = PARTS[r]
         groups.setdefault((comment, fps[r]["fp"], lcsc), []).append(r)
     out = os.path.join(HERE, NAME)
-    with open(os.path.join(out, NAME + "-jlc-bom.csv"), "w", newline="") as f:
+    with open(os.path.join(out, OUT + "-jlc-bom.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
         for (comment, fp, lcsc), refs in groups.items():
             w.writerow([comment, ",".join(refs), fp, lcsc])
-    with open(os.path.join(out, NAME + "-jlc-cpl.csv"), "w", newline="") as f:
+    with open(os.path.join(out, OUT + "-jlc-cpl.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for r in sorted(PARTS, key=refkey):

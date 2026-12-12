@@ -96,12 +96,12 @@ The LEDs are the 200-piece 0805 kit, Amazon B09Y1K1MFD. The J1 header and its pl
 
 Work flattest to tallest. For each two-pad part, tin one pad, slide the part in against the molten tin, solder the other end, then reflow the first. Check the red dot on the drawing before soldering any part with a pad 1.
 
-1. **U3, U2, U5, Q1.** U3 and U5 have 0.5 mm pitch. They share the MSOP-10 package and each fits the other's pads, so read the top mark before placing either: U3, the ADS1115, is marked `BOGI`. Tin one corner pad, place the chip with its dot to pad 1, tack pin 1 and the opposite corner, and check that all ten pins sit on their pads. Flux the rows, drag-solder them and wick off any bridge. U5 goes on before the jack, whose pads end 0.7 mm from its upper row. U2's marking must say DS2482 and -100.
+1. **U3, U2, U5, Q1.** U3 and U5 have 0.5 mm pitch and go on first, with solder paste and hot air. They share the MSOP-10 package and each fits the other's pads, so read the top mark before placing either: U3, the ADS1115, is marked `BOGI`. Lay a thin line of paste across each row of pads from a syringe, set the chip in it with its dot to pad 1, and heat at about 300 °C until the paste flows on every pin and the chip settles. Clear a bridge with flux and braid laid against the body. U5 goes on before the jack, whose pads end 0.45 mm from its upper row. U2 and Q1 take the iron. U2's marking must say DS2482 and -100.
 2. **R1–R13, C3–C7.** R3 and R4 are the 0.1 % parts; keep them apart from R1 and R2. Each reference is printed beside its part.
 3. **LED1–LED6.** From the top: green PWR, yellow FAN, blue Y1, blue Y2, red W1, red W2. Each cathode goes to the outer pad at the board edge. Keep the iron brief, because the lens is plastic.
 4. **D1, D2, F1, C2.** D1's band goes to the dot. D2, F1 and C2 have no polarity.
 5. **J4.** Press the two pegs into their holes with the jack flat on the board. Solder one shell pad, check that it sits square with its face past the board edge, then the four signal pins and the other shell pad. Look along the pins with a lens for a bridge.
-6. **U4, the Pico W.** Pin 1 and the micro-USB go to the top. Tack two diagonally opposite castellations, check that every pad is centred, then solder the rest with flux. Turn the board over and fill the two small plated holes marked `D−` and `D+`: hold the iron on the ring and feed solder until the hole fills and wets the Pico's pad above. The three SWD holes and the column of thirteen test holes stay empty.
+6. **U4, the Pico W.** Pin 1 and the micro-USB go to the top. Tack two diagonally opposite castellations, check that every pad is centred, then solder the rest with flux. Turn the board over and fill the two small plated holes marked `D−` and `D+`: flux the ring, hold the iron on it for five seconds and feed solder until the fill sinks and tops up, which is the solder wetting the Pico's pad above. A hole that only fills gives a joint that comes and goes. The three SWD holes and the column of thirteen test holes stay empty.
 7. **J3, J5, J2.** Push each header's pegs into their holes with the entry face flush to the board edge, solder one end anchor, check it sits square, then the contacts and the other anchor. Keep the iron off the housing.
 8. **C1.** The + pad is the dot; the can's stripe marks the minus side.
 9. **U1, J1.** U1's pin 1 is the dot, at the sensor end. Seat U1 upright and flat before soldering its seven pins. J1's entry faces the top edge. Wash the board with isopropyl alcohol, around U3 and U5 most of all.
@@ -122,6 +122,9 @@ Unpowered, nothing on the micro-USB:
 | `1W` | no short |
 | `D+` to `D−` | no short |
 | `D+`, `D−` to its filled hole | 0 Ω |
+| `D+`, `D−` to the Pico's micro-USB | under 30 Ω, note 1 |
+
+1. A filled hole can tone to its test hole and still not touch the Pico's pad. Plug a micro-USB data cable into the Pico and probe the two inner contacts of its loose USB-A plug: each must tone to one of `D+` and `D−`, and stay toned while the board is flexed.
 
 Then plug a micro-USB cable into the Pico with its far end free. The `D+` hole reads 0 Ω to pin 3 of the USB-A plug and the `D−` hole to pin 2, which proves that each hole's solder reached the Pico's pad. J4 needs both joints to reach the Pico.
 
