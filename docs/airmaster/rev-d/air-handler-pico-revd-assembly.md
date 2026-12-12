@@ -59,7 +59,7 @@ Source says where the part on the bench comes from: Digi-Key sales order 1032176
 
 Work flattest to tallest. For each two-pad part, tin one pad, slide the part in against the molten tin, solder the other end, then reflow the first. Check the red dot on the drawing before soldering any part with a pad 1.
 
-1. **U3, U2, U5, Q1.** U3 and U5 have 0.5 mm pitch. Tin one corner pad, place the chip with its dot to pad 1, tack pin 1 and the opposite corner, and check that all ten pins sit on their pads. Flux the rows, drag-solder them and wick off any bridge. U5 goes on before the jack, whose pads end 0.7 mm from its upper row. U2's marking must say DS2482 and -100.
+1. **U3, U2, U5, Q1.** U3 and U5 have 0.5 mm pitch. They share the MSOP-10 package and each fits the other's pads, so read the top mark before placing either: U3, the ADS1115, is marked `BOGI`. Tin one corner pad, place the chip with its dot to pad 1, tack pin 1 and the opposite corner, and check that all ten pins sit on their pads. Flux the rows, drag-solder them and wick off any bridge. U5 goes on before the jack, whose pads end 0.7 mm from its upper row. U2's marking must say DS2482 and -100.
 2. **R1–R13, C3–C7.** R3 and R4 are the 0.1 % parts; keep them apart from R1 and R2. Each reference is printed beside its part.
 3. **LED1–LED6.** From the top: green PWR, yellow FAN, blue Y1, blue Y2, red W1, red W2. Each cathode goes to the outer pad at the board edge. Keep the iron brief, because the lens is plastic.
 4. **D1, D2, F1, C2.** D1's band goes to the dot. D2, F1 and C2 have no polarity.
@@ -85,6 +85,8 @@ Unpowered, nothing on the micro-USB:
 | `1W` | no short |
 | `D+` to `D−` | no short |
 | `D+`, `D−` to its filled hole | 0 Ω |
+
+Then plug a micro-USB cable into the Pico with its far end free. The `D+` hole reads 0 Ω to pin 3 of the USB-A plug and the `D−` hole to pin 2, which proves that each hole's solder reached the Pico's pad. J4 needs both joints to reach the Pico.
 
 Powered from a bench 24 VAC transformer on J1, micro-USB empty:
 
