@@ -72,6 +72,8 @@ sudo systemctl start signalk
 | Doc | Covers |
 |-----|--------|
 | `docs/operational-notes.md` | RedLink internals, relay roster and zone map, GPIO 26, sprinkler calibration and watering rules, Shelly plugs, watchdog design, dashboard panel transforms, network, backup history |
+| `docs/home-assistant-plan.md` | Plan to add Home Assistant as the UI and notification layer beside pivac, InfluxDB and Grafana: options reviewed, MQTT output from pivac, AirMaster HTTP integration versus MQTT, order of work, hardware prices |
+| `docs/home-assistant-install.md` | Installing Home Assistant OS on the Late 2014 Intel Mac mini: boot stick and image served from the M2, write to the internal drive, first start, Mosquitto and the AirMaster units |
 | `docs/pi-backup-runbook.md` | Manual backup procedures: an incremental by hand, building a new NAS image from scratch, verifying and restoring one |
 | `docs/valve-lever-replacement.md` | 316 stainless replacement lever for the rusted A.Y. McDonald ball valves: stem, flat-pattern dimensions, ordering and bending; `hardware/valve-lever/` holds the DXF, 1:1 SVG and generator |
 | `docs/butterfly-handle-replacement.md` | Replacement for the red butterfly handle on the hose-end drain valves (M6×1 nut, 5 × 8 mm double-D drive, groove-and-lug stop): dimensions from the broken base, 85 mm rising wings, 316L print; `hardware/butterfly-handle/` holds the CadQuery generator, STEP, STL and 1:1 SVG |
