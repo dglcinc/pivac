@@ -48,10 +48,9 @@ AREAS = [
     ("kids_room", "Kids room", "kids_room_thermostat", "kids_room", ()),
     ("utility", "Utility and downstairs family room", "downstairs_family_room_thermostat",
      "utility", ()),
-    ("mancave", "Mancave", None, None, ()),
 ]
 CONTROL_DOMAINS = ("light", "switch", "lock", "cover", "fan", "scene", "select", "climate",
-                   "media_player", "vacuum", "camera", "button", "number")
+                   "media_player", "vacuum", "camera", "button", "number", "humidifier")
 # Left behind by the master bedroom unit's old MQTT discovery; all unavailable.
 STALE = ("sensor.master_bedroom_airflow", "sensor.master_bedroom_blower_speed",
          "sensor.master_bedroom_coil_water", "sensor.master_bedroom_return_air",
@@ -176,7 +175,7 @@ def view_buttons():
              "grid_options": {"columns": 3, "rows": 2}} for n, v, i in views]
 
 
-def home():
+def home(reg=None):
     plant = [
         heading("Plant", "mdi:pipe", "plant"),
         tile("sensor.hydronic_loop_in_temperature", "IN"),
@@ -232,8 +231,9 @@ def home():
         "sections": [
             section([heading("Rooms", "mdi:floor-plan", "rooms")]
                     + [room_tile(n, t) for n, t, _, _ in ROOMS]
-                    + [{"type": "area", "area": "mancave", "navigation_path":
-                        "/%s/rooms" % URL_PATH, "grid_options": {"columns": 12}}]),
+                    + [{"type": "area", "area": a[0], "navigation_path":
+                        "/%s/rooms" % URL_PATH, "grid_options": {"columns": 6}}
+                       for a in other_areas(reg)]),
             section(plant),
             section(devices),
             section(today),
@@ -271,12 +271,20 @@ def readings_card(title, entities):
             "grid_options": {"columns": "full"}}
 
 
+def other_areas(reg):
+    """Areas made in Home Assistant that AREAS does not name, in its order, so
+    a new area gets a room without a change here."""
+    named = {a[0] for a in AREAS}
+    return [(a["area_id"], a["name"], None, None, ())
+            for a in (reg or {}).get("areas", []) if a["area_id"] not in named]
+
+
 def rooms(reg=None):
     """A section per Home Assistant area holding everything in it.  The list
     is read from the registries when the dashboard is pushed, so a device
     added to an area appears at the next push."""
     sections = []
-    for area_id, name, stat, coil, extra in AREAS:
+    for area_id, name, stat, coil, extra in AREAS + other_areas(reg):
         cards = [heading(name, "mdi:floor-plan")]
         static = []
         if stat:
@@ -488,14 +496,15 @@ def alerts():
 
 
 def build(reg=None):
-    return {"views": [home(), rooms(reg), plant(), energy(), water(), devices(reg), charts(),
+    return {"views": [home(reg), rooms(reg), plant(), energy(), water(), devices(reg), charts(),
                       alerts()]}
 
 
 def registries(ws, counter):
     """The entity registry and each device's area, for the generated views."""
     devices_ = _call(ws, counter, {"type": "config/device_registry/list"})
-    return {"entities": _call(ws, counter, {"type": "config/entity_registry/list"}),
+    return {"areas": _call(ws, counter, {"type": "config/area_registry/list"}),
+            "entities": _call(ws, counter, {"type": "config/entity_registry/list"}),
             "device_area": {d["id"]: d.get("area_id") for d in devices_}}
 
 
