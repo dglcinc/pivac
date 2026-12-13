@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 1180 820" font-family="Helvetica,Arial,sans-serif">
+<!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
+<!-- Copyright David Lewis -->
+<rect x="0" y="0" width="1180" height="820" rx="0" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1180" height="56" rx="0" fill="#16263d" stroke="none" stroke-width="1"/>
+<text x="20" y="35" font-size="20" font-weight="bold" fill="#fff" text-anchor="start">68 Lookout</text>
+<text x="170" y="35" font-size="15" font-weight="normal" fill="#c8d3e2" text-anchor="start">Sat 12 Dec  7:42 pm</text>
+<text x="400" y="35" font-size="15" font-weight="normal" fill="#c8d3e2" text-anchor="start">Outside 34 °F  ·  cloudy</text>
+<rect x="730" y="14" width="138" height="28" rx="14" fill="#2e8b57" stroke="none" stroke-width="1"/>
+<text x="799" y="33" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">Heat: heat pump</text>
+<rect x="880" y="14" width="138" height="28" rx="14" fill="#3b4d68" stroke="none" stroke-width="1"/>
+<text x="949" y="33" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">DHW idle</text>
+<rect x="1030" y="14" width="138" height="28" rx="14" fill="#3b4d68" stroke="none" stroke-width="1"/>
+<text x="1099" y="33" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">Alerts 0</text>
+<text x="20" y="82" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="start">A  ROOMS</text>
+<rect x="20" y="92" width="218" height="112" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="34" y="116" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Master BR</text>
+<text x="34" y="160" font-size="34" font-weight="bold" fill="#1c2430" text-anchor="start">70.5°</text>
+<text x="130" y="160" font-size="14" font-weight="normal" fill="#6b7480" text-anchor="start">set 70°</text>
+<circle cx="40" cy="186" r="5" fill="#e8730c"/>
+<text x="52" y="191" font-size="13" font-weight="normal" fill="#e8730c" text-anchor="start">heating</text>
+<polyline points="140,184 149,182 158,183 167,179 176,177 185,180 194,178 203,174 212,176 221,177" fill="none" stroke="#1f5fa8" stroke-width="1.5"/>
+<rect x="250" y="92" width="218" height="112" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="264" y="116" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Great Room</text>
+<text x="264" y="160" font-size="34" font-weight="bold" fill="#1c2430" text-anchor="start">71.6°</text>
+<text x="360" y="160" font-size="14" font-weight="normal" fill="#6b7480" text-anchor="start">set 73°</text>
+<circle cx="270" cy="186" r="5" fill="#e8730c"/>
+<text x="282" y="191" font-size="13" font-weight="normal" fill="#e8730c" text-anchor="start">heating</text>
+<polyline points="370,184 379,182 388,183 397,179 406,177 415,180 424,178 433,174 442,176 451,177" fill="none" stroke="#1f5fa8" stroke-width="1.5"/>
+<rect x="480" y="92" width="218" height="112" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="494" y="116" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Kitchen</text>
+<text x="494" y="160" font-size="34" font-weight="bold" fill="#1c2430" text-anchor="start">72.1°</text>
+<text x="590" y="160" font-size="14" font-weight="normal" fill="#6b7480" text-anchor="start">set 72°</text>
+<circle cx="500" cy="186" r="5" fill="#c9ced6"/>
+<text x="512" y="191" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">idle</text>
+<polyline points="600,184 609,182 618,183 627,179 636,177 645,180 654,178 663,174 672,176 681,177" fill="none" stroke="#1f5fa8" stroke-width="1.5"/>
+<rect x="710" y="92" width="218" height="112" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="724" y="116" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Kids Room</text>
+<text x="724" y="160" font-size="34" font-weight="bold" fill="#1c2430" text-anchor="start">69.8°</text>
+<text x="820" y="160" font-size="14" font-weight="normal" fill="#6b7480" text-anchor="start">set 70°</text>
+<circle cx="730" cy="186" r="5" fill="#e8730c"/>
+<text x="742" y="191" font-size="13" font-weight="normal" fill="#e8730c" text-anchor="start">heating</text>
+<polyline points="830,184 839,182 848,183 857,179 866,177 875,180 884,178 893,174 902,176 911,177" fill="none" stroke="#1f5fa8" stroke-width="1.5"/>
+<rect x="940" y="92" width="218" height="112" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="954" y="116" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Family Room</text>
+<text x="954" y="160" font-size="34" font-weight="bold" fill="#1c2430" text-anchor="start">68.2°</text>
+<text x="1050" y="160" font-size="14" font-weight="normal" fill="#6b7480" text-anchor="start">set 68°</text>
+<circle cx="960" cy="186" r="5" fill="#c9ced6"/>
+<text x="972" y="191" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">idle</text>
+<polyline points="1060,184 1069,182 1078,183 1087,179 1096,177 1105,180 1114,178 1123,174 1132,176 1141,177" fill="none" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="20" y="232" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="start">B  PLANT</text>
+<rect x="20" y="242" width="140" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="32" y="266" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Loop in</text>
+<text x="32" y="294" font-size="20" font-weight="bold" fill="#1c2430" text-anchor="start">112 °F</text>
+<rect x="170" y="242" width="140" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="182" y="266" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Upper tank</text>
+<text x="182" y="294" font-size="20" font-weight="bold" fill="#1c2430" text-anchor="start">114 °F</text>
+<rect x="320" y="242" width="140" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="332" y="266" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Lower tank</text>
+<text x="332" y="294" font-size="20" font-weight="bold" fill="#1c2430" text-anchor="start">108 °F</text>
+<rect x="20" y="320" width="140" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="32" y="344" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Loop out</text>
+<text x="32" y="372" font-size="20" font-weight="bold" fill="#1c2430" text-anchor="start">104 °F</text>
+<rect x="170" y="320" width="140" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="182" y="344" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Hydronic</text>
+<text x="182" y="372" font-size="20" font-weight="bold" fill="#1c2430" text-anchor="start">23.0 psi</text>
+<rect x="320" y="320" width="140" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="332" y="344" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">DHW</text>
+<text x="332" y="372" font-size="20" font-weight="bold" fill="#1c2430" text-anchor="start">58 psi</text>
+<rect x="20" y="398" width="290" height="96" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="32" y="420" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Boiler</text>
+<text x="32" y="446" font-size="18" font-weight="bold" fill="#6b7480" text-anchor="start">Standby</text>
+<text x="32" y="476" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">water 141 °F  ·  gas 0 %</text>
+<rect x="320" y="398" width="140" height="96" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="332" y="420" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Chiller</text>
+<text x="332" y="446" font-size="18" font-weight="bold" fill="#2e8b57" text-anchor="start">54 Hz</text>
+<text x="332" y="476" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">no fault</text>
+<text x="20" y="520" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="start">Relays</text>
+<rect x="20" y="530" width="80" height="32" rx="16" fill="#fde9d6" stroke="#e8730c" stroke-width="1"/>
+<text x="60" y="551" font-size="12" font-weight="bold" fill="#e8730c" text-anchor="middle">ZV</text>
+<rect x="108" y="530" width="80" height="32" rx="16" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="148" y="551" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="middle">BLR</text>
+<rect x="196" y="530" width="80" height="32" rx="16" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="236" y="551" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="middle">DHW</text>
+<rect x="284" y="530" width="80" height="32" rx="16" fill="#fde9d6" stroke="#e8730c" stroke-width="1"/>
+<text x="324" y="551" font-size="12" font-weight="bold" fill="#e8730c" text-anchor="middle">HPHEAT</text>
+<rect x="372" y="530" width="80" height="32" rx="16" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="412" y="551" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="middle">HPCOOL</text>
+<rect x="20" y="570" width="80" height="32" rx="16" fill="#fde9d6" stroke="#e8730c" stroke-width="1"/>
+<text x="60" y="591" font-size="12" font-weight="bold" fill="#e8730c" text-anchor="middle">HPCALL</text>
+<rect x="108" y="570" width="80" height="32" rx="16" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="148" y="591" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="middle">BOS1</text>
+<rect x="196" y="570" width="80" height="32" rx="16" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="236" y="591" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="middle">BOS2</text>
+<rect x="284" y="570" width="80" height="32" rx="16" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="324" y="591" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="middle">DHWX</text>
+<rect x="372" y="570" width="80" height="32" rx="16" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="412" y="591" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="middle">SCALA</text>
+<text x="490" y="232" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="start">C  DEVICES</text>
+<rect x="490" y="242" width="216" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="504" y="270" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Coffee maker</text>
+<text x="504" y="294" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Off</text>
+<rect x="648" y="264" width="44" height="24" rx="12" fill="#d6dbe2" stroke="none" stroke-width="1"/>
+<circle cx="660" cy="276" r="9" fill="#fff"/>
+<rect x="716" y="242" width="216" height="68" rx="10" fill="#fff8e6" stroke="#e0b74a" stroke-width="1"/>
+<text x="730" y="270" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Kitchen lights</text>
+<text x="730" y="294" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">2 on</text>
+<rect x="874" y="264" width="44" height="24" rx="12" fill="#e0b74a" stroke="none" stroke-width="1"/>
+<circle cx="906" cy="276" r="9" fill="#fff"/>
+<rect x="490" y="320" width="216" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="504" y="348" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Great room lights</text>
+<text x="504" y="372" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Off</text>
+<rect x="648" y="342" width="44" height="24" rx="12" fill="#d6dbe2" stroke="none" stroke-width="1"/>
+<circle cx="660" cy="354" r="9" fill="#fff"/>
+<rect x="716" y="320" width="216" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="730" y="348" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Bedroom lights</text>
+<text x="730" y="372" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Off</text>
+<rect x="874" y="342" width="44" height="24" rx="12" fill="#d6dbe2" stroke="none" stroke-width="1"/>
+<circle cx="886" cy="354" r="9" fill="#fff"/>
+<rect x="490" y="398" width="216" height="68" rx="10" fill="#fff8e6" stroke="#e0b74a" stroke-width="1"/>
+<text x="504" y="426" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Outdoor lights</text>
+<text x="504" y="450" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">On</text>
+<rect x="648" y="420" width="44" height="24" rx="12" fill="#e0b74a" stroke="none" stroke-width="1"/>
+<circle cx="680" cy="432" r="9" fill="#fff"/>
+<rect x="716" y="398" width="216" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="730" y="426" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Sprinkler</text>
+<text x="730" y="450" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Idle</text>
+<rect x="490" y="476" width="216" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="504" y="504" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">Front door</text>
+<text x="504" y="528" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Closed</text>
+<rect x="716" y="476" width="216" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="730" y="504" font-size="14" font-weight="bold" fill="#1c2430" text-anchor="start">All devices ›</text>
+<text x="730" y="528" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">by room</text>
+<text x="962" y="232" font-size="12" font-weight="bold" fill="#6b7480" text-anchor="start">D  TODAY</text>
+<rect x="962" y="242" width="198" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="974" y="266" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">House power</text>
+<text x="974" y="294" font-size="20" font-weight="bold" fill="#1c2430" text-anchor="start">3.4 kW</text>
+<rect x="962" y="320" width="198" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="974" y="344" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Heat pump</text>
+<text x="974" y="372" font-size="20" font-weight="bold" fill="#1c2430" text-anchor="start">2.9 kW</text>
+<rect x="962" y="398" width="198" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="974" y="422" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">Water today</text>
+<text x="974" y="450" font-size="20" font-weight="bold" fill="#1c2430" text-anchor="start">146 gal</text>
+<rect x="962" y="476" width="198" height="68" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="974" y="500" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="start">DHW tank</text>
+<text x="974" y="528" font-size="20" font-weight="bold" fill="#1c2430" text-anchor="start">118 °F</text>
+<rect x="490" y="560" width="670" height="50" rx="10" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<text x="504" y="590" font-size="14" font-weight="normal" fill="#6b7480" text-anchor="start">Alerts: none firing</text>
+<text x="1146" y="590" font-size="13" font-weight="normal" fill="#1f5fa8" text-anchor="end">history ›</text>
+<rect x="0" y="748" width="1180" height="72" rx="0" fill="#fff" stroke="#c9ced6" stroke-width="1"/>
+<rect x="20" y="760" width="133" height="48" rx="12" fill="#16263d" stroke="none" stroke-width="1"/>
+<text x="86" y="790" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">Home</text>
+<rect x="163" y="760" width="133" height="48" rx="12" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<text x="229" y="790" font-size="15" font-weight="bold" fill="#1c2430" text-anchor="middle">Climate</text>
+<rect x="306" y="760" width="133" height="48" rx="12" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<text x="372" y="790" font-size="15" font-weight="bold" fill="#1c2430" text-anchor="middle">Plant</text>
+<rect x="449" y="760" width="133" height="48" rx="12" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<text x="515" y="790" font-size="15" font-weight="bold" fill="#1c2430" text-anchor="middle">Energy</text>
+<rect x="592" y="760" width="133" height="48" rx="12" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<text x="658" y="790" font-size="15" font-weight="bold" fill="#1c2430" text-anchor="middle">Water</text>
+<rect x="735" y="760" width="133" height="48" rx="12" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<text x="801" y="790" font-size="15" font-weight="bold" fill="#1c2430" text-anchor="middle">Devices</text>
+<rect x="878" y="760" width="133" height="48" rx="12" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<text x="944" y="790" font-size="15" font-weight="bold" fill="#1c2430" text-anchor="middle">Charts</text>
+<rect x="1021" y="760" width="133" height="48" rx="12" fill="#eef1f5" stroke="none" stroke-width="1"/>
+<text x="1087" y="790" font-size="15" font-weight="bold" fill="#1c2430" text-anchor="middle">Alerts</text>
+<text x="20" y="736" font-size="11" font-weight="normal" fill="#6b7480" text-anchor="start">Sample values. iPad 11 in, landscape, 1180 × 820 points.</text>
+</svg>

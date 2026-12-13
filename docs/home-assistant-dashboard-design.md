@@ -1,0 +1,129 @@
+<!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
+<!-- Copyright David Lewis -->
+
+# Home Assistant dashboard design
+
+One dashboard serves the wall iPad and the portable iPad. It opens on a Home view that answers "is the house all right, and what is on" at a glance, and seven further views sit one tap away. Charts come from two places: Home Assistant's own short history on the tiles, and Grafana panels from InfluxDB on a Charts view.
+
+This is a proposal. Nothing in it is built. `docs/home-assistant-plan.md` is the plan it belongs to.
+
+## What the design rests on
+
+| Fact | Source |
+|---|---|
+| Home Assistant runs at `http://10.0.0.141` | the Late 2014 mini |
+| The five AirMaster units are in it | `ha-airmaster` |
+| A "House" dashboard exists | five AirMaster tiles, two switches, weather |
+| No pivac value is in it yet | plan step 2, not started |
+| Grafana refuses to be framed | `allow_embedding` unset, 13.3.2 |
+| Grafana has no anonymous access | `grafana.ini` |
+
+The pivac MQTT output (plan step 2) comes first. Rooms, plant, energy and water on every view below are pivac values, and Home Assistant has none of them until that output exists.
+
+## Structure
+
+![Home view wireframe](home-assistant-dashboard-home.svg)
+
+The Home view has a status bar, four blocks and a row of view buttons.
+
+| Block | Holds | Tap opens |
+|---|---|---|
+| Status bar | date, outside, heat source, DHW, alert count | Alerts |
+| A Rooms | five rooms: temperature, setpoint, call, 24 h trend | Climate |
+| B Plant | loop and tank temperatures, pressures, boiler, chiller, relays | Plant |
+| C Devices | the switches and lights used daily | Devices |
+| D Today | house power, heat pump power, water, DHW tank | Energy, Water |
+| Alerts line | the firing alert, or "none firing" | Alerts |
+
+1. Block B is the WilhelmSK main page: the four water temperatures, the two pressures, the boiler's status, temperature and gas input, and the relay bank in the WilhelmSK order. The chiller tile is new.
+2. Block C lists eight favourites by hand. "All devices" opens the Devices view, which Home Assistant fills by room, so a new bulb or plug appears there without an edit.
+3. The status bar's three chips turn amber or red: heat source shows boiler or lockout, and the alert count is the number of firing Grafana rules from `pivac.GrafanaAlerts`.
+4. A room tile is read-only until the thermostat decision below is made.
+
+The other views:
+
+| View | Holds |
+|---|---|
+| Climate | a card per room and the five AirMaster cards |
+| Plant | a schematic of the loops with each probe, pump, ΔT and relay at its place |
+| Energy | Emporia circuits, heat pump power and COP, Home Assistant's energy page |
+| Water | domestic meter, DHW tank and recirculation, sprinkler zones |
+| Devices | every light, plug, switch and sensor, by room |
+| Charts | Grafana panels from InfluxDB |
+| Alerts | every Grafana rule and its state, newest change first |
+
+## Why this structure
+
+**Tiles in place of a floor plan on Home.** Half of what the WilhelmSK page shows has no room: loop temperatures, pressures, the boiler, the relays. A floor plan puts those in a side panel anyway. Tiles also read the same at arm's length on the portable iPad and across a room on the wall. A floor plan needs a drawing per floor and suits the Devices view, where every item does sit in a room; it can be added there later without changing Home.
+
+**One dashboard, two users.** The wall iPad signs in as a non-admin user named `kiosk`; the portable iPad signs in as David. Cards are identical. The kiosk user loses the sidebar and header. One dashboard means one place to edit.
+
+**Sections layout.** Home Assistant's sections view places tiles on a grid that reflows: four columns on an iPad in landscape, two in portrait, one on a phone. The same dashboard therefore serves the phone app with no second design.
+
+**Built-in cards first.** Tile, heading, badge, history graph, statistics graph, webpage and picture-elements cards cover every block. Each custom card is one more thing a monthly update can break and one more thing for a new owner to learn. The exceptions are the AirMaster card and one small add-on that hides the header for the kiosk user.
+
+**Charts off the Home view.** A framed Grafana page is the heaviest thing on the dashboard, and WilhelmSK's Grafana widget goes blank after hours in the background. Home holds only native tiles, so the wall display stays light and never depends on Grafana being up.
+
+## Charts
+
+Three layers, each for a different question.
+
+| Layer | Source | History | Where |
+|---|---|---|---|
+| 1 Tile trends | Home Assistant recorder | 10 days, then hourly | Home, Climate, Plant |
+| 2 Grafana panels | InfluxDB | years, full resolution | Charts view |
+| 3 Full Grafana | InfluxDB | years | button, opens Grafana |
+
+1. **Tile trends** are the 24-hour line on a room tile and the history graph behind any tile's tap. They need no login and no Grafana. Their history starts on the day the pivac MQTT output starts; nothing is backfilled.
+2. **Grafana panels** are the WilhelmSK charts. Each card on the Charts view frames one panel of the existing `PivacR` dashboard through Grafana's single-panel URL, with a fixed range such as the last 24 hours. Tabs on the view switch between heating, DHW, power and water.
+3. **Full Grafana** is for analysis: zoom, other ranges, other dashboards. A button opens it in the browser.
+
+Layer 2 needs two changes to Grafana, and a choice.
+
+| Option | Change | Consequence |
+|---|---|---|
+| G1 Same-site login | `allow_embedding = true`; Home Assistant served at a `dglc.com` name through the Pi's nginx | one Grafana login per iPad, then panels load; also gives Home Assistant HTTPS and access away from home |
+| G2 Shared dashboard link | `allow_embedding = true`; share `PivacR` externally | no login; anyone holding the link can read it; no template variables |
+| G3 Anonymous viewer | `allow_embedding = true`; anonymous Viewer role | every dashboard readable by anyone on the internet |
+| G4 No framing | none | Charts view is a page of buttons that open Grafana |
+
+**G1 is the recommendation.** Safari blocks a framed site's login cookie when the frame and the page are on unrelated sites, which is the case for `10.0.0.141` framing `68lookout.dglc.com`. Under one parent domain the cookie is first-party and the login holds. G1 is untested here; if the cookie does not hold, G2 is the fallback. G3 is ruled out because Grafana faces the internet.
+
+**Home Assistant reading InfluxDB directly** has a narrower use than it sounds. Its InfluxDB sensor runs a Flux query and returns one number, so it suits derived figures on tiles: yesterday's heat pump COP, gallons of DHW today, hours of boiler this week. It does not draw a series. I know of no built-in card that charts InfluxDB; the custom chart cards draw Home Assistant's own recorder.
+
+**The other direction is worth having.** Home Assistant's InfluxDB integration can write its own entities to InfluxDB. Pointed at a separate bucket, `homeassistant`, it puts the coffee maker, the bulbs and any other native device into Grafana beside the pivac data, without touching the `pivac` bucket's names.
+
+## The two iPads
+
+| | Wall iPad | Portable iPad |
+|---|---|---|
+| App | Home Assistant app | Home Assistant app |
+| User | `kiosk`, non-admin | David |
+| Header and sidebar | hidden | shown |
+| Lock | Guided Access, auto-lock off | none |
+| Opens on | Home | last view |
+| Away from home | not needed | needs G1 or Nabu Casa |
+
+1. Wall iPad: landscape, on power, brightness on a schedule or dimmed at night. An iPad that offers the 80 % charge limit should have it on.
+2. The kiosk user can switch lights and plugs and cannot reach the settings. A return to Home after an idle period needs a second add-on; it is left out unless wanted.
+3. A Fire tablet with Fully Kiosk Browser shows the same dashboard at a lower price; the design does not depend on the iPad.
+
+## Order of build
+
+1. pivac MQTT output (plan step 2), on a feature branch with a PR.
+2. Home view with blocks A, B and D and the status bar, on a new dashboard beside "House".
+3. Block C and the Devices view, from the device list in Home Assistant.
+4. Climate, Plant, Energy, Water and Alerts views.
+5. Charts view, after the Grafana choice.
+6. The `kiosk` user and the wall iPad.
+7. Make it the default dashboard and remove "House".
+
+## Open questions
+
+1. **Thermostats: read-only or controllable?** pivac reads RedLink and cannot set a thermostat. Setpoint control from the dashboard means moving the thermostats to Home Assistant's Honeywell integration and turning `pivac.RedLink` off, since one account takes one poller. The room history in InfluxDB would then need a new feed from Home Assistant.
+2. **A hostname for Home Assistant.** G1 needs a name such as `home.dglc.com` on Route 53 and a server block in the Pi's nginx. The alternative for remote access is a Nabu Casa subscription (price not checked).
+3. **Which Grafana option**: G1, G2 or G4.
+4. **The device list.** The Home Assistant token is on the M2, so this proposal was written without reading the entity list. Block C's eight favourites are placeholders.
+5. **The wall iPad**: which model, where it hangs, landscape or portrait.
+6. **A floor plan on the Devices view**: wanted or not. It needs a sketch per floor.
+7. **Go-ahead for the pivac MQTT output.**
