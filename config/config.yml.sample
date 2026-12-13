@@ -537,6 +537,48 @@ pivac.Emporia:
         "123456789": house        # 200A main panel
         "987654321": apartment    # 100A apartment panel
 
+# Home Assistant output: republishes what the modules above have sent to Signal K
+# to an MQTT broker, with a Home Assistant discovery message per entity. Which
+# paths become entities, and with what units, is the RULES table in
+# pivac/HomeAssistantMQTT.py; see docs/home-assistant-mqtt.md.
+# Needs paho-mqtt in the venv: pip install "paho-mqtt>=2"
+pivac.HomeAssistantMQTT:
+    description: Publishes Signal K values to Home Assistant over MQTT discovery
+    enabled: true
+    daemon_sleep: 5
+
+    sk_url: http://localhost:3000/signalk/v1/api/vessels/self
+    request_timeout: 5
+
+    # The broker. With this block absent the module connects to nothing.
+    # The login lives only in /etc/pivac/config.yml on the Pi.
+    mqtt:
+        host: 10.0.0.141
+        port: 1883
+        username: pivac
+        password: 'xxxxxxx'
+
+    base_topic: pivac
+    discovery_prefix: homeassistant
+
+    # A Signal K value older than this is not published, so a dead source goes
+    # unavailable in Home Assistant instead of holding its last value.
+    max_age_s: 300
+    # Home Assistant marks an entity unavailable this long after its last publish.
+    expire_after: 600
+    # An unchanged value is sent again this often, well inside expire_after.
+    republish_s: 60
+
+    # Optional. Friendly names for path segments, added to the built-in ones.
+    # labels:
+    #     DSTRS_FAM_ROOM: Family room
+    # Optional. Paths (regular expressions) to keep out of Home Assistant.
+    # exclude:
+    #     - electrical\.emporia\.apartment\..*
+    # Optional. Paths whose entities Home Assistant should delete.
+    # remove:
+    #     - hvac.boiler.sentry.gasInputValue
+
 pivac.FlirFX:
     description: Reports temperature and humidity data from a FLIRfx camera
     enabled: false

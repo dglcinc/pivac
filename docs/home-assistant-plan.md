@@ -50,7 +50,7 @@ Three constraints shape it.
 | Relays, 1-Wire, chiller, boiler, pressures, water meter | pivac over MQTT |
 | `LoopDelta`, Grafana alert state | pivac over MQTT |
 
-The pivac side is one new output beside the Signal K one. It publishes each value to a state topic and a Home Assistant discovery message per entity, so entities appear with names, units and device classes and need no YAML in Home Assistant.
+The pivac side is one new output beside the Signal K one. It publishes each value to a state topic and a Home Assistant discovery message per entity, so entities appear with names, units and device classes and need no YAML in Home Assistant. It is `pivac.HomeAssistantMQTT`, described in `docs/home-assistant-mqtt.md`.
 
 ## Order of work
 
