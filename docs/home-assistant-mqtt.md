@@ -121,7 +121,7 @@ thermostat card -> Mosquitto -> pivac-redlink -> Honeywell -> thermostat
 | `commands.max_age_s` | `pivac.RedLink` | 120 |
 
 1. **Turn both on.** `thermostat_control` creates the thermostat entities; `commands.enabled` makes `pivac-redlink` listen. With only the first, the cards show and do nothing. Restart `pivac-redlink` and `pivac-ha-mqtt` after the change; the RedLink restart costs its 75 s login.
-2. **A setpoint goes to the mode the thermostat is in**: the heat setpoint in Heat, the cool setpoint in Cool. In Off it is refused. In Auto the card shows both setpoints and sets each by itself.
+2. **A setpoint goes to the mode the thermostat is in**: the heat setpoint in Heat, the cool setpoint in Cool. In Off it is refused. In Auto the card shows both setpoints and sets each by itself. Home Assistant keeps either the single target or the low and high pair, whichever it heard last, so the bridge publishes only the set the mode uses on `pivac/climate/<ZONE>/target`, `/low` and `/high`, and clears the other.
 3. **A change acts as the thermostat's own arrows do.** On a schedule it starts a temporary hold that ends at the next schedule period. In a hold it keeps the hold.
 4. **The card shows the new value after RedLink's next refresh**, about 10 to 20 s, and until then the old one. A refresh fails 15 to 30 % of the time at Honeywell, which adds a cycle.
 5. **Auto is offered only on a thermostat named in `zone_modes`**, and Home Assistant shows it as heat/cool. The great room and kitchen run in Auto and are listed; the other three sit on Heat and are offered Off, Heat and Cool. The limits and mode lists are written once, in RedLink's `commands:` block, and the bridge reads them from there.
