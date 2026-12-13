@@ -242,6 +242,9 @@ def test_climate_entity_reads_the_sensor_topics_and_commands_redlink():
     assert cfg["name"] is None
     assert cfg["device"]["identifiers"] == ["pivac_thermostat_master_br"]
     assert cfg["modes"] == ["off", "heat", "cool"]
+    assert cfg["temperature_low_command_topic"] == "pivac/cmd/thermostat/MASTER_BR/heatset"
+    assert cfg["temperature_high_state_topic"] == (
+        "pivac/state/environment/inside/thermostat/MASTER_BR/coolset")
     assert cfg["temperature_unit"] == "F"
     assert cfg["max_temp"] == 78 and cfg["min_temp"] == 55
     assert cfg["mode_state_topic"] == "pivac/state/environment/inside/thermostat/MASTER_BR/mode"
@@ -259,6 +262,20 @@ def test_climate_target_is_the_cool_setpoint_in_cool():
     assert _by_topic(out)["pivac/climate/MASTER_BR/target"] == "77.0"
 
 
+def test_auto_is_offered_as_heat_cool_where_redlink_allows_it():
+    packages = {"pivac.RedLink": {"commands": {
+        "setpoint_max": 80, "zone_modes": {"KITCHEN": [False, "heat", "cool", "auto"]}}}}
+    config = ham.control_config({"thermostat_control": True}, packages)
+    assert config["setpoint_max"] == 80
+    kitchen = ham.climate_discovery("KITCHEN", ham.DEFAULT_LABELS, config)
+    assert kitchen["modes"] == ["off", "heat", "cool", "heat_cool"]
+    assert kitchen["max_temp"] == 80
+    assert ham.climate_discovery("KIDS_ROOM", ham.DEFAULT_LABELS, config)["modes"] == [
+        "off", "heat", "cool"]
+    # A value set in the bridge's own block wins.
+    assert ham.control_config({"setpoint_max": 78}, packages)["setpoint_max"] == 78
+
+
 def test_command_topics_match_the_redlink_listener():
     from pivac import redlink_commands
     cfg = ham.climate_discovery("KIDS_ROOM", ham.DEFAULT_LABELS, {})
@@ -266,6 +283,10 @@ def test_command_topics_match_the_redlink_listener():
         "KIDS_ROOM", "temperature", 70.0)
     assert redlink_commands.parse(cfg["mode_command_topic"], b"heat") == (
         "KIDS_ROOM", "mode", "heat")
+    assert redlink_commands.parse(cfg["temperature_low_command_topic"], b"70") == (
+        "KIDS_ROOM", "heatset", 70.0)
+    assert redlink_commands.parse(cfg["temperature_high_command_topic"], b"76") == (
+        "KIDS_ROOM", "coolset", 76.0)
 
 
 def test_every_rule_names_a_known_kind_and_device():

@@ -45,7 +45,7 @@ Topics, under `base_topic` (default `pivac`):
 Thermostat control.  With `thermostat_control: true` each thermostat also gets
 a `climate` entity, whose setpoint and mode commands go to
 
-    pivac/cmd/thermostat/<ZONE>/temperature | mode
+    pivac/cmd/thermostat/<ZONE>/temperature | heatset | coolset | mode
 
 where `pivac.RedLink` picks them up (pivac/redlink_commands.py).  This module
 only announces the entity and publishes its target; it carries out nothing.
@@ -369,6 +369,32 @@ def climate_target(values, zone):
     return None if value is None else str(round(float(value), 1))
 
 
+_HA_MODE = {"auto": "heat_cool"}
+
+
+def zone_modes(config, zone):
+    """The modes a thermostat's card offers: `zone_modes` for that zone, or
+    `modes`.  They are the lists `pivac.RedLink` accepts, so the card offers
+    nothing RedLink would refuse.  A bare `off` in YAML arrives as False."""
+    modes = (config.get("zone_modes") or {}).get(zone) or config.get(
+        "modes", ["off", "heat", "cool"])
+    return ["off" if m is False else str(m) for m in modes]
+
+
+def control_config(config, packages=None):
+    """The bridge's config with the thermostat limits and modes filled in from
+    the `commands:` block of `pivac.RedLink`, where they are written once."""
+    if packages is None:
+        from pivac import get_config
+        packages = get_config().get("packages") or {}
+    commands = (packages.get("pivac.RedLink") or {}).get("commands") or {}
+    merged = dict(config)
+    for key in ("modes", "zone_modes", "setpoint_min", "setpoint_max"):
+        if key not in merged and key in commands:
+            merged[key] = commands[key]
+    return merged
+
+
 def climate_discovery(zone, labels, config, base="pivac"):
     """Discovery payload for one thermostat's `climate` entity.  It reads the
     state topics the sensors already use; only the target is its own topic."""
@@ -385,13 +411,19 @@ def climate_discovery(zone, labels, config, base="pivac"):
             "manufacturer": "pivac",
         },
         "origin": {"name": "pivac", "url": "https://github.com/dglcinc/pivac"},
-        # A bare `off` in YAML arrives as False.
-        "modes": ["off" if m is False else str(m)
-                  for m in config.get("thermostat_modes", ["off", "heat", "cool"])],
+        "modes": [_HA_MODE.get(m, m) for m in zone_modes(config, zone)],
         "mode_state_topic": state + "mode",
+        # The thermostat's auto is Home Assistant's heat_cool: two setpoints.
         # Home Assistant has no emergency-heat mode; show it as heat.
-        "mode_state_template": "{{ 'heat' if value == 'emheat' else value }}",
+        "mode_state_template":
+            "{{ {'emheat': 'heat', 'auto': 'heat_cool'}.get(value, value) }}",
         "mode_command_topic": cmd + "mode",
+        "mode_command_template": "{{ 'auto' if value == 'heat_cool' else value }}",
+        # In auto the card shows both setpoints and sets each by itself.
+        "temperature_low_state_topic": state + "heatset",
+        "temperature_low_command_topic": cmd + "heatset",
+        "temperature_high_state_topic": state + "coolset",
+        "temperature_high_command_topic": cmd + "coolset",
         "action_topic": state + "state",
         "action_template":
             "{{ {'heat': 'heating', 'cool': 'cooling', 'fan': 'fan'}.get(value, 'idle') }}",
@@ -604,7 +636,8 @@ def status(config={}, output="default"):
 
     if config.get("dry_run") or not config.get("mqtt"):
         out = []
-        bridge = Bridge(lambda topic, payload, retain: out.append((topic, payload, retain)), config)
+        bridge = Bridge(lambda topic, payload, retain: out.append((topic, payload, retain)),
+                        control_config(config))
         counts = bridge.cycle(tree or {}, now)
         counts["messages"] = out
         return None if output == "signalk" else counts
@@ -614,7 +647,7 @@ def status(config={}, output="default"):
         client = _state["client"]
         _state["bridge"] = Bridge(
             lambda topic, payload, retain: client.publish(topic, payload, qos=0, retain=retain),
-            config)
+            control_config(config))
     if tree is None or not _state["connected"]:
         return None
     bridge = _state["bridge"]

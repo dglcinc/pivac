@@ -5,7 +5,9 @@
 Home Assistant's thermostat cards publish a setpoint or a mode to
 
     <base_topic>/cmd/thermostat/<ZONE>/temperature     degrees F
-    <base_topic>/cmd/thermostat/<ZONE>/mode            off | heat | cool
+    <base_topic>/cmd/thermostat/<ZONE>/heatset         degrees F
+    <base_topic>/cmd/thermostat/<ZONE>/coolset         degrees F
+    <base_topic>/cmd/thermostat/<ZONE>/mode            off | heat | cool | auto
 
 and `pivac.RedLink` carries them out on its own Honeywell session.  RedLink
 stays the only client of the Honeywell account: Home Assistant's Honeywell
@@ -18,8 +20,9 @@ make one call.  A command older than `max_age_s` is dropped: if the Honeywell
 session is down for an hour, a setpoint asked for then must not arrive when
 it returns.
 
-A setpoint is applied to the mode the thermostat is in: the heat setpoint in
-heat, the cool setpoint in cool.  The library then does what the thermostat's
+`temperature` is applied to the mode the thermostat is in: the heat setpoint
+in heat, the cool setpoint in cool.  A thermostat in auto has both, and takes
+`heatset` and `coolset` instead.  The library then does what the thermostat's
 own arrows do.  On a schedule it starts a temporary hold that ends at the next
 schedule period; in a hold it keeps the hold.
 
@@ -31,7 +34,7 @@ import time
 
 logger = logging.getLogger(__name__)
 
-KINDS = ("temperature", "mode")
+KINDS = ("temperature", "heatset", "coolset", "mode")
 DEFAULT_MODES = ("off", "heat", "cool")
 
 
@@ -46,7 +49,7 @@ def parse(topic, payload, base="pivac"):
         return None
     text = payload.decode("utf-8", "replace") if isinstance(payload, bytes) else str(payload)
     text = text.strip()
-    if kind == "temperature":
+    if kind != "mode":
         try:
             return zone, kind, float(text)
         except ValueError:
@@ -104,11 +107,23 @@ def plan(kind, value, system_mode, config=None):
         return None, "setpoint %s is outside %s to %s" % (value, low, high)
     # The thermostats take whole and half degrees F.
     value = round(value * 2) / 2.0
+    if kind == "heatset":
+        return "set_setpoint_heat", value
+    if kind == "coolset":
+        return "set_setpoint_cool", value
     if system_mode in ("heat", "emheat"):
         return "set_setpoint_heat", value
     if system_mode == "cool":
         return "set_setpoint_cool", value
     return None, "thermostat is in %s, which has no single setpoint" % system_mode
+
+
+def zone_config(config, zone):
+    """The command settings for one thermostat: `zone_modes` gives a zone its
+    own list of modes, so auto can be allowed on some thermostats only."""
+    config = config or {}
+    modes = (config.get("zone_modes") or {}).get(zone)
+    return dict(config, modes=modes) if modes else config
 
 
 def listen(queue, mqtt_config, base="pivac"):

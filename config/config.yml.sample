@@ -295,6 +295,10 @@ pivac.RedLink:
         # Modes Home Assistant may select. Quote "off": bare, YAML reads it as false. Auto is left out: the hydronic
         # thermostats sit on Heat, never Auto.
         modes: ["off", heat, cool]
+        # Optional. A thermostat's own list, by its name in the Signal K path.
+        # Auto takes two setpoints; Home Assistant shows it as heat/cool.
+        # zone_modes:
+        #     GREAT_ROOM: ["off", heat, cool, auto]
         # A command not carried out within this many seconds is dropped.
         max_age_s: 120
 
@@ -587,10 +591,9 @@ pivac.HomeAssistantMQTT:
     # Thermostat control. true adds a thermostat (climate) entity per room, whose
     # setpoint and mode commands pivac.RedLink carries out; it needs
     # `commands: enabled: true` in the pivac.RedLink block as well.
+    # The setpoint range and the modes each card offers are read from that
+    # commands: block, so a card offers nothing RedLink would refuse.
     thermostat_control: false
-    # The range the thermostat entity offers, degrees F.
-    setpoint_min: 55
-    setpoint_max: 85
 
     # Optional. Friendly names for path segments, added to the built-in ones.
     # labels:

@@ -72,6 +72,21 @@ def test_setpoint_is_limited_and_rounded_to_half_degrees():
     assert rc.plan("temperature", 72.3, "heat") == ("set_setpoint_heat", 72.5)
 
 
+def test_auto_thermostat_takes_each_setpoint_by_itself():
+    assert rc.parse("pivac/cmd/thermostat/KITCHEN/heatset", b"72") == ("KITCHEN", "heatset", 72.0)
+    assert rc.plan("heatset", 72.0, "auto") == ("set_setpoint_heat", 72.0)
+    assert rc.plan("coolset", 77.0, "auto") == ("set_setpoint_cool", 77.0)
+    assert rc.plan("coolset", 90.0, "auto")[0] is None
+
+
+def test_zone_modes_allow_auto_on_named_thermostats_only():
+    cfg = {"modes": ["off", "heat", "cool"],
+           "zone_modes": {"KITCHEN": ["off", "heat", "cool", "auto"]}}
+    assert rc.plan("mode", "auto", "heat", rc.zone_config(cfg, "KITCHEN")) == (
+        "set_system_mode", "auto")
+    assert rc.plan("mode", "auto", "heat", rc.zone_config(cfg, "KIDS_ROOM"))[0] is None
+
+
 def test_mode_is_limited_to_the_allowed_list():
     assert rc.plan("mode", "cool", "heat") == ("set_system_mode", "cool")
     # Auto is not offered: the hydronic thermostats sit on Heat, never Auto.
