@@ -8,6 +8,8 @@ paths:
   - "pivac/__init__.py"
   - "docs/operational-notes.md"
   - "docs/new-pi-cutover.md"
+  - "pivac/HomeAssistantMQTT.py"
+  - "docs/home-assistant-*.md"
 ---
 
 # Platform operations: the Pi, Signal K, nginx, WilhelmSK and backups
@@ -57,6 +59,12 @@ Sentry widgets use these SK paths (all under `hvac.boiler.sentry.*`):
 - **Grafana inside WilhelmSK:** every device shares the `admin` login, so a theme tap on one changes all (fix: `preferences` table `user_id=1`, or `?theme=dark` on the widget URL). Blank panels after hours in the background are the web view's JavaScript stopped, fixed in the app (sbender9/Wilhelm#155). nginx's `/grafana/` block has no WebSocket headers, so Grafana Live fails with 400, harmlessly.
 - WaterMeter glyph templates: `/etc/pivac/wm-templates/` (Pi-local calibration, **not** in repo — `<glyph>_<n>.png`, multiple exemplars per digit; drop in updated/new glyphs and the module hot-reloads on mtime change, no restart)
 
+## Home Assistant output
+
+- **`pivac-ha-mqtt` (`pivac.HomeAssistantMQTT`) publishes only the paths its `RULES` table matches**, so a new Signal K path needs a rule there before it appears in Home Assistant, and a retired one goes under `remove:` in the config block. An entity's `unique_id` follows the Signal K path.
+- **Each AirMaster unit reports to Home Assistant itself**, so `environment.inside.hvac.ah.*` stays excluded apart from `LoopDelta`'s ΔT and flow; publishing the rest creates every entity twice.
+- **A temperature difference goes out in °F with no device class.** Home Assistant's `temperature` conversion adds 32.
+
 ## Signal K Upgrade (if needed)
 
 The admin console upgrade fails with ENOTEMPTY. Use the manual procedure:
@@ -74,6 +82,7 @@ sudo systemctl start signalk
 | `docs/operational-notes.md` | RedLink internals, relay roster and zone map, GPIO 26, sprinkler calibration and watering rules, Shelly plugs, watchdog design, dashboard panel transforms, network, backup history |
 | `docs/home-assistant-plan.md` | Plan to add Home Assistant as the UI and notification layer beside pivac, InfluxDB and Grafana: options reviewed, MQTT output from pivac, AirMaster HTTP integration versus MQTT, order of work, hardware prices |
 | `docs/home-assistant-install.md` | Installing Home Assistant OS on the Late 2014 Intel Mac mini: boot stick and image served from the M2, write to the internal drive, first start, Mosquitto and the AirMaster units |
+| `docs/home-assistant-mqtt.md` | The MQTT output: entities by device, units, stale and offline behaviour, topics, install steps on the Pi, changing what is published |
 | `docs/pi-backup-runbook.md` | Manual backup procedures: an incremental by hand, building a new NAS image from scratch, verifying and restoring one |
 | `docs/valve-lever-replacement.md` | 316 stainless replacement lever for the rusted A.Y. McDonald ball valves: stem, flat-pattern dimensions, ordering and bending; `hardware/valve-lever/` holds the DXF, 1:1 SVG and generator |
 | `docs/butterfly-handle-replacement.md` | Replacement for the red butterfly handle on the hose-end drain valves (M6×1 nut, 5 × 8 mm double-D drive, groove-and-lug stop): dimensions from the broken base, 85 mm rising wings, 316L print; `hardware/butterfly-handle/` holds the CadQuery generator, STEP, STL and 1:1 SVG |

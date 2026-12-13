@@ -102,6 +102,7 @@ Signal K settings are at `/home/pi/.signalk/settings.json` — `pipedProviders` 
 | pivac-chiltrix          | pivac.ChiltrixModbus    | **Chiltrix CX75** heat pump, 184 Modbus addresses | RS-485 → UNO R4 on USB |
 | pivac-loop-delta        | pivac.LoopDelta         | Gated per-run loop ΔT (derived; reads Signal K)   | none — derived |
 | pivac-grafana-alerts    | pivac.GrafanaAlerts     | Grafana alert state → Signal K notifications (derived; reads Grafana's API) | 127.0.0.1:4000 |
+| pivac-ha-mqtt           | pivac.HomeAssistantMQTT | Signal K values → Home Assistant entities over MQTT discovery (derived; reads Signal K) | broker 10.0.0.141:1883 |
 
 **Air-handler nodes.** Each of the five Unico air handlers has an AirMaster Pico W carrier with the coil water pair, the supply and return air beads and the SCB tap on J4, powered from the Unico's 24 VAC. Each has two services: `pivac-ah-<zone>` (config section `pivac.UnicoAH_<Zone>`, loads `pivac.ArduinoSensor`) and `pivac-scb-<zone>` (section `pivac.UnicoSCB_<Zone>`, loads `pivac.UnicoSCB` with `node: http://<ip>/`). Paths sit under `environment.inside.hvac.ah.<zone>`. Every offset lives on the unit.
 
@@ -141,7 +142,7 @@ The per-node offsets, stored airflows, gates and history are in `.claude/rules/a
 - TLS certificate: `/etc/letsencrypt/live/68lookout.dglc.com/` (auto-renews via certbot timer)
 - Grafana config: `/etc/grafana/grafana.ini`
 - Grafana API token: `~/.config/grafana-claude-agent.key` (mode 600) on **both** the Pi and the Mac — service account `sa-1-claude`, Admin role. Use it as `-H "Authorization: Bearer $(cat ~/.config/grafana-claude-agent.key)"` against `http://127.0.0.1:4000/grafana/api/...` on the Pi. **Never ask for the Grafana admin password; this is the credential.** The poller's own Viewer token (service account `pivac-alerts`) lives only in the `pivac.GrafanaAlerts` block of `/etc/pivac/config.yml`.
-- Home Assistant: Home Assistant OS on the Late 2014 Mac mini at `10.0.0.141` (`homeassistant.local`, MAC `78:7b:8a:cc:37:7d`, UCG reservation), web UI on port 80, Mosquitto on 1883. API token at `~/.config/homeassistant/claude-agent.key` (mode 600) on the M2, used as a Bearer token against `http://10.0.0.141/api/` and `/api/websocket`. The five AirMaster units reach it through the `ha-airmaster` integration (`~/github/ha-airmaster`), installed from the Marketplace. Plan and install steps: `docs/home-assistant-plan.md`, `docs/home-assistant-install.md`.
+- Home Assistant: Home Assistant OS on the Late 2014 Mac mini at `10.0.0.141` (`homeassistant.local`, MAC `78:7b:8a:cc:37:7d`, UCG reservation), web UI on port 80, Mosquitto on 1883. API token at `~/.config/homeassistant/claude-agent.key` (mode 600) on the M2, used as a Bearer token against `http://10.0.0.141/api/` and `/api/websocket`. The five AirMaster units reach it through the `ha-airmaster` integration (`~/github/ha-airmaster`), installed from the Marketplace. pivac's own values reach it through `pivac-ha-mqtt`, whose broker login is in the `pivac.HomeAssistantMQTT` block of `/etc/pivac/config.yml`. Plan, install steps and the MQTT output: `docs/home-assistant-plan.md`, `docs/home-assistant-install.md`, `docs/home-assistant-mqtt.md`.
 - WireGuard keys (unused, kept for reference): `/etc/wireguard/`
 - Label printer: the Brother PT-E550W prints from the Mac over USB with no driver through `scripts/ptouch-cable-flag.py` (pyusb and Homebrew libusb; it enumerates as `PT-E500`, VID `04f9` PID `205f`, and macOS refuses raw CUPS queues, so the script speaks the raster protocol and reads the tape width from the printer's status). Two text lines per flag, centred, both blocks identical, half cut.
 - Equipment manuals (Mac, OneDrive): `~/Library/CloudStorage/OneDrive-DGLC/HVAC Documentation/Equipment Manuals/` holds the full set, including the NTI Trinity Ti100-200 I&O manual (2015-05-12), the Taco, Honeywell and Unico manuals; the Chiltrix CX65-1 and CX50-2 IOMs are in `~/OneDrive - DGLC/Claude/HVAC Manuals/`. Read the manual for any equipment limit or setting before searching the web.
@@ -257,6 +258,7 @@ These hold whatever the task, whether or not a topic file is loaded.
 | `ChiltrixModbus` | Chiltrix CX75 over RS-485 Modbus through an UNO R4 on USB; read only → `hvac.chiller.chiltrix.*` | `chiltrix.md` |
 | `LoopDelta` | Derived from Signal K: gated ΔT per loop and per air-handler coil pair; a number is live, `0` is idle, a gap is a stale source | `air-handlers.md` |
 | `GrafanaAlerts` | Derived from Grafana's API: every alert rule → `notifications.pivac.<uid>` | `grafana.md` |
+| `HomeAssistantMQTT` | Derived from Signal K: publishes the paths its `RULES` table matches to the Home Assistant broker, with discovery; sends nothing to Signal K | `platform-ops.md` |
 | `Sprinkler` | OpenSprinkler local API (10.0.0.17:5000) → `environment.water.irrigation.*` | `other-sources.md` |
 | `UnicoSCB` | A Unico air handler's control board, read passively through its AirMaster node | `air-handlers.md` |
 | `WaterMeter`, `TED5000`, `FlirFX` | Retired or disabled | `other-sources.md` |
@@ -271,7 +273,7 @@ pip install <package>
 
 ## Dependencies
 
-Key packages: `RPi.GPIO`, `w1thermsensor`, `pytemperature`, `requests`, `PyYAML`, `websocket-client`, `aiosomecomfort` (RedLink — Honeywell mobile API client; replaced the old `mechanize` + `beautifulsoup4` HTML scraper)
+Key packages: `RPi.GPIO`, `w1thermsensor`, `pytemperature`, `requests`, `PyYAML`, `websocket-client`, `paho-mqtt` (2.x, for `HomeAssistantMQTT`), `aiosomecomfort` (RedLink — Honeywell mobile API client; replaced the old `mechanize` + `beautifulsoup4` HTML scraper)
 
 ## Keeping These Files Current
 
