@@ -222,6 +222,52 @@ def test_config_labels_exclude_and_remove():
     assert sent["homeassistant/sensor/pivac/hvac_boiler_sentry_gasinputvalue/config"] == ""
 
 
+_ZONE = {"environment.inside.thermostat.MASTER_BR.mode": "heat",
+         "environment.inside.thermostat.MASTER_BR.state": "heat",
+         "environment.inside.thermostat.MASTER_BR.temperature": 295.93,
+         "environment.inside.thermostat.MASTER_BR.heatset": 73,
+         "environment.inside.thermostat.MASTER_BR.coolset": 77}
+
+
+def test_no_climate_entity_unless_control_is_on():
+    _, out, _ = _run(_ZONE)
+    assert not [t for t, _, _ in out if "/climate/" in t]
+    assert _by_topic(out)["pivac/state/environment/inside/thermostat/MASTER_BR/mode"] == "heat"
+
+
+def test_climate_entity_reads_the_sensor_topics_and_commands_redlink():
+    _, out, _ = _run(_ZONE, {"thermostat_control": True, "setpoint_max": 78})
+    sent = _by_topic(out)
+    cfg = json.loads(sent["homeassistant/climate/pivac/master_br/config"])
+    assert cfg["name"] is None
+    assert cfg["device"]["identifiers"] == ["pivac_thermostat_master_br"]
+    assert cfg["modes"] == ["off", "heat", "cool"]
+    assert cfg["temperature_unit"] == "F"
+    assert cfg["max_temp"] == 78 and cfg["min_temp"] == 55
+    assert cfg["mode_state_topic"] == "pivac/state/environment/inside/thermostat/MASTER_BR/mode"
+    assert cfg["temperature_command_topic"] == "pivac/cmd/thermostat/MASTER_BR/temperature"
+    assert cfg["mode_command_topic"] == "pivac/cmd/thermostat/MASTER_BR/mode"
+    assert sent["pivac/climate/MASTER_BR/target"] == "73.0"
+    retained = {t: r for t, _, r in out}
+    assert retained["homeassistant/climate/pivac/master_br/config"] is True
+
+
+def test_climate_target_is_the_cool_setpoint_in_cool():
+    values = dict(_ZONE)
+    values["environment.inside.thermostat.MASTER_BR.mode"] = "cool"
+    _, out, _ = _run(values, {"thermostat_control": True})
+    assert _by_topic(out)["pivac/climate/MASTER_BR/target"] == "77.0"
+
+
+def test_command_topics_match_the_redlink_listener():
+    from pivac import redlink_commands
+    cfg = ham.climate_discovery("KIDS_ROOM", ham.DEFAULT_LABELS, {})
+    assert redlink_commands.parse(cfg["temperature_command_topic"], b"70") == (
+        "KIDS_ROOM", "temperature", 70.0)
+    assert redlink_commands.parse(cfg["mode_command_topic"], b"heat") == (
+        "KIDS_ROOM", "mode", "heat")
+
+
 def test_every_rule_names_a_known_kind_and_device():
     for pattern, spec in ham.RULES:
         if spec is None:

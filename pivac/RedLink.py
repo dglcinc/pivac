@@ -66,6 +66,10 @@ _STATENUMS = {"heat": 1, "cool": -1, "fan": 0.5, "off": 0}
 SUMMARY_INTERVAL = 3600.0
 CONSEC_WARN = 10
 
+# Thermostat commands from Home Assistant (pivac/redlink_commands.py): the
+# queue and its MQTT listener, created on the first cycle with `commands:` on.
+_commands = {"queue": None, "client": None, "failed": False}
+
 _refresh_attempts = {}
 _refresh_failures = {}
 _refresh_consecutive = {}
@@ -216,6 +220,65 @@ async def _refresh_all():
     return [r for r in results if r is not None and not isinstance(r, BaseException)]
 
 
+def _zone_key(dev):
+    """A device's name as it appears in its Signal K path and command topic."""
+    return re.sub(r"\s+", "_", dev.name or str(dev.deviceid))
+
+
+def _command_queue(config):
+    """The command queue, or None when `commands:` is off.  The broker comes
+    from `commands.mqtt`, or from the `pivac.HomeAssistantMQTT` block so its
+    login is written once."""
+    cfg = config.get("commands") or {}
+    if not cfg.get("enabled") or _commands["failed"]:
+        return None
+    if _commands["queue"] is None:
+        from pivac import get_config, redlink_commands
+        bridge = (get_config().get("packages") or {}).get("pivac.HomeAssistantMQTT") or {}
+        mq = cfg.get("mqtt") or bridge.get("mqtt")
+        if not mq:
+            logger.error("RedLink commands are enabled but no mqtt: block was found")
+            _commands["failed"] = True
+            return None
+        queue = redlink_commands.Queue(cfg.get("max_age_s", 120))
+        try:
+            _commands["client"] = redlink_commands.listen(
+                queue, mq, cfg.get("base_topic", bridge.get("base_topic", "pivac")))
+        except Exception:
+            logger.exception("RedLink could not start its command listener")
+            _commands["failed"] = True
+            return None
+        _commands["queue"] = queue
+    return _commands["queue"]
+
+
+async def _apply_commands(commands, cfg):
+    """Carry out queued commands on the live session.  Nothing here may
+    raise: a rejected setpoint must not cost the cycle its refresh or the
+    session its login."""
+    from pivac import redlink_commands
+    devs = {
+        _zone_key(dev): dev
+        for loc in _client.locations_by_id.values()
+        for dev in loc.devices_by_id.values()
+    }
+    for zone, kind, value in commands:
+        dev = devs.get(zone)
+        if dev is None:
+            logger.warning("RedLink command for unknown thermostat %s", zone)
+            continue
+        try:
+            action, arg = redlink_commands.plan(kind, value, dev.system_mode, cfg)
+            if action is None:
+                logger.warning("RedLink did not apply %s %s to %s: %s", kind, value, zone, arg)
+                continue
+            await asyncio.wait_for(getattr(dev, action)(arg), timeout=REFRESH_DEADLINE)
+            logger.warning("RedLink %s: %s %s", zone, action, arg)
+        except Exception as e:
+            logger.warning("RedLink %s: %s %s failed (%s: %s)",
+                           zone, kind, value, type(e).__name__, e)
+
+
 async def _reset():
     global _session, _client
     if _client is not None:
@@ -261,6 +324,11 @@ def status(config={}, output="default"):
     with _lock:
         try:
             _run(_connect(uid, pwd, timeout))
+            # Commands go first, so the refresh that follows reads them back.
+            queue = _command_queue(config)
+            commands = queue.drain() if queue else []
+            if commands:
+                _run(_apply_commands(commands, config.get("commands") or {}))
             devices = _run(_refresh_all())
         except aiosomecomfort.AuthError as e:
             logger.exception("Honeywell auth failed")
@@ -362,6 +430,13 @@ def status(config={}, output="default"):
         if state not in _STATENUMS:
             state = "off"
 
+        # The switch position (off, heat, cool, auto, emheat), as distinct from
+        # `state`, which is what the equipment is doing now.
+        try:
+            mode = dev.system_mode
+        except Exception:
+            mode = None
+
         humidity_pct = float(dev.current_humidity) if dev.current_humidity is not None else 0.0
         # Setpoints are degrees F and Honeywell supports half-degree steps, so int() both
         # quantised them to 1 F *and* truncated (72.5 -> 72, always downward). Rounding to
@@ -392,6 +467,8 @@ def status(config={}, output="default"):
             sk_add_value(sk_source, f"{inside_path}.{fname}.redlinkid", str(dev.deviceid))
             sk_add_value(sk_source, f"{inside_path}.{fname}.state", state)
             sk_add_value(sk_source, f"{inside_path}.{fname}.statenum", _STATENUMS[state])
+            if mode is not None:
+                sk_add_value(sk_source, f"{inside_path}.{fname}.mode", mode)
             if heatset is not None:
                 sk_add_value(sk_source, f"{inside_path}.{fname}.heatset", heatset)
             if coolset is not None:
@@ -403,6 +480,7 @@ def status(config={}, output="default"):
                 "scale": scale,
                 "hum": humidity_pct,
                 "status": state,
+                "mode": mode,
                 "heatset": heatset,
                 "coolset": coolset,
             }

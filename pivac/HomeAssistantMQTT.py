@@ -42,6 +42,14 @@ Topics, under `base_topic` (default `pivac`):
     pivac/attr/<path with / for .>         JSON attributes (alerts only)
     homeassistant/<component>/pivac/<id>/config    discovery (retained)
 
+Thermostat control.  With `thermostat_control: true` each thermostat also gets
+a `climate` entity, whose setpoint and mode commands go to
+
+    pivac/cmd/thermostat/<ZONE>/temperature | mode
+
+where `pivac.RedLink` picks them up (pivac/redlink_commands.py).  This module
+only announces the entity and publishes its target; it carries out nothing.
+
 Needs `paho-mqtt` 2.x in the pivac venv, and a broker login in
 /etc/pivac/config.yml on the Pi, never in the repo.
 """
@@ -140,6 +148,7 @@ RULES = [
     (_TH + r"heatset", dict(kind="temp_f", name="Heat setpoint", digits=0, **_TH_DEV)),
     (_TH + r"coolset", dict(kind="temp_f", name="Cool setpoint", digits=0, **_TH_DEV)),
     (_TH + r"state", dict(kind="text", name="State", icon="mdi:hvac", **_TH_DEV)),
+    (_TH + r"mode", dict(kind="text", name="Mode", icon="mdi:thermostat", **_TH_DEV)),
     (r"environment\.inside\.thermostat\.redlink\.consecutiveErrors",
      dict(kind="number", name="RedLink consecutive errors", digits=0,
           device="pivac", device_name="pivac", **_DIAG)),
@@ -348,6 +357,58 @@ def discovery(path, entity, base="pivac", discovery_prefix="homeassistant", expi
     return payload
 
 
+_THERMOSTAT = re.compile(r"environment\.inside\.thermostat\.([A-Z0-9_]+)\.mode\Z")
+
+
+def climate_target(values, zone):
+    """The setpoint a thermostat is working to: the cool setpoint in cool,
+    the heat setpoint otherwise.  None when it is not known."""
+    root = "environment.inside.thermostat.%s." % zone
+    key = "coolset" if values.get(root + "mode") == "cool" else "heatset"
+    value = values.get(root + key)
+    return None if value is None else str(round(float(value), 1))
+
+
+def climate_discovery(zone, labels, config, base="pivac"):
+    """Discovery payload for one thermostat's `climate` entity.  It reads the
+    state topics the sensors already use; only the target is its own topic."""
+    state = "%s/state/environment/inside/thermostat/%s/" % (base, zone)
+    cmd = "%s/cmd/thermostat/%s/" % (base, zone)
+    return {
+        # No name: the entity takes the device's.
+        "name": None,
+        "unique_id": "%s_climate_%s" % (slug(base), slug(zone)),
+        "availability_topic": "%s/bridge/status" % base,
+        "device": {
+            "identifiers": ["%s_thermostat_%s" % (slug(base), slug(zone))],
+            "name": "%s thermostat" % label(zone, labels),
+            "manufacturer": "pivac",
+        },
+        "origin": {"name": "pivac", "url": "https://github.com/dglcinc/pivac"},
+        # A bare `off` in YAML arrives as False.
+        "modes": ["off" if m is False else str(m)
+                  for m in config.get("thermostat_modes", ["off", "heat", "cool"])],
+        "mode_state_topic": state + "mode",
+        # Home Assistant has no emergency-heat mode; show it as heat.
+        "mode_state_template": "{{ 'heat' if value == 'emheat' else value }}",
+        "mode_command_topic": cmd + "mode",
+        "action_topic": state + "state",
+        "action_template":
+            "{{ {'heat': 'heating', 'cool': 'cooling', 'fan': 'fan'}.get(value, 'idle') }}",
+        # The temperature sensor's topic is in Celsius; this entity is in Fahrenheit.
+        "current_temperature_topic": state + "temperature",
+        "current_temperature_template": "{{ (value | float * 1.8 + 32) | round(1) }}",
+        "current_humidity_topic": state + "humidity",
+        "temperature_state_topic": "%s/climate/%s/target" % (base, zone),
+        "temperature_command_topic": cmd + "temperature",
+        "temperature_unit": "F",
+        "temp_step": 1,
+        "precision": 0.5,
+        "min_temp": config.get("setpoint_min", 55),
+        "max_temp": config.get("setpoint_max", 85),
+    }
+
+
 def _age(stamp, now):
     if not stamp:
         return None
@@ -387,6 +448,7 @@ class Bridge:
     def __init__(self, publish, config=None, rules=None):
         config = config or {}
         self.publish = publish            # publish(topic, payload, retain)
+        self.config = config
         self.base = config.get("base_topic", "pivac")
         self.prefix = config.get("discovery_prefix", "homeassistant")
         self.max_age_s = config.get("max_age_s", 300)
@@ -428,7 +490,8 @@ class Bridge:
                                                      slug(self.base), slug(path))
                     self.publish(topic, "", True)
             self.removed = True
-        for path, value in sorted(leaves(tree, now, self.max_age_s).items()):
+        fresh = leaves(tree, now, self.max_age_s)
+        for path, value in sorted(fresh.items()):
             if path in self.remove or any(p.match(path) for p in self.exclude):
                 continue
             entity = match(path, self.rules, self.labels)
@@ -449,7 +512,28 @@ class Bridge:
             if attr is not None:
                 self._send(t["attr"], attr, now)
             counts["published"] += self._send(t["state"], payload, now)
+        if self.config.get("thermostat_control"):
+            self._climates(fresh, now, counts)
         return counts
+
+    def _climates(self, values, now, counts):
+        """Announce a climate entity per thermostat and publish its target."""
+        for path in sorted(values):
+            m = _THERMOSTAT.match(path)
+            if not m:
+                continue
+            zone = m.group(1)
+            key = "climate:" + zone
+            if key not in self.announced:
+                topic = "%s/climate/%s/%s/config" % (self.prefix, slug(self.base), slug(zone))
+                self.publish(topic, json.dumps(
+                    climate_discovery(zone, self.labels, self.config, self.base),
+                    sort_keys=True), True)
+                self.announced.add(key)
+                counts["announced"] += 1
+            target = climate_target(values, zone)
+            if target is not None:
+                self._send("%s/climate/%s/target" % (self.base, zone), target, now)
 
 
 # One broker connection and one Bridge for the life of the daemon.
