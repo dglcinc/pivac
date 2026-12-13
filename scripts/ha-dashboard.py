@@ -345,6 +345,19 @@ def devices():
                 + [tile(e, n, features=[{"type": "light-brightness"}]) for e, n in LIGHTS]
                 + [tile(e, n) for e, n in SCENES], span=2),
         section([
+            heading("Cats", "mdi:cat"),
+            tile("binary_sensor.kitchen_mini_presence", "Mini", icon="mdi:cat"),
+            tile("binary_sensor.kitchen_katrina_presence", "Katrina", icon="mdi:cat"),
+            tile("binary_sensor.kitchen_tyler_presence", "Tyler", icon="mdi:cat"),
+            tile("lock.catflap_locking", "Cat flap"),
+            tile("select.catflap_locking_mode", "Flap mode", columns=12,
+                 features=[{"type": "select-options"}]),
+            tile("binary_sensor.catflap_curfew_active", "Curfew"),
+            tile("sensor.catflap_battery", "Flap battery"),
+            tile("binary_sensor.catflap_connectivity", "Flap online"),
+            tile("binary_sensor.kitchen_cathub_connectivity", "Hub online"),
+        ]),
+        section([
             heading("Kitchen", "mdi:silverware-fork-knife"),
             tile("switch.kitchen_coffee_maker", "Coffee maker"),
             tile("switch.kitchen_coffee_maker_led", "Coffee maker LED"),
