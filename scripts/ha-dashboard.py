@@ -55,6 +55,27 @@ ALERTS = [
     "sentry_watertemp_stale", "zone_coolset_spread", "zone_heatset_spread",
 ]
 
+# Tuya bulbs and scenes: (entity, name).
+LIGHTS = [
+    ("light.hall_lamp", "Hall lamp"),
+    ("light.family_room", "Family room"),
+    ("light.mancave_mancave_1", "Mancave 1"),
+    ("light.mancave_2", "Mancave 2"),
+    ("light.mancave_fp_1", "Mancave fireplace 1"),
+    ("light.mancave_fp_2", "Mancave fireplace 2"),
+    ("light.mancave_entry_inside", "Mancave entry"),
+    ("light.mancave_outside", "Mancave outside"),
+    ("light.smart_bulb_a19_led_2", "Bulb 2"),
+    ("light.smart_bulb_a19_led_3", "Bulb 3"),
+    ("light.smart_bulb_a19_led_4", "Bulb 4"),
+]
+SCENES = [
+    ("scene.turn_off_all_lights", "All lights off"),
+    ("scene.mancave_lights_on", "Mancave lights on"),
+    ("scene.turn_on", "Turn on"),
+    ("scene.turn_off", "Turn off"),
+]
+
 FIRING = ("{% set on = states.binary_sensor | selectattr('entity_id', 'search', "
           "'^binary_sensor.pivac_alerts_') | selectattr('state', 'eq', 'on') | list %}")
 
@@ -140,9 +161,11 @@ def home():
         heading("Devices", "mdi:power-plug", "devices"),
         tile("switch.kitchen_coffee_maker", "Coffee maker"),
         tile("switch.utility_wemo_deck_lights", "Deck lights"),
-        tile("switch.utility_arduinos", "Arduinos plug"),
+        tile("light.hall_lamp", "Hall lamp"),
+        tile("light.family_room", "Family room"),
+        tile("scene.turn_off_all_lights", "All lights off"),
+        tile("scene.mancave_lights_on", "Mancave lights on"),
         tile("sensor.kitchen_hp_color_laserjet_mfp_m277dw", "Printer"),
-        tile("todo.shopping_list", "Shopping list"),
         tile("weather.home", "Weather"),
     ]
     today = [
@@ -318,6 +341,9 @@ def devices():
     hp = "sensor.kitchen_hp_color_laserjet_mfp_m277dw"
     return {"title": "Devices", "path": "devices", "icon": "mdi:power-plug", "type": "sections",
             "max_columns": 4, "sections": [
+        section([heading("Lights", "mdi:lightbulb-group")]
+                + [tile(e, n, features=[{"type": "light-brightness"}]) for e, n in LIGHTS]
+                + [tile(e, n) for e, n in SCENES], span=2),
         section([
             heading("Kitchen", "mdi:silverware-fork-knife"),
             tile("switch.kitchen_coffee_maker", "Coffee maker"),
