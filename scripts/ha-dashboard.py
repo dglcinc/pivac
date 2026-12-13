@@ -10,6 +10,10 @@ only and the entities `pivac-ha-mqtt` and the AirMaster integration create.
     ha-dashboard.py            print the dashboard's JSON
     ha-dashboard.py --push     create the dashboard if it is absent, then save it
 
+The Rooms and Devices views are read from Home Assistant's registries on each
+run: Rooms holds everything placed in each area, Devices what is in no area.
+A device added in Home Assistant therefore appears at the next push.
+
 `--push` replaces the whole dashboard, so an edit made in Home Assistant's own
 editor is lost at the next push: change this file instead.  It talks to the
 WebSocket API with the token in ~/.config/homeassistant/claude-agent.key and
@@ -34,6 +38,30 @@ ROOMS = [
     ("Kids room", "kids_room_thermostat", "bedroom_kids_room", "kids_room"),
     ("Downstairs family room", "downstairs_family_room_thermostat", "utility_utility", "utility"),
 ]
+# Home Assistant areas: (area id, title, thermostat stem, pivac coil stem, entity
+# prefixes that belong here though their device has no area).
+AREAS = [
+    ("great_room", "Great room", "great_room_thermostat", "great_room", ()),
+    ("kitchen", "Kitchen", "kitchen_thermostat", "kitchen", ()),
+    ("mbr", "Master bedroom", "master_bedroom_thermostat", "master_bedroom",
+     ("sensor.bedroom_master_bedroom_", "binary_sensor.bedroom_master_bedroom_")),
+    ("kids_room", "Kids room", "kids_room_thermostat", "kids_room", ()),
+    ("utility", "Utility and downstairs family room", "downstairs_family_room_thermostat",
+     "utility", ()),
+    ("mancave", "Mancave", None, None, ()),
+]
+CONTROL_DOMAINS = ("light", "switch", "lock", "cover", "fan", "scene", "select", "climate",
+                   "media_player", "vacuum", "camera", "button", "number")
+# Left behind by the master bedroom unit's old MQTT discovery; all unavailable.
+STALE = ("sensor.master_bedroom_airflow", "sensor.master_bedroom_blower_speed",
+         "sensor.master_bedroom_coil_water", "sensor.master_bedroom_return_air",
+         "sensor.master_bedroom_supply_air", "sensor.master_bedroom_unit_type",
+         "sensor.master_bedroom_wifi_signal", "binary_sensor.master_bedroom_call_",
+         "binary_sensor.master_bedroom_control_board", "number.master_bedroom_stored_airflow_")
+# Integrations whose unplaced entities are plant or system values, shown elsewhere.
+NOT_DEVICES = ("mqtt", "airmaster", "hassio", "sun", "backup", "person", "google_translate",
+               "marketplace", "met", "shopping_list")
+
 # The order of the WilhelmSK Control Relays tile.
 RELAYS = ["zv", "blr", "dhw", "hpheat", "hpcool", "hpcall", "dhwx", "bos1", "bos2", "scala"]
 HOUSE = ["main", "chiltrix", "hall_sub_panel", "utility_sub_panel", "bova_great_room",
@@ -92,6 +120,12 @@ def tile(entity, name=None, columns=6, **extra):
     return card
 
 
+def link(name, path, icon):
+    return {"type": "button", "name": name, "icon": icon, "show_state": False,
+            "tap_action": {"action": "navigate", "navigation_path": path},
+            "grid_options": {"columns": 3, "rows": 2}}
+
+
 def heading(text, icon, view=None):
     card = {"type": "heading", "heading": text, "heading_style": "title", "icon": icon}
     if view:
@@ -134,7 +168,7 @@ def alerts_card():
 
 
 def view_buttons():
-    views = [("Climate", "climate", "mdi:thermostat"), ("Plant", "plant", "mdi:pipe"),
+    views = [("Rooms", "rooms", "mdi:floor-plan"), ("Plant", "plant", "mdi:pipe"),
              ("Energy", "energy", "mdi:lightning-bolt"), ("Water", "water", "mdi:water"),
              ("Devices", "devices", "mdi:power-plug"), ("Charts", "charts", "mdi:chart-line"),
              ("Alerts", "alerts", "mdi:bell")]
@@ -196,8 +230,10 @@ def home():
              "show_name": True},
         ],
         "sections": [
-            section([heading("Rooms", "mdi:thermostat", "climate")]
-                    + [room_tile(n, t) for n, t, _, _ in ROOMS]),
+            section([heading("Rooms", "mdi:floor-plan", "rooms")]
+                    + [room_tile(n, t) for n, t, _, _ in ROOMS]
+                    + [{"type": "area", "area": "mancave", "navigation_path":
+                        "/%s/rooms" % URL_PATH, "grid_options": {"columns": 12}}]),
             section(plant),
             section(devices),
             section(today),
@@ -206,26 +242,61 @@ def home():
     }
 
 
-def climate():
+def area_entities(reg, area_id, extra_prefixes=()):
+    """Every enabled, visible entity Home Assistant places in an area, as
+    (controls, readings): the things to operate and the things to read.
+    Configuration and diagnostic entities are left to the device's own page."""
+    controls, readings = [], []
+    if not reg:
+        return controls, readings
+    for ent in sorted(reg["entities"], key=lambda e: e["entity_id"]):
+        eid = ent["entity_id"]
+        if ent.get("disabled_by") or ent.get("hidden_by") or ent.get("entity_category"):
+            continue
+        if eid.startswith(STALE) or eid.endswith("_assigned_device"):
+            continue
+        area = ent.get("area_id") or reg["device_area"].get(ent.get("device_id"))
+        if area != area_id and not eid.startswith(tuple(extra_prefixes)):
+            continue
+        domain = eid.split(".")[0]
+        if domain in CONTROL_DOMAINS:
+            controls.append(eid)
+        elif domain in ("sensor", "binary_sensor"):
+            readings.append(eid)
+    return controls, readings
+
+
+def readings_card(title, entities):
+    return {"type": "entities", "title": title, "state_color": True, "entities": entities,
+            "grid_options": {"columns": "full"}}
+
+
+def rooms(reg=None):
+    """A section per Home Assistant area holding everything in it.  The list
+    is read from the registries when the dashboard is pushed, so a device
+    added to an area appears at the next push."""
     sections = []
-    for name, stat, am, coil in ROOMS:
-        sections.append(section([
-            heading(name, "mdi:thermostat"),
-            {"type": "thermostat", "entity": "climate.%s" % stat, "show_current_as_primary": True,
-             "features": [{"type": "climate-hvac-modes"}], "grid_options": {"columns": "full"}},
-            tile("sensor.%s_humidity" % stat, "Humidity"),
-            tile("sensor.%s_mode" % stat, "Switch"),
-            tile("sensor.%s_supply_air" % am, "Supply air"),
-            tile("sensor.%s_return_air" % am, "Return air"),
-            tile("sensor.%s_coil_water_supply" % am, "Coil supply"),
-            tile("sensor.%s_coil_water_return" % am, "Coil return"),
-            tile("sensor.%s_airflow" % am, "Airflow"),
-            tile("sensor.air_handler_coils_%s_water_dt" % coil, "Coil ΔT"),
-        ]))
+    for area_id, name, stat, coil, extra in AREAS:
+        cards = [heading(name, "mdi:floor-plan")]
+        static = []
+        if stat:
+            cards.append({"type": "thermostat", "entity": "climate.%s" % stat,
+                          "show_current_as_primary": True,
+                          "features": [{"type": "climate-hvac-modes"}],
+                          "grid_options": {"columns": "full"}})
+            static = ["sensor.%s_humidity" % stat, "sensor.%s_mode" % stat,
+                      "sensor.air_handler_coils_%s_water_dt" % coil,
+                      "sensor.air_handler_coils_%s_air_dt" % coil]
+        controls, readings = area_entities(reg, area_id, extra)
+        cards += [tile(e, features=[{"type": "light-brightness"}]) if e.startswith("light.")
+                  else tile(e) for e in controls if not e.startswith("climate.")]
+        if static or readings:
+            cards.append(readings_card("Readings", static + readings))
+        sections.append(section(cards))
     sections.append(section([graph("Room temperature, 24 h", [
         ("sensor.%s_temperature" % stat, name) for name, stat, _, _ in ROOMS]
-        + [("sensor.outdoor_temperature", "Outside")])], span=4))
-    return {"title": "Climate", "path": "climate", "icon": "mdi:thermostat", "type": "sections",
+        + [("sensor.outdoor_temperature", "Outside")])], span=2))
+    return {"title": "Rooms", "path": "rooms", "icon": "mdi:floor-plan", "type": "sections",
             "max_columns": 4, "sections": sections}
 
 
@@ -337,53 +408,42 @@ def water():
     ]}
 
 
-def devices():
-    hp = "sensor.kitchen_hp_color_laserjet_mfp_m277dw"
+def devices(reg=None):
+    """What sits in no area, by integration, and links to Home Assistant's own
+    pages, which list every device live.  Things in an area are on Rooms."""
+    by = {}
+    if reg:
+        for ent in sorted(reg["entities"], key=lambda e: e["entity_id"]):
+            eid = ent["entity_id"]
+            if ent.get("disabled_by") or ent.get("hidden_by") or ent.get("entity_category"):
+                continue
+            if ent.get("area_id") or reg["device_area"].get(ent.get("device_id")):
+                continue
+            if ent.get("platform") in NOT_DEVICES or eid.startswith(STALE):
+                continue
+            by.setdefault(ent["platform"], []).append(eid)
+    sections = [section([
+        heading("Home Assistant's own pages", "mdi:home-assistant"),
+        link("All devices", "/home", "mdi:devices"),
+        link("Lights", "/light", "mdi:lightbulb-group"),
+        link("Security", "/security", "mdi:shield-home"),
+        link("Air handlers", "/airmaster", "mdi:air-filter"),
+        tile("todo.shopping_list", "Shopping list"),
+        {"type": "weather-forecast", "entity": "weather.home", "forecast_type": "daily",
+         "grid_options": {"columns": "full"}},
+    ])]
+    for platform in sorted(by):
+        ids = by[platform]
+        controls = [e for e in ids if e.split(".")[0] in CONTROL_DOMAINS]
+        readings = [e for e in ids if e.split(".")[0] in ("sensor", "binary_sensor")]
+        cards = [heading("No area: %s" % platform, "mdi:help-circle-outline")]
+        cards += [tile(e, features=[{"type": "light-brightness"}]) if e.startswith("light.")
+                  else tile(e) for e in controls]
+        if readings:
+            cards.append(readings_card("Readings", readings))
+        sections.append(section(cards))
     return {"title": "Devices", "path": "devices", "icon": "mdi:power-plug", "type": "sections",
-            "max_columns": 4, "sections": [
-        section([heading("Lights", "mdi:lightbulb-group")]
-                + [tile(e, n, features=[{"type": "light-brightness"}]) for e, n in LIGHTS]
-                + [tile(e, n) for e, n in SCENES], span=2),
-        section([
-            heading("Cats", "mdi:cat"),
-            tile("binary_sensor.kitchen_mini_presence", "Mini", icon="mdi:cat"),
-            tile("binary_sensor.kitchen_katrina_presence", "Katrina", icon="mdi:cat"),
-            tile("binary_sensor.kitchen_tyler_presence", "Tyler", icon="mdi:cat"),
-            tile("lock.catflap_locking", "Cat flap"),
-            tile("select.catflap_locking_mode", "Flap mode", columns=12,
-                 features=[{"type": "select-options"}]),
-            tile("binary_sensor.catflap_curfew_active", "Curfew"),
-            tile("sensor.catflap_battery", "Flap battery"),
-            tile("binary_sensor.catflap_connectivity", "Flap online"),
-            tile("binary_sensor.kitchen_cathub_connectivity", "Hub online"),
-        ]),
-        section([
-            heading("Kitchen", "mdi:silverware-fork-knife"),
-            tile("switch.kitchen_coffee_maker", "Coffee maker"),
-            tile("switch.kitchen_coffee_maker_led", "Coffee maker LED"),
-            tile(hp, "Printer"),
-            tile(hp + "_black_level", "Black"), tile(hp + "_cyan_level", "Cyan"),
-            tile(hp + "_magenta_level", "Magenta"), tile(hp + "_yellow_level", "Yellow"),
-        ]),
-        section([
-            heading("Outside", "mdi:tree"),
-            tile("switch.utility_wemo_deck_lights", "Deck lights"),
-            {"type": "weather-forecast", "entity": "weather.home", "forecast_type": "daily",
-             "grid_options": {"columns": "full"}},
-        ]),
-        section([
-            heading("Utility room", "mdi:tools"),
-            tile("switch.utility_arduinos", "Arduinos plug"),
-            tile("sensor.utility_arduinos_power", "Arduinos power"),
-            tile("switch.utility_boiler_sentry_monitor", "Boiler camera"),
-            tile("sensor.obihai_phone1_port", "Phone line"),
-        ]),
-        section([
-            heading("Air handlers", "mdi:air-filter"),
-        ] + [tile("sensor.%s_supply_air" % am, name, tap_action={
-            "action": "navigate", "navigation_path": "/airmaster"}) for name, _, am, _ in ROOMS]
-          + [tile("todo.shopping_list", "Shopping list")]),
-    ]}
+            "max_columns": 4, "sections": sections}
 
 
 def charts():
@@ -427,8 +487,16 @@ def alerts():
     ]}
 
 
-def build():
-    return {"views": [home(), climate(), plant(), energy(), water(), devices(), charts(), alerts()]}
+def build(reg=None):
+    return {"views": [home(), rooms(reg), plant(), energy(), water(), devices(reg), charts(),
+                      alerts()]}
+
+
+def registries(ws, counter):
+    """The entity registry and each device's area, for the generated views."""
+    devices_ = _call(ws, counter, {"type": "config/device_registry/list"})
+    return {"entities": _call(ws, counter, {"type": "config/entity_registry/list"}),
+            "device_area": {d["id"]: d.get("area_id") for d in devices_}}
 
 
 def entities(config):
@@ -461,7 +529,7 @@ def _call(ws, counter, message):
             return reply.get("result")
 
 
-def push(config):
+def connect():
     import websocket
     ws = websocket.create_connection("ws://%s/api/websocket" % HOST, timeout=30)
     ws.recv()
@@ -469,7 +537,10 @@ def push(config):
         ws.send(json.dumps({"type": "auth", "access_token": fh.read().strip()}))
     if json.loads(ws.recv()).get("type") != "auth_ok":
         raise RuntimeError("Home Assistant refused the token")
-    counter = [0]
+    return ws, [0]
+
+
+def push(ws, counter, config):
     known = {s["entity_id"] for s in _call(ws, counter, {"type": "get_states"})}
     missing = sorted(entities(config) - known)
     if missing:
@@ -483,7 +554,6 @@ def push(config):
                             "show_in_sidebar": True, "require_admin": False, "mode": "storage"})
         print("created dashboard %s" % URL_PATH)
     _call(ws, counter, {"type": "lovelace/config/save", "url_path": URL_PATH, "config": config})
-    ws.close()
     print("saved %d views to http://%s/%s" % (len(config["views"]), HOST, URL_PATH))
 
 
@@ -491,9 +561,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--push", action="store_true", help="save the dashboard to Home Assistant")
     args = parser.parse_args()
-    config = build()
+    ws, counter = connect()
+    config = build(registries(ws, counter))
     if args.push:
-        push(config)
+        push(ws, counter, config)
     else:
         json.dump(config, sys.stdout, indent=1)
         print()
