@@ -553,6 +553,17 @@ def push(ws, counter, config):
                             "title": TITLE, "icon": "mdi:home-thermometer",
                             "show_in_sidebar": True, "require_admin": False, "mode": "storage"})
         print("created dashboard %s" % URL_PATH)
+    else:
+        # A save makes every open copy of the dashboard reload, so an unchanged
+        # dashboard is left alone; the hourly run then disturbs nothing.
+        try:
+            current = _call(ws, counter, {"type": "lovelace/config", "url_path": URL_PATH,
+                                          "force": True})
+        except RuntimeError:
+            current = None
+        if current == config:
+            print("unchanged")
+            return
     _call(ws, counter, {"type": "lovelace/config/save", "url_path": URL_PATH, "config": config})
     print("saved %d views to http://%s/%s" % (len(config["views"]), HOST, URL_PATH))
 
