@@ -14,11 +14,11 @@ This is a proposal. Nothing in it is built. `docs/home-assistant-plan.md` is the
 | Home Assistant runs at `http://10.0.0.141` | the Late 2014 mini |
 | The five AirMaster units are in it | `ha-airmaster` |
 | A "House" dashboard exists | five AirMaster tiles, two switches, weather |
-| No pivac value is in it yet | plan step 2, not started |
+| pivac's values arrive over MQTT | `pivac-ha-mqtt`, `docs/home-assistant-mqtt.md` |
 | Grafana refuses to be framed | `allow_embedding` unset, 13.3.2 |
 | Grafana has no anonymous access | `grafana.ini` |
 
-The pivac MQTT output (plan step 2) comes first. Rooms, plant, energy and water on every view below are pivac values, and Home Assistant has none of them until that output exists.
+Rooms, plant, energy and water on every view below are pivac values, which reach Home Assistant through `pivac-ha-mqtt`. The dashboard is built once that service is running on the Pi.
 
 ## Structure
 
@@ -38,7 +38,7 @@ The Home view has a status bar, four blocks and a row of view buttons.
 1. Block B is the WilhelmSK main page: the four water temperatures, the two pressures, the boiler's status, temperature and gas input, and the relay bank in the WilhelmSK order. The chiller tile is new.
 2. Block C lists eight favourites by hand. "All devices" opens the Devices view, which Home Assistant fills by room, so a new bulb or plug appears there without an edit.
 3. The status bar's three chips turn amber or red: heat source shows boiler or lockout, and the alert count is the number of firing Grafana rules from `pivac.GrafanaAlerts`.
-4. A room tile is read-only until the thermostat decision below is made.
+4. A room tile is a thermostat card: it sets the setpoint and the mode through `pivac.RedLink` (`docs/home-assistant-mqtt.md`, Thermostat control).
 
 The other views:
 
@@ -110,7 +110,7 @@ Layer 2 needs two changes to Grafana, and a choice.
 
 ## Order of build
 
-1. pivac MQTT output (plan step 2), on a feature branch with a PR.
+1. `pivac-ha-mqtt` in service on the Pi, with thermostat control on (`docs/home-assistant-mqtt.md`).
 2. Home view with blocks A, B and D and the status bar, on a new dashboard beside "House".
 3. Block C and the Devices view, from the device list in Home Assistant.
 4. Climate, Plant, Energy, Water and Alerts views.
@@ -120,10 +120,8 @@ Layer 2 needs two changes to Grafana, and a choice.
 
 ## Open questions
 
-1. **Thermostats: read-only or controllable?** pivac reads RedLink and cannot set a thermostat. Setpoint control from the dashboard means moving the thermostats to Home Assistant's Honeywell integration and turning `pivac.RedLink` off, since one account takes one poller. The room history in InfluxDB would then need a new feed from Home Assistant.
-2. **A hostname for Home Assistant.** G1 needs a name such as `home.dglc.com` on Route 53 and a server block in the Pi's nginx. The alternative for remote access is a Nabu Casa subscription (price not checked).
-3. **Which Grafana option**: G1, G2 or G4.
-4. **The device list.** The Home Assistant token is on the M2, so this proposal was written without reading the entity list. Block C's eight favourites are placeholders.
-5. **The wall iPad**: which model, where it hangs, landscape or portrait.
-6. **A floor plan on the Devices view**: wanted or not. It needs a sketch per floor.
-7. **Go-ahead for the pivac MQTT output.**
+1. **A hostname for Home Assistant.** G1 needs a name such as `home.dglc.com` on Route 53 and a server block in the Pi's nginx. The alternative for remote access is a Nabu Casa subscription (price not checked).
+2. **Which Grafana option**: G1, G2 or G4.
+3. **The device list.** The Home Assistant token is on the M2, so this proposal was written without reading the entity list. Block C's eight favourites are placeholders.
+4. **The wall iPad**: which model, where it hangs, landscape or portrait.
+5. **A floor plan on the Devices view**: wanted or not. It needs a sketch per floor.

@@ -283,6 +283,21 @@ pivac.RedLink:
     # 5–12s, so total period (cycle + sleep) lands around 10–17s.
     daemon_sleep: 5
 
+    # Thermostat commands from Home Assistant, received over MQTT on
+    # pivac/cmd/thermostat/<ZONE>/temperature and .../mode. Off unless enabled.
+    # The broker login is read from the pivac.HomeAssistantMQTT block; give an
+    # `mqtt:` block here only to use a different one. Needs paho-mqtt.
+    commands:
+        enabled: false
+        # Setpoints outside this range, degrees F, are refused.
+        setpoint_min: 55
+        setpoint_max: 85
+        # Modes Home Assistant may select. Quote "off": bare, YAML reads it as false. Auto is left out: the hydronic
+        # thermostats sit on Heat, never Auto.
+        modes: ["off", heat, cool]
+        # A command not carried out within this many seconds is dropped.
+        max_age_s: 120
+
     # socket timeout in seconds for the aiosomecomfort client (governs the
     # login flow on cold start). Cold-start login on the Pi takes ~75s due
     # to Honeywell's redirect-heavy login + TLS handshakes, so keep this
@@ -568,6 +583,14 @@ pivac.HomeAssistantMQTT:
     expire_after: 600
     # An unchanged value is sent again this often, well inside expire_after.
     republish_s: 60
+
+    # Thermostat control. true adds a thermostat (climate) entity per room, whose
+    # setpoint and mode commands pivac.RedLink carries out; it needs
+    # `commands: enabled: true` in the pivac.RedLink block as well.
+    thermostat_control: false
+    # The range the thermostat entity offers, degrees F.
+    setpoint_min: 55
+    setpoint_max: 85
 
     # Optional. Friendly names for path segments, added to the built-in ones.
     # labels:

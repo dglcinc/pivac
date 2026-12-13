@@ -14,11 +14,11 @@ The module reads Signal K's REST tree every 5 s, as `pivac.LoopDelta` does, and 
 
 ## What is published
 
-A path becomes an entity only if a rule in `RULES` in `pivac/HomeAssistantMQTT.py` matches it. The live tree gives 171 entities in 19 devices.
+A path becomes an entity only if a rule in `RULES` in `pivac/HomeAssistantMQTT.py` matches it. The live tree gives 176 entities in 19 devices, and five thermostat entities more with thermostat control on.
 
 | Device in Home Assistant | Entities | Source |
 |---|---|---|
-| `<Room>` thermostat (five) | 5 each | `RedLink` |
+| `<Room>` thermostat (five) | 6 each | `RedLink` |
 | Outdoor | 2 | `RedLink` |
 | Hydronic loop | 15 | `OneWireTherm`, `LoopDelta`, pressure board |
 | Domestic hot water | 2 | pressure board |
@@ -32,7 +32,7 @@ A path becomes an entity only if a rule in `RULES` in `pivac/HomeAssistantMQTT.p
 | pivac alerts | 34 | `GrafanaAlerts` |
 | pivac | 2 | `RedLink` error counters |
 
-1. **Thermostats** give temperature, humidity, heat setpoint, cool setpoint and state (`off`, `heat`, `cool`, `fan`). They are sensors; a setpoint cannot be changed from Home Assistant.
+1. **Thermostats** give temperature, humidity, heat setpoint, cool setpoint and state (`off`, `heat`, `cool`, `fan`). With thermostat control on, each also has a thermostat entity that sets the setpoint and the mode; see Thermostat control below. `mode` is the switch position, and `state` is what the equipment is doing.
 2. **Air handler coils** carries only the gated ΔT and flow that `LoopDelta` derives. Every other value under `environment.inside.hvac.ah.<zone>` is left out, because each AirMaster unit reports to Home Assistant itself and a second source would create each entity twice.
 3. **Chiller** leaves out the 221 `raw.r<n>` registers. They stay in InfluxDB.
 4. **pivac alerts** has one problem sensor per Grafana rule, on while the rule fires, with the rule's state and message as attributes.
@@ -97,10 +97,37 @@ Signal K holds a dead path at its last value, so the module checks each timestam
    sudo systemctl enable --now pivac-ha-mqtt
    journalctl -u pivac-ha-mqtt -n 20 --no-pager
    ```
-   The journal shows `Connected to MQTT broker` and `announced 171 entities`.
+   The journal shows `Connected to MQTT broker` and `announced 176 entities`.
 6. In Home Assistant, open **Settings**, **Devices & services**, **MQTT**. The devices in the table above are listed.
 
 Do step 5 before the next `pivac-services.sh restart`, which names this unit.
+
+## Thermostat control
+
+Home Assistant sets a thermostat through pivac, and `pivac.RedLink` stays the only client of the Honeywell account. Home Assistant's own Honeywell integration is not installed: a second poller doubles the calls against a rate limit that already trips.
+
+```
+thermostat card -> Mosquitto -> pivac-redlink -> Honeywell -> thermostat
+                   pivac/cmd/thermostat/<ZONE>/temperature | mode
+```
+
+| Setting | Block | Default |
+|---|---|---|
+| `thermostat_control` | `pivac.HomeAssistantMQTT` | `false` |
+| `commands.enabled` | `pivac.RedLink` | `false` |
+| `setpoint_min`, `setpoint_max` | both | 55, 85 °F |
+| `commands.modes` | `pivac.RedLink` | `off`, `heat`, `cool` |
+| `commands.max_age_s` | `pivac.RedLink` | 120 |
+
+1. **Turn both on.** `thermostat_control` creates the thermostat entities; `commands.enabled` makes `pivac-redlink` listen. With only the first, the cards show and do nothing. Restart `pivac-redlink` and `pivac-ha-mqtt` after the change; the RedLink restart costs its 75 s login.
+2. **A setpoint goes to the mode the thermostat is in**: the heat setpoint in Heat, the cool setpoint in Cool. In Off it is refused.
+3. **A change acts as the thermostat's own arrows do.** On a schedule it starts a temporary hold that ends at the next schedule period. In a hold it keeps the hold.
+4. **The card shows the new value after RedLink's next refresh**, about 10 to 20 s, and until then the old one. A refresh fails 15 to 30 % of the time at Honeywell, which adds a cycle.
+5. **Auto is not offered.** The hydronic thermostats sit on Heat, never Auto (`.claude/rules/chiltrix.md`).
+6. **Refused and failed commands are in the journal**: `journalctl -u pivac-redlink | grep -i "RedLink"`. A setpoint outside the range, a mode not in the list, and a command older than 120 s are dropped there and nowhere else.
+7. **Anyone who can publish to the broker can set a thermostat.** The broker takes logins only, on the LAN.
+
+Each thermostat also gains a `mode` path in Signal K, `environment.inside.thermostat.<ZONE>.mode`, which InfluxDB records.
 
 ## Changing what is published
 

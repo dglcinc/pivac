@@ -5,7 +5,7 @@
 
 ## What This Project Does
 
-**pivac** collects data from Raspberry Pi sensors and outputs standardized JSON. It's a read-only monitoring tool for HVAC/home automation, feeding downstream systems (Signal K, InfluxDB, Grafana, WilhelmSK mobile app).
+**pivac** collects data from Raspberry Pi sensors and outputs standardized JSON. It's a monitoring tool for HVAC/home automation, read-only apart from thermostat setpoints and modes, which `pivac.RedLink` sets on command from Home Assistant when its `commands:` block is enabled,, feeding downstream systems (Signal K, InfluxDB, Grafana, WilhelmSK mobile app).
 
 **Licensing:** code is PolyForm Noncommercial 1.0.0 (`LICENSE`), documents and board designs CC BY-NC 4.0 (`LICENSE-DOCS`); commercial use needs a separate licence from David. Every new source file starts with `SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0` and `Copyright David Lewis` in its comment syntax, and every new doc in `docs/` with the same two lines as HTML comments naming `CC-BY-NC-4.0`. `hardware/vendor/` keeps its makers' terms. The README's Licensing section is the public statement.
 
@@ -250,7 +250,7 @@ These hold whatever the task, whether or not a topic file is loaded.
 |--------|--------|--------|
 | `GPIO` | Relay and switch inputs on the I/O boards | `relays-io-boards.md` |
 | `OneWireTherm` | DS18B20 probes on the DS2482 bus | `onewire.md` |
-| `RedLink` | Honeywell thermostats through the mobile API (`aiosomecomfort`) | `other-sources.md` |
+| `RedLink` | Honeywell thermostats through the mobile API (`aiosomecomfort`); carries out setpoint and mode commands from MQTT (`redlink_commands.py`) when `commands:` is on | `other-sources.md` |
 | `ArduinoSensor` | Arduino or AirMaster HTTP JSON line; multi-field through `inputs`; shared through `module:` by `pivac.ArduinoPSI`, `pivac.ArduinoThermPSI` and the five `pivac.UnicoAH_*` sections | `other-sources.md`, `air-handlers.md` |
 | `DomesticWater` | DAE MJ-75a meter on an UNO R4 WiFi (10.0.0.188); wraps `ArduinoSensor` and adds `.runVolume` | `other-sources.md` |
 | `Emporia` | Two Emporia Vue Gen 2 panels through PyEmVue; channels sharing a circuit name are summed | `other-sources.md` |
@@ -273,7 +273,7 @@ pip install <package>
 
 ## Dependencies
 
-Key packages: `RPi.GPIO`, `w1thermsensor`, `pytemperature`, `requests`, `PyYAML`, `websocket-client`, `paho-mqtt` (2.x, for `HomeAssistantMQTT`), `aiosomecomfort` (RedLink — Honeywell mobile API client; replaced the old `mechanize` + `beautifulsoup4` HTML scraper)
+Key packages: `RPi.GPIO`, `w1thermsensor`, `pytemperature`, `requests`, `PyYAML`, `websocket-client`, `paho-mqtt` (2.x, for `HomeAssistantMQTT` and RedLink commands), `aiosomecomfort` (RedLink — Honeywell mobile API client; replaced the old `mechanize` + `beautifulsoup4` HTML scraper)
 
 ## Keeping These Files Current
 
