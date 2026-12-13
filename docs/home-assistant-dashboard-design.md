@@ -118,6 +118,16 @@ Layer 2 needs two changes to Grafana, and a choice.
 6. The `kiosk` user and the wall iPad.
 7. Make it the default dashboard and remove "House".
 
+## The dashboard as built
+
+`scripts/ha-dashboard.py --push` creates the dashboard "Lookout" at `/pivac-home` and replaces it whole, so a change is made in that script and pushed, never in Home Assistant's editor. It has the eight views above in the sections layout, four columns in landscape, from built-in cards only. "House" is untouched.
+
+1. The Plant view is tiles by loop, chiller and boiler; the schematic is not drawn.
+2. The Charts view holds Home Assistant history graphs and a button that opens Grafana. Framed Grafana panels wait on the choice among G1, G2 and G4.
+3. Room tiles carry no trend line; the Climate view has the 24-hour room graph.
+4. Energy shows power per circuit. Energy in kWh needs an Integral helper per circuit.
+5. The `kiosk` user and the hidden header are not set up.
+
 ## Open questions
 
 1. **A hostname for Home Assistant.** G1 needs a name such as `home.dglc.com` on Route 53 and a server block in the Pi's nginx. The alternative for remote access is a Nabu Casa subscription (price not checked).

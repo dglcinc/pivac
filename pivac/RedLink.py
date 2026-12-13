@@ -268,7 +268,8 @@ async def _apply_commands(commands, cfg):
             logger.warning("RedLink command for unknown thermostat %s", zone)
             continue
         try:
-            action, arg = redlink_commands.plan(kind, value, dev.system_mode, cfg)
+            action, arg = redlink_commands.plan(
+                kind, value, dev.system_mode, redlink_commands.zone_config(cfg, zone))
             if action is None:
                 logger.warning("RedLink did not apply %s %s to %s: %s", kind, value, zone, arg)
                 continue

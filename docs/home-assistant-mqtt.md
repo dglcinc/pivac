@@ -108,22 +108,23 @@ Home Assistant sets a thermostat through pivac, and `pivac.RedLink` stays the on
 
 ```
 thermostat card -> Mosquitto -> pivac-redlink -> Honeywell -> thermostat
-                   pivac/cmd/thermostat/<ZONE>/temperature | mode
+                   pivac/cmd/thermostat/<ZONE>/temperature | heatset | coolset | mode
 ```
 
 | Setting | Block | Default |
 |---|---|---|
 | `thermostat_control` | `pivac.HomeAssistantMQTT` | `false` |
 | `commands.enabled` | `pivac.RedLink` | `false` |
-| `setpoint_min`, `setpoint_max` | both | 55, 85 °F |
+| `commands.setpoint_min`, `setpoint_max` | `pivac.RedLink` | 55, 85 °F |
 | `commands.modes` | `pivac.RedLink` | `off`, `heat`, `cool` |
+| `commands.zone_modes` | `pivac.RedLink` | none |
 | `commands.max_age_s` | `pivac.RedLink` | 120 |
 
 1. **Turn both on.** `thermostat_control` creates the thermostat entities; `commands.enabled` makes `pivac-redlink` listen. With only the first, the cards show and do nothing. Restart `pivac-redlink` and `pivac-ha-mqtt` after the change; the RedLink restart costs its 75 s login.
-2. **A setpoint goes to the mode the thermostat is in**: the heat setpoint in Heat, the cool setpoint in Cool. In Off it is refused.
+2. **A setpoint goes to the mode the thermostat is in**: the heat setpoint in Heat, the cool setpoint in Cool. In Off it is refused. In Auto the card shows both setpoints and sets each by itself.
 3. **A change acts as the thermostat's own arrows do.** On a schedule it starts a temporary hold that ends at the next schedule period. In a hold it keeps the hold.
 4. **The card shows the new value after RedLink's next refresh**, about 10 to 20 s, and until then the old one. A refresh fails 15 to 30 % of the time at Honeywell, which adds a cycle.
-5. **Auto is not offered.** The hydronic thermostats sit on Heat, never Auto (`.claude/rules/chiltrix.md`).
+5. **Auto is offered only on a thermostat named in `zone_modes`**, and Home Assistant shows it as heat/cool. The great room and kitchen run in Auto and are listed; the other three sit on Heat and are offered Off, Heat and Cool. The limits and mode lists are written once, in RedLink's `commands:` block, and the bridge reads them from there.
 6. **Refused and failed commands are in the journal**: `journalctl -u pivac-redlink | grep -i "RedLink"`. A setpoint outside the range, a mode not in the list, and a command older than 120 s are dropped there and nowhere else.
 7. **Anyone who can publish to the broker can set a thermostat.** The broker takes logins only, on the LAN.
 
