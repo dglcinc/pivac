@@ -360,13 +360,24 @@ def discovery(path, entity, base="pivac", discovery_prefix="homeassistant", expi
 _THERMOSTAT = re.compile(r"environment\.inside\.thermostat\.([A-Z0-9_]+)\.mode\Z")
 
 
-def climate_target(values, zone):
-    """The setpoint a thermostat is working to: the cool setpoint in cool,
-    the heat setpoint otherwise.  None when it is not known."""
+def climate_setpoints(values, zone):
+    """The setpoints a thermostat's card shows, as [(topic tail, payload)] in
+    the order to publish them, or None when they are not known.
+
+    Home Assistant keeps either the single target or the low and high pair,
+    whichever it heard last, so only the set the mode uses carries values and
+    it goes out last: the pair in auto, the single target otherwise (the cool
+    setpoint in cool, the heat setpoint in heat and off).  The other set is
+    sent first as `None`, which clears it."""
     root = "environment.inside.thermostat.%s." % zone
-    key = "coolset" if values.get(root + "mode") == "cool" else "heatset"
-    value = values.get(root + key)
-    return None if value is None else str(round(float(value), 1))
+    heat, cool = values.get(root + "heatset"), values.get(root + "coolset")
+    mode = values.get(root + "mode")
+    if heat is None or cool is None:
+        return None
+    heat, cool = str(round(float(heat), 1)), str(round(float(cool), 1))
+    if mode == "auto":
+        return [("target", "None"), ("low", heat), ("high", cool)]
+    return [("low", "None"), ("high", "None"), ("target", cool if mode == "cool" else heat)]
 
 
 _HA_MODE = {"auto": "heat_cool"}
@@ -420,9 +431,9 @@ def climate_discovery(zone, labels, config, base="pivac"):
         "mode_command_topic": cmd + "mode",
         "mode_command_template": "{{ 'auto' if value == 'heat_cool' else value }}",
         # In auto the card shows both setpoints and sets each by itself.
-        "temperature_low_state_topic": state + "heatset",
+        "temperature_low_state_topic": "%s/climate/%s/low" % (base, zone),
         "temperature_low_command_topic": cmd + "heatset",
-        "temperature_high_state_topic": state + "coolset",
+        "temperature_high_state_topic": "%s/climate/%s/high" % (base, zone),
         "temperature_high_command_topic": cmd + "coolset",
         "action_topic": state + "state",
         "action_template":
@@ -563,9 +574,16 @@ class Bridge:
                     sort_keys=True), True)
                 self.announced.add(key)
                 counts["announced"] += 1
-            target = climate_target(values, zone)
-            if target is not None:
-                self._send("%s/climate/%s/target" % (self.base, zone), target, now)
+            setpoints = climate_setpoints(values, zone)
+            if setpoints is None:
+                continue
+            # All three go together and in order, when any is due.
+            last = self.sent.get(key)
+            if last and last[0] == setpoints and now - last[1] < self.republish_s:
+                continue
+            for tail, payload in setpoints:
+                self.publish("%s/climate/%s/%s" % (self.base, zone, tail), payload, False)
+            self.sent[key] = (setpoints, now)
 
 
 # One broker connection and one Bridge for the life of the daemon.

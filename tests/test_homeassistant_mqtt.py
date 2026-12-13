@@ -243,14 +243,17 @@ def test_climate_entity_reads_the_sensor_topics_and_commands_redlink():
     assert cfg["device"]["identifiers"] == ["pivac_thermostat_master_br"]
     assert cfg["modes"] == ["off", "heat", "cool"]
     assert cfg["temperature_low_command_topic"] == "pivac/cmd/thermostat/MASTER_BR/heatset"
-    assert cfg["temperature_high_state_topic"] == (
-        "pivac/state/environment/inside/thermostat/MASTER_BR/coolset")
+    assert cfg["temperature_high_state_topic"] == "pivac/climate/MASTER_BR/high"
     assert cfg["temperature_unit"] == "F"
     assert cfg["max_temp"] == 78 and cfg["min_temp"] == 55
     assert cfg["mode_state_topic"] == "pivac/state/environment/inside/thermostat/MASTER_BR/mode"
     assert cfg["temperature_command_topic"] == "pivac/cmd/thermostat/MASTER_BR/temperature"
     assert cfg["mode_command_topic"] == "pivac/cmd/thermostat/MASTER_BR/mode"
-    assert sent["pivac/climate/MASTER_BR/target"] == "73.0"
+    # In heat the pair is cleared first and the single target goes last:
+    # Home Assistant keeps whichever set it heard last.
+    assert [(t, p) for t, p, _ in out if t.startswith("pivac/climate/")] == [
+        ("pivac/climate/MASTER_BR/low", "None"), ("pivac/climate/MASTER_BR/high", "None"),
+        ("pivac/climate/MASTER_BR/target", "73.0")]
     retained = {t: r for t, _, r in out}
     assert retained["homeassistant/climate/pivac/master_br/config"] is True
 
@@ -260,6 +263,19 @@ def test_climate_target_is_the_cool_setpoint_in_cool():
     values["environment.inside.thermostat.MASTER_BR.mode"] = "cool"
     _, out, _ = _run(values, {"thermostat_control": True})
     assert _by_topic(out)["pivac/climate/MASTER_BR/target"] == "77.0"
+
+
+def test_auto_publishes_the_pair_and_clears_the_single_target():
+    values = dict(_ZONE)
+    values["environment.inside.thermostat.MASTER_BR.mode"] = "auto"
+    bridge, out, _ = _run(values, {"thermostat_control": True})
+    assert [(t, p) for t, p, _ in out if t.startswith("pivac/climate/")] == [
+        ("pivac/climate/MASTER_BR/target", "None"), ("pivac/climate/MASTER_BR/low", "73.0"),
+        ("pivac/climate/MASTER_BR/high", "77.0")]
+    # Unchanged, nothing is sent until the republish interval; then all three.
+    del out[:]
+    bridge.cycle(_tree(values), NOW + 5)
+    assert not [t for t, _, _ in out if t.startswith("pivac/climate/")]
 
 
 def test_auto_is_offered_as_heat_cool_where_redlink_allows_it():
