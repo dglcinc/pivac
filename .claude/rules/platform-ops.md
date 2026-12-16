@@ -63,6 +63,7 @@ Sentry widgets use these SK paths (all under `hvac.boiler.sentry.*`):
 
 - **`pivac-ha-mqtt` (`pivac.HomeAssistantMQTT`) publishes only the paths its `RULES` table matches**, so a new Signal K path needs a rule there before it appears in Home Assistant, and a retired one goes under `remove:` in the config block. An entity's `unique_id` follows the Signal K path.
 - **Each AirMaster unit reports to Home Assistant itself**, so `environment.inside.hvac.ah.*` stays excluded apart from `LoopDelta`'s ΔT and flow; publishing the rest creates every entity twice.
+- **Home Assistant 2026.12 keeps its HTTP settings in storage, and an `http:` block in `configuration.yaml` is ignored.** Change them with the WebSocket command `http/config/configure` (the whole config, read first with `http/config`), which restarts Home Assistant on the new settings and reverts after five minutes unless `http/config/promote` follows. The settings in force trust the Pi alone as a proxy (`use_x_forwarded_for`, `trusted_proxies: 10.0.0.82`) and ban an address after ten failed logins. `https://ha.dglc.com` has no nginx Basic Auth because the phone app cannot pass it. The Terminal & SSH add-on listens on port 22 with the Mac mini's key (`ssh root@10.0.0.141`), for files under `/config`.
 - **A temperature difference goes out in °F with no device class.** Home Assistant's `temperature` conversion adds 32.
 
 ## Signal K Upgrade (if needed)

@@ -135,6 +135,7 @@ The per-node offsets, stored airflows, gates and history are in `.claude/rules/a
 - nginx site config: `/etc/nginx/sites-available/pivac`
 - nginx bowling proxy config: `/etc/nginx/sites-available/mlb.dglc.com` (proxies `mlb.dglc.com` → Mac Mini `10.0.0.84:5001`)
 - nginx registration demo: `/etc/nginx/sites-available/unico.dglc.com` proxies `unico.dglc.com` (a CNAME to `68lookout.dglc.com`, certbot certificate) to the `unico-demo` service on the Pi at `127.0.0.1:8437`. The app is a clone at `~/github/unico-registration-demo` run from `~/unico-demo-venv`, with its config and admin credentials in `/etc/unico-demo/config.toml` (mode 600) and its database in `/var/lib/unico-demo/`. It is no pivac unit and is in no pivac service list.
+- nginx Home Assistant proxy: `/etc/nginx/sites-available/ha.dglc.com` proxies `ha.dglc.com` (a CNAME to `68lookout.dglc.com`, certbot certificate) to `10.0.0.141:80`, with the upgrade map in `/etc/nginx/conf.d/ha-map.conf`. Home Assistant's side is in `.claude/rules/platform-ops.md`.
 - nginx AirMaster proxy: `/etc/nginx/snippets/airmaster.conf` with the cookie map in `/etc/nginx/conf.d/airmaster-map.conf` (both Pi-local). A new or renamed unit needs its block and its name in the two regex lists there, then a reload; the block's contents are in `.claude/rules/air-handlers.md`.
 - nginx catch-all: `/etc/nginx/sites-available/000-default-drop` is the `default_server` on 80 and 443. A request that names neither hostname (the public IP, `10.0.0.82`, a foreign name) is refused at the TLS handshake or closed with 444, so reach the Pi's web services by hostname, or by their own ports on the LAN.
 - sshd: `/etc/ssh/sshd_config.d/10-key-only.conf` sets key-only logins, root included (`PermitRootLogin prohibit-password`). A new machine needs its public key appended to `~/.ssh/authorized_keys` from one that already has access; xrdp and VNC still take the password.
@@ -165,6 +166,7 @@ All remote access goes through nginx on the Pi (`10.0.0.82`) over HTTPS. No VPN 
 | `https://68lookout.dglc.com/grafana/` | Grafana | Grafana own login |
 | `https://68lookout.dglc.com/sprinkler/` | OpenSprinkler (`10.0.0.17:5000`) | nginx Basic Auth |
 | `https://68lookout.dglc.com/airmaster` | AirMaster air-handler units: lands on `/airmaster/master-bedroom/` (10.0.0.182), with `/airmaster/great-room/` (10.0.0.183), `/airmaster/utility/` (10.0.0.184), `/airmaster/kids-room/` (10.0.0.187) and `/airmaster/kitchen/` (10.0.0.191) beside it; the page's tiles switch between them | nginx Basic Auth, then the unit's own login for changes |
+| `https://ha.dglc.com/` | Home Assistant (`10.0.0.141:80`) | Home Assistant's own login |
 | `https://mlb.dglc.com/` | Bowling League Tracker (Mac Mini `10.0.0.84:5001`) | Bowling app auth |
 | `https://unico.dglc.com/` | Unico equipment registration demo (`unico-demo` on the Pi, `127.0.0.1:8437`) | none; `/admin` has its own Basic Auth |
 
