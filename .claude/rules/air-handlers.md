@@ -61,11 +61,9 @@ Loaded when a file under its `paths:` is read; `CLAUDE.md` says to read it first
 
 An AirMaster unit's setup and admin passwords may appear in chat and tool output: they keep one unit's page from changing another and protect nothing else. Log in with the ledger password freely (`POST /api/login` with the header `X-AirMaster: 1`). The ledger `~/.config/airmaster/units.csv` and the label PDFs still stay out of the repo, and every other credential (Grafana, Shelly, RTSP) keeps its own rule.
 
-## AirMaster carrier Rev E
+## AirMaster power LED
 
-Changes held for the next carrier revision after Rev D:
-
-- **Move the power LED (LED1) from the Pico's 3V3 to a spare GPIO.** On Rev C and Rev D it is wired to 3V3 through R5 (220 Ω), so the firmware's brightness setting (`led`, 0 to 100, AirMaster 1.2.5, Arduino PR #29) dims only the five fan and call LEDs on GP8 to GP12. On those boards a larger R5 is the only way to dim it.
+**The power LED (LED1) stays wired to the Pico's 3V3 through R5 on every carrier**, so it shows power with no firmware running; David chose this on 2026-12-18 over a GPIO. The firmware's brightness setting (`led`, 0 to 100) dims only the five fan and call LEDs on GP8 to GP12. R5 is 4.7 kΩ on Rev D.1 and 220 Ω on Rev C and Rev D, where a larger R5 is the only way to dim it.
 
 ## Reference docs
 

@@ -139,7 +139,8 @@ for ref, y, lab, rref, net, pin, part in LED:
     fp = B.lib(ref, "LED_SMD", "LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder", LX, y, 0, value="0805 " + part)
     if B.pad_xy(ref, 1)[0] > LX:       # the cathode goes outboard
         fp.SetOrientationDegrees(180)
-    r = B.lib(rref, *R_0805, LX + 3.1, y, 90, value="220R")
+    # the power LED is lit steadily and the others by PWM at the unit's setting, so R5 is 4k7 to sit among them
+    r = B.lib(rref, *R_0805, LX + 3.1, y, 90, value="220R" if pin else "4k7")
     B.text(lab, LX + 1.2, y - 1.6, size=0.6, bold=True)        # the LED's name and its call, in the gap above it
 
 # --- USB lockout (Rev C's circuit), on the front: a laptop on the micro-USB cuts U1 off the Pico and J4 off its data.
@@ -215,7 +216,8 @@ nets("C3", (1, "3V3"), (2, "GND"))
 # ADS1115 MSOP-10: 1 ADDR, 2 ALERT, 3 GND, 4 AIN0, 5 AIN1, 6 AIN2, 7 AIN3, 8 VDD, 9 SDA, 10 SCL
 nets("U3", (1, "GND"), (3, "GND"), (4, "SUP"), (5, "RET"), (6, "3V3"), (7, "3V3"), (8, "3V3"), (9, "SDA"), (10, "SCL"))
 nets("C4", (1, "3V3"), (2, "GND"))
-# LEDs: 3V3 for power; Y1 GP8 pin 11, Y2 GP9 pin 12, W1 GP10 pin 14, W2 GP11 pin 15, fan GP12 pin 16
+# LEDs: 3V3 for power, so it shows power whatever the firmware does; Y1 GP8 pin 11, Y2 GP9 pin 12, W1 GP10 pin 14,
+# W2 GP11 pin 15, fan GP12 pin 16
 for ref, y, lab, rref, net, pin, part in LED:
     nets(rref, (1, "A_" + ref), (2, net)); nets(ref, (2, "A_" + ref), (1, "GND"))
     if pin:
@@ -355,6 +357,12 @@ path("COM", "B.Cu", (56.2, 2.6), (52.9, 5.9), (52.9, 11.0))
 gb.monogram(B, 5.7, 40.3, 0.6)         # smaller than Rev C's, to stand clear of the LED names
 B.text("AirMaster", 12.1, 39.5, size=0.9, bold=True)       # the two lines centred on each other and on the monogram
 B.text("Rev D.1", 12.1, 41.15, size=0.7)
+# U3 and U5 share a package and each kills the board in the other's place, so each position names its part
+B.text("ADS1115", 13.55, 29.1, size=0.6, bold=True)
+B.text("FSUSB42", 5.6, 22.5, size=0.6, bold=True)
+# a cable in the Pico's micro-USB raises OE and U5 disconnects J4; the front has no room beside the Pico's jack, so the back says it, under that jack
+B.text("MICRO-USB IN", CX, 8.2, layer="B.SilkS", size=0.8, bold=True)
+B.text("TURNS J4 OFF", CX, 9.7, layer="B.SilkS", size=0.8, bold=True)
 # the sensor legends leave no room beside the title block on the front, so the licence goes on the back, in the
 # open pour under the Pico
 B.text("\u00a9 2026 David Lewis", CX, 49.6, layer="B.SilkS", size=0.9)
@@ -364,6 +372,7 @@ REFS = [("F1", 52.3, 14.2, 90, 0.8), ("D2", 57.7, 13.0, 90, 0.8), ("C1", 55.1, 2
         ("R11", 41.57, 4.7, 0, 0.6), ("R12", 41.57, 5.9, 0, 0.6), ("Q1", 44.1, 11.8, 0, 0.6), ("J1", 52.95, 2.6, 90, 0.7),
         ("J2", 44.6, 47.7, 0, 0.7), ("J3", -4.4, 47.7, 0, 0.7), ("J5", 7.1, 47.7, 0, 0.7), ("J4", -1.65, 10.4, 0, 0.7),     # each beside its own pads
         ("R13", -0.6, B.pad_xy("R13", 1)[1], 0, 0.7), ("C7", 0.8, 18.0, 0, 0.6), ("U5", 6.2, 21.25, 0, 0.7),
+        ("U3", 10.35, 29.1, 0, 0.6),
         ("R1", 2.2, 26.5, 90, 0.7), ("R3", 2.2, 30.5, 90, 0.7), ("C5", 2.2, 34.5, 90, 0.7),
         ("R2", 5.3, 26.5, 90, 0.7), ("R4", 5.3, 30.5, 90, 0.7), ("C6", 5.3, 34.5, 90, 0.7)]
 for ref, y, lab, rref, net, pin, part in LED:

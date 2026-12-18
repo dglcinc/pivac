@@ -61,6 +61,7 @@ if REV == "d":      # Rev D: every part from JLCPCB's stock, a basic part where 
     part("U1", "URB4805S-3WR3", "C20198635", EXT, 3.589)
     part("J1", "1803277 MC 1,5/2-G-3,81", "C480537", EXT, 0.638)
     part("J4", "U-A-24SS-W-1 USB-A", "C283549", EXT, 0.190)
+    part("R5", "4.7k 1% 0805", "C17673", BASIC, 0.003)      # the power LED, lit steadily from 3V3
 
 # Left for the bench, with the reason. J3 and U4 had no stock at JLCPCB on 2026-11-16; U4 also needs its two USB
 # holes filled from the back by hand, and U1, J1 and J4 are through-hole.
