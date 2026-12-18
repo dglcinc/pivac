@@ -61,6 +61,10 @@ Loaded when a file under its `paths:` is read; `CLAUDE.md` says to read it first
 
 An AirMaster unit's setup and admin passwords may appear in chat and tool output: they keep one unit's page from changing another and protect nothing else. Log in with the ledger password freely (`POST /api/login` with the header `X-AirMaster: 1`). The ledger `~/.config/airmaster/units.csv` and the label PDFs still stay out of the repo, and every other credential (Grafana, Shelly, RTSP) keeps its own rule.
 
+## Answering on parts, cost and build
+
+- **Treat the AirMaster carrier as hand-built.** Leave JLCPCB assembly, its part prices and its BOM out of parts, cost and build answers unless David raises it (his instruction of 2026-11-29). JLCPCB as the bare-board fabricator is in scope. `docs/airmaster/rev-d/airmaster-unit-cost.md` holds the assembly figures he asked for on 2026-12-16.
+
 ## AirMaster power LED
 
 **The power LED (LED1) stays wired to the Pico's 3V3 through R5 on every carrier**, so it shows power with no firmware running; David chose this on 2026-12-18 over a GPIO. The firmware's brightness setting (`led`, 0 to 100) dims only the five fan and call LEDs on GP8 to GP12. R5 is 4.7 kΩ on Rev D.1 and 220 Ω on Rev C and Rev D, where a larger R5 is the only way to dim it.
