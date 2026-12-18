@@ -55,9 +55,9 @@ Three drawings carry the detail: `air-handler-pico-revd-board-front.svg` and `ai
 | C1 | 47 µF 50 V | C445256 |
 | C2 | 100 µF 6.3 V 1206 | C15008 |
 | C3–C7 | 100 nF 0805 | C49678 |
-| R1, R2 | 4k7 0805 | C17673 |
+| R1, R2, R5 | 4k7 0805 | C17673 |
 | R3, R4 | 10k0 0.1 % 0805 | C110775 |
-| R5–R10 | 220 Ω 0805 | C17557 |
+| R6–R10 | 220 Ω 0805 | C17557 |
 | R11 | 100 k 0805 | C149504 |
 | R12 | 22 k 0805 | C17560 |
 | R13 | 33 k 0805 | C17633 |
@@ -75,11 +75,11 @@ Three drawings carry the detail: `air-handler-pico-revd-board-front.svg` and `ai
 7. U1, J1: through-hole, nine joints. JLCPCB solders them, or they take three minutes with the iron. The surface-mount converters of this rating (Traco TMR 3-4811WISM, TDN 3-4811WISM) cost $45 to $49 at JLCPCB against $3.59.
    J1: the 3.81 mm header of Rev B and Rev C, so the 24 VAC screw plug is unlike every other plug on the board and cannot enter a sensor header.
    J4: a surface-mount USB-A jack: four signal pads, a 2.2 × 5.0 mm shell pad each side and two plastic pegs in unplated 1.3 mm holes. Its face stands 2.8 mm past the board edge, flush with the outside of the top's wall, which keeps its pads clear of U5. Pads are from HRO's drawing and JLCPCB's footprint. HRO is sold by LCSC and JLCPCB only. For a hand build the Same Sky UJ2-AH-1-SMT-TR fits the same pads (Digi-Key 102-4133-1-ND, 16,550 in stock at $1.39; Mouser 490-UJ2-AH-1-SMT-TR, 17,067 at $1.39 plus tariff, both on 2026-11-23): its drawing gives pegs 5.00 mm apart in 1.30 mm holes, shell pads 2.15 × 4.80 mm centred 7.33 mm out, the signal row on the 2.5, 2.0, 2.5 mm pitch and the face 10.25 mm from the pegs against the footprint's 10.2 mm. The comparison is from the drawings; no UJ2 has been placed on a board. The Adam Tech USB-A-S-RA-TSMT and Samtec USB-A-S-x-x-SM2 take the same pads with the face 0.65 and 1.3 mm further in, and the Amphenol 87583 and Würth 629104190121 do not fit.
-8. LED1–LED6: one column down the left strip at x 3.2, y 21 to 41, 4 mm apart, cathodes outboard on a ground bus that runs up to the GND test loop. Each LED's reference and its call (`LED3 Y1`) stand in the gap above it, and its resistor's reference beside the resistor.
+8. LED1–LED6: one column down the left strip at x 3.2, y 21 to 41, 4 mm apart, cathodes outboard on a ground bus that runs up to the GND test loop. Each LED's reference and its call (`LED3 Y1`) stand in the gap above it, and its resistor's reference beside the resistor. LED1 is wired to `3V3` through R5, so it shows power with no firmware running and takes no brightness setting. R5 is 4k7, about 0.25 mA, so the steady green light sits among the other five, which the firmware lights by PWM at the unit's setting through 220 Ω.
 9. U5, C7, R13: under the jack's pins, with U5's HSD1 pair going straight up into the jack's pins 2 and 3. Q1, R11 and R12 stand beside the Pico's VBUS and VSYS pins.
 10. The licence legend is on the back under the Pico, since the sensor legends leave no room beside the title block. The title block reads `AirMaster` over `Rev D`, centred on the monogram.
 11. R12 stands 2.4 mm below R11 so both references fit between them, and J1 to J5 each carry their reference beside their own pads.
-12. U3, U5: the 0.5 mm parts have hand-build pads. Each pad is 0.28 mm wide, which leaves a 0.22 mm dam of solder mask between neighbours, and 0.5 mm longer at its toe than KiCad's stock MSOP-10 pad. U5's row toward the jack gains 0.3 mm and stands 0.45 mm from J4's pads. U3 stands 0.3 mm right of its Rev D position, so its longer pads clear R4 and C6.
+12. U3, U5: the 0.5 mm parts have hand-build pads. Each pad is 0.28 mm wide, which leaves a 0.22 mm dam of solder mask between neighbours, and 0.5 mm longer at its toe than KiCad's stock MSOP-10 pad. U5's row toward the jack gains 0.3 mm and stands 0.45 mm from J4's pads. U3 stands 0.3 mm right of its Rev D position, so its longer pads clear R4 and C6. The two share a package, and each in the other's place stops the board, so the silkscreen names the part at each position: `ADS1115` beside the U3 reference and `FSUSB42` under the U5 reference.
 
 The top's four pins meet the board at x 2.4, y 14.5; x 62.6, y 7.6; x 2.4, y 44.1; and x 49.5, y 42.0. The nearest pad to any of them is 0.95 mm away.
 
@@ -104,6 +104,7 @@ The top's four pins meet the board at x 2.4, y 14.5; x 62.6, y 7.6; x 2.4, y 44.
 2. `D+`, `D−`: the column holes are the U5 end of the USB pair. Each beeps to its filled hole under the Pico's micro-USB, which proves the hole took solder and the track to U5 is whole. A micro-USB cable plugged into the Pico, beeped from its USB-A plug (pin 3 `D+`, pin 2 `D−`) to the column, also proves the joint to the Pico's pad.
 3. `SDA`, `SCL`: 4k7 to `3V3` is R1 and R2; a bridge at U2 or U3 changes it.
 4. The column cannot be reached from the front once the Pico is on.
+5. Under the Pico's micro-USB the back reads `MICRO-USB IN TURNS J4 OFF`: a cable there raises `OE` and U5 disconnects the jack, so J4 is tested on 24 VAC with the micro-USB empty. The front has no room for the legend beside that jack.
 
 ## The case
 
@@ -208,7 +209,7 @@ The pipe is clear polycarbonate, 12.7 mm long, with a 1.9 mm body and a 2.3 mm h
 | BOM | `ahpd-board-d1-jlc-bom.csv` |
 | CPL | `ahpd-board-d1-jlc-cpl.csv` |
 
-The board in these files is Rev D.1 and says so on its front. A board marked `Rev D` has the stock pads at U3 and U5.
+The board in these files is Rev D.1 and says so on its front. A board marked `Rev D` has the stock pads at U3 and U5, 220 Ω at R5, no part names at U3 and U5 and no J4 legend on its back.
 
 The assembly is one side: 40 parts on 26 BOM lines, 148 surface-mount joints and nine through-hole joints on U1 and J1. Eleven lines are basic parts and fifteen extended. The parts cost $27.99 a board, of which the Pico W is $12.84. Stock and prices are JLCPCB's of 2026-11-16.
 
@@ -231,5 +232,4 @@ Through-hole soldering of U1 and J1 (about $4 an order by JLCPCB's FAQ), shippin
 2. The URB4805S-3WR3 on the bench: start-up on the half-wave rail, whose valley is about 27 V, and ripple at the node's load.
 3. RSSI in the closed printed case, against the Rev B figure in the Hammond box.
 4. The windowless top on its first print: brightness through the 0.8 mm floor, bleed between spots, and the angle from which each can be read.
-5. The headers. The five Phoenix 1808190 headers in stock have not been compared with the 1778764 footprint of J3 and J5.
-6. U1's alternatives. The Mean Well SPBW03G-05 body is not in the case's fit check.
+5. U1's alternatives. The Mean Well SPBW03G-05 body is not in the case's fit check.

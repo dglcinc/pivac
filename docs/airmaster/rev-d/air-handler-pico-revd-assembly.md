@@ -23,9 +23,9 @@ Part is the maker's number, which the seller prints on the bag beside its own. S
 | U1 | AM3GH-4805SH30LPZ | 24 V to 5 V | DK 11-29 (3), note 1 |
 | U1 | TMR 3-4811WI | the same | old carrier, note 1 |
 | U1 | TEC 3-4811WI | the same | old carrier, note 1 |
-| R1, R2 | RC0805FR-074K7L | 4.7 k | Rev C stock |
+| R1, R2, R5 | RC0805FR-074K7L | 4.7 k | Rev C stock |
 | R3, R4 | RT0805BRD0710KL | 10 k 0.1 % | Rev C stock |
-| R5–R10 | ERJ-6ENF2200V | 220 Ω | Rev C stock, note 8 |
+| R6–R10 | ERJ-6ENF2200V | 220 Ω | Rev C stock, note 8 |
 | R11 | RC0805FR-07100KL | 100 k | Rev C stock |
 | R12 | RC0805FR-0722KL | 22 k | Rev C stock |
 | R13 | RC0805FR-0733KL | 33 k | Rev C stock |
@@ -41,7 +41,7 @@ Part is the maker's number, which the seller prints on the bag beside its own. S
 | LED5, LED6 | 0805 red | W1, W2 | Amazon kit, note 7 |
 | J1 | 3.81 mm 2-pin header | 24 VAC | Rev C stock |
 | J2 | 1778777 | PTSM 3-pin header | note 4 |
-| J3, J5 | 1778764 | PTSM 2-pin header | DK 11-29 (15) |
+| J3, J5 | 1778764 | PTSM 2-pin header | DK 11-29 (15), note 10 |
 | J4 | UJ2-AH-1-SMT-TR | USB-A jack | DK 11-29 (10), note 5 |
 | Plug, J1 | 3.81 mm 2-pin screw plug | 24 VAC | Rev C stock |
 | Plug, J2 | 1778845 | PTSM 3-pin plug | Rev C stock |
@@ -62,9 +62,9 @@ The Digi-Key numbers are read from the order confirmations of 2026-10-31, 11-10 
 | U1 | AM3GH-4805SH30LPZ | 5245-AM3GH-4805SH30LPZ-ND | |
 | U1 | TMR 3-4811WI | | 495-TMR-3-4811WI |
 | U1 | TEC 3-4811WI | 1951-1492-ND | 495-TEC3-4811WI |
-| R1, R2 | RC0805FR-074K7L | | 603-RC0805FR-074K7L |
+| R1, R2, R5 | RC0805FR-074K7L | | 603-RC0805FR-074K7L |
 | R3, R4 | RT0805BRD0710KL | YAG1763CT-ND | 603-RT0805BRD0710KL |
-| R5–R10 | ERJ-6ENF2200V | | 667-ERJ-6ENF2200V |
+| R6–R10 | ERJ-6ENF2200V | | 667-ERJ-6ENF2200V |
 | R11 | RC0805FR-07100KL | | 603-RC0805FR-07100KL |
 | R12 | RC0805FR-0722KL | | 603-RC0805FR-0722KL |
 | R13 | RC0805FR-0733KL | | 603-RC0805FR-0733KL |
@@ -89,15 +89,16 @@ The LEDs are the 200-piece 0805 kit, Amazon B09Y1K1MFD. The J1 header and its pl
 5. J4: the footprint is drawn for the HRO jack and the UJ2 matches it by its drawing. Seat the first one dry and check that both pegs enter and the four signal pins lie on their pads.
 6. The well top has a hole over each LED and takes no light pipe. The 18 Bivar PLPC2-500 on the order belong to the pipe top.
 7. The LEDs are unbranded. Find each one's cathode with the meter's diode test before it goes on: the LED glows with the red lead on the anode.
-8. R5–R10: a bag marked RC0805FR-07220RL (Digi-Key 311-220CRCT-ND) is also 220 Ω in 0805 and fits. The bag marked RC0603FR-07220RL is 0603 and does not.
+8. R6–R10: a bag marked RC0805FR-07220RL (Digi-Key 311-220CRCT-ND) is also 220 Ω in 0805 and fits. The bag marked RC0603FR-07220RL is 0603 and does not.
 9. D2: the bag from the order of 2026-10-31 reads SMAJ43CALFCT-ND. Both are SMAJ43CA.
+10. J3, J5: the Phoenix 1808190 header fits the same pads and works here.
 
 ## Assembly order
 
 Work flattest to tallest. For each two-pad part, tin one pad, slide the part in against the molten tin, solder the other end, then reflow the first. Check the red dot on the drawing before soldering any part with a pad 1.
 
-1. **U3, U2, U5, Q1.** U3 and U5 have 0.5 mm pitch and go on first, with solder paste and hot air. They share the MSOP-10 package and each fits the other's pads, so read the top mark before placing either: U3, the ADS1115, is marked `BOGI`. Lay a thin line of paste across each row of pads from a syringe, set the chip in it with its dot to pad 1, and heat at about 300 °C until the paste flows on every pin and the chip settles. Clear a bridge with flux and braid laid against the body. U5 goes on before the jack, whose pads end 0.45 mm from its upper row. U2 and Q1 take the iron. U2's marking must say DS2482 and -100.
-2. **R1–R13, C3–C7.** R3 and R4 are the 0.1 % parts; keep them apart from R1 and R2. Each reference is printed beside its part.
+1. **U3, U2, U5, Q1.** U3 and U5 have 0.5 mm pitch and go on first, with solder paste and hot air. They share the MSOP-10 package and each fits the other's pads, so read the top mark before placing either: U3, the ADS1115, is marked `BOGI`. The board names the part at each position, `ADS1115` at U3 and `FSUSB42` at U5. Lay a thin line of paste across each row of pads from a syringe, set the chip in it with its dot to pad 1, and heat at about 300 °C until the paste flows on every pin and the chip settles. Clear a bridge with flux and braid laid against the body. U5 goes on before the jack, whose pads end 0.45 mm from its upper row. U2 and Q1 take the iron. U2's marking must say DS2482 and -100.
+2. **R1–R13, C3–C7.** R3 and R4 are the 0.1 % parts; keep them apart from R1 and R2. R5, beside the PWR LED, is 4.7 k like R1 and R2; R6 to R10 are 220 Ω. Each reference is printed beside its part.
 3. **LED1–LED6.** From the top: green PWR, yellow FAN, blue Y1, blue Y2, red W1, red W2. Each cathode goes to the outer pad at the board edge. Keep the iron brief, because the lens is plastic.
 4. **D1, D2, F1, C2.** D1's band goes to the dot. D2, F1 and C2 have no polarity.
 5. **J4.** Press the two pegs into their holes with the jack flat on the board. Solder one shell pad, check that it sits square with its face past the board edge, then the four signal pins and the other shell pad. Look along the pins with a lens for a bridge.
