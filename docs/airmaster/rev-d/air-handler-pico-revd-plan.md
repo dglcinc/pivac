@@ -232,5 +232,4 @@ Through-hole soldering of U1 and J1 (about $4 an order by JLCPCB's FAQ), shippin
 2. The URB4805S-3WR3 on the bench: start-up on the half-wave rail, whose valley is about 27 V, and ripple at the node's load.
 3. RSSI in the closed printed case, against the Rev B figure in the Hammond box.
 4. The windowless top on its first print: brightness through the 0.8 mm floor, bleed between spots, and the angle from which each can be read.
-5. The headers. The five Phoenix 1808190 headers in stock have not been compared with the 1778764 footprint of J3 and J5.
-6. U1's alternatives. The Mean Well SPBW03G-05 body is not in the case's fit check.
+5. U1's alternatives. The Mean Well SPBW03G-05 body is not in the case's fit check.

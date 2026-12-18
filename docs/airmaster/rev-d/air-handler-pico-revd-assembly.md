@@ -41,7 +41,7 @@ Part is the maker's number, which the seller prints on the bag beside its own. S
 | LED5, LED6 | 0805 red | W1, W2 | Amazon kit, note 7 |
 | J1 | 3.81 mm 2-pin header | 24 VAC | Rev C stock |
 | J2 | 1778777 | PTSM 3-pin header | note 4 |
-| J3, J5 | 1778764 | PTSM 2-pin header | DK 11-29 (15) |
+| J3, J5 | 1778764 | PTSM 2-pin header | DK 11-29 (15), note 10 |
 | J4 | UJ2-AH-1-SMT-TR | USB-A jack | DK 11-29 (10), note 5 |
 | Plug, J1 | 3.81 mm 2-pin screw plug | 24 VAC | Rev C stock |
 | Plug, J2 | 1778845 | PTSM 3-pin plug | Rev C stock |
@@ -91,6 +91,7 @@ The LEDs are the 200-piece 0805 kit, Amazon B09Y1K1MFD. The J1 header and its pl
 7. The LEDs are unbranded. Find each one's cathode with the meter's diode test before it goes on: the LED glows with the red lead on the anode.
 8. R6–R10: a bag marked RC0805FR-07220RL (Digi-Key 311-220CRCT-ND) is also 220 Ω in 0805 and fits. The bag marked RC0603FR-07220RL is 0603 and does not.
 9. D2: the bag from the order of 2026-10-31 reads SMAJ43CALFCT-ND. Both are SMAJ43CA.
+10. J3, J5: the Phoenix 1808190 header fits the same pads and works here.
 
 ## Assembly order
 
