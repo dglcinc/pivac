@@ -103,6 +103,7 @@ Signal K settings are at `/home/pi/.signalk/settings.json` — `pipedProviders` 
 | pivac-loop-delta        | pivac.LoopDelta         | Gated per-run loop ΔT (derived; reads Signal K)   | none — derived |
 | pivac-grafana-alerts    | pivac.GrafanaAlerts     | Grafana alert state → Signal K notifications (derived; reads Grafana's API) | 127.0.0.1:4000 |
 | pivac-ha-mqtt           | pivac.HomeAssistantMQTT | Signal K values → Home Assistant entities over MQTT discovery (derived; reads Signal K) | broker 10.0.0.141:1883 |
+| pivac-ha-fan            | pivac.HomeAssistantFan  | Great room Haiku ceiling fan: speed, direction, auto, its temperature and occupancy (derived; reads Home Assistant's API) | 10.0.0.141 |
 
 **Air-handler nodes.** Each of the five Unico air handlers has an AirMaster Pico W carrier with the coil water pair, the supply and return air beads and the SCB tap on J4, powered from the Unico's 24 VAC. Each has two services: `pivac-ah-<zone>` (config section `pivac.UnicoAH_<Zone>`, loads `pivac.ArduinoSensor`) and `pivac-scb-<zone>` (section `pivac.UnicoSCB_<Zone>`, loads `pivac.UnicoSCB` with `node: http://<ip>/`). Paths sit under `environment.inside.hvac.ah.<zone>`. Every offset lives on the unit.
 
@@ -216,7 +217,7 @@ This file holds what every session needs. The rules for each subsystem are in `.
 | Relay inputs, GPIO, INT and EXT boards, board designs in `hardware/` | `.claude/rules/relays-io-boards.md` | `io-boards/` (`perfboard`, `rev-a` to `rev-c`), `cdp-chiller-rework-plan.md`, `new-pi-cutover.md` |
 | Sentry reader, its camera, boiler display values | `.claude/rules/sentry.md` | `sentry-cv-notes.md` |
 | Dashboards, InfluxDB queries, alert rules, the email bridge, push | `.claude/rules/grafana.md` | `grafana-alerting-notes.md` |
-| RedLink thermostats, Emporia, sprinkler, domestic water, pressure Arduinos, Shelly plugs, Arduino watchdog | `.claude/rules/other-sources.md` | `emporia-notes.md`, `operational-notes.md` |
+| RedLink thermostats, Emporia, sprinkler, domestic water, pressure Arduinos, Shelly plugs, Arduino watchdog, ceiling fan | `.claude/rules/other-sources.md` | `emporia-notes.md`, `operational-notes.md` |
 | The Pi, Signal K, nginx, WilhelmSK, network, backups, SD clone | `.claude/rules/platform-ops.md` | `operational-notes.md` |
 
 ## Hard rules
@@ -261,6 +262,7 @@ These hold whatever the task, whether or not a topic file is loaded.
 | `LoopDelta` | Derived from Signal K: gated ΔT per loop and per air-handler coil pair; a number is live, `0` is idle, a gap is a stale source | `air-handlers.md` |
 | `GrafanaAlerts` | Derived from Grafana's API: every alert rule → `notifications.pivac.<uid>` | `grafana.md` |
 | `HomeAssistantMQTT` | Derived from Signal K: publishes the paths its `RULES` table matches to the Home Assistant broker, with discovery; sends nothing to Signal K | `platform-ops.md` |
+| `HomeAssistantFan` | Derived from Home Assistant's API: a ceiling fan's entities → `environment.inside.<room>.fan.*`; read only | `other-sources.md` |
 | `Sprinkler` | OpenSprinkler local API (10.0.0.17:5000) → `environment.water.irrigation.*` | `other-sources.md` |
 | `UnicoSCB` | A Unico air handler's control board, read passively through its AirMaster node | `air-handlers.md` |
 | `WaterMeter`, `TED5000`, `FlirFX` | Retired or disabled | `other-sources.md` |
