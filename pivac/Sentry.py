@@ -82,6 +82,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import statistics
 import time
 
@@ -125,6 +126,11 @@ def _require_cv():
 # RTSP helpers
 # ---------------------------------------------------------------------------
 
+def _redact_url(url: str) -> str:
+    """The URL with its user and password replaced, safe for a log line."""
+    return re.sub(r"//[^/]*@", "//***@", url, count=1)
+
+
 def _open_stream(rtsp_url: str, timeout_sec: int = 10):
     cv2, _ = _require_cv()
     cap = cv2.VideoCapture(rtsp_url, cv2.CAP_FFMPEG)
@@ -135,7 +141,7 @@ def _open_stream(rtsp_url: str, timeout_sec: int = 10):
             return cap
         time.sleep(0.5)
     cap.release()
-    raise RuntimeError("Could not open RTSP stream: %s" % rtsp_url)
+    raise RuntimeError("Could not open RTSP stream: %s" % _redact_url(rtsp_url))
 
 
 def _to_gray(img):
