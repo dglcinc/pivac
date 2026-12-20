@@ -40,6 +40,8 @@ The second datasource UID `bdj9fji0j5logc` (used by Relays, Temps, Stats, Chille
 
 **ΔT panel (21)** plots warm minus cold for the primary and both secondaries on soft limits of −2 to +8 °F; never a hard min/max and never `axisCenteredZero`.
 
+**Fan panel (22)** plots great room return air minus thermostat, multiplied by `min(air.flowing)` so it reads 0 unless the air handler ran the whole interval, against the ceiling fan's speed on the right axis (0 to 7). The return bead reads coil heat with the blower stopped, so never plot it ungated.
+
 **Shared y-axis:** two series only share one axis with the same explicit `axisPlacement` and the same unit; `auto` ≠ `left`, and close-magnitude series must both be unitless.
 
 ## Grafana Sub-path Configuration
