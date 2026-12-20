@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright David Lewis
+# Ceiling fan state from Home Assistant -> Signal K. Merge this block into
+# /etc/pivac/config.yml.
+#
+# Home Assistant owns the fan; this module only reads its entities. Each fan
+# publishes <sk_path>.speed (0 off, 1..N), .direction (1 forward, 0 reverse),
+# .auto (1 while the auto preset is in force) and, when the entities are
+# named, .temperature (K) and .occupancy (0/1).
+#
+# `token_file` holds a Home Assistant long-lived access token (profile page ->
+# Security -> Long-lived access tokens), mode 600, owner pi. It is Pi-local:
+# it never goes in the repo.
+pivac.HomeAssistantFan:
+  description: Ceiling fan state read from Home Assistant
+  enabled: true
+  ha_url: http://10.0.0.141
+  token_file: /home/pi/.config/homeassistant/pivac-fan.key
+  request_timeout: 5
+  daemon_sleep: 30
+  fans:
+    greatroom:
+      entity: fan.great_room_my_fan
+      temperature_entity: sensor.great_room_my_fan_temperature
+      occupancy_entity: binary_sensor.great_room_my_fan_occupancy
+      sk_path: environment.inside.greatroom.fan

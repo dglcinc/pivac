@@ -20,7 +20,7 @@ set -euo pipefail
 PIVAC_SVCS=(pivac-1wire pivac-redlink pivac-gpio pivac-arduino-psi
             pivac-arduino-therm-psi pivac-emporia pivac-sentry
             pivac-sprinkler pivac-domestic-water pivac-chiltrix pivac-loop-delta
-            pivac-grafana-alerts pivac-ha-mqtt pivac-ah-mbr pivac-ah-utility pivac-scb-utility pivac-scb-mbr
+            pivac-grafana-alerts pivac-ha-mqtt pivac-ha-fan pivac-ah-mbr pivac-ah-utility pivac-scb-utility pivac-scb-mbr
             pivac-ah-greatroom pivac-scb-greatroom pivac-ah-kids pivac-scb-kids
             pivac-ah-kitchen pivac-scb-kitchen)
 

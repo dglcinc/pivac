@@ -7,6 +7,8 @@ paths:
   - "pivac/DomesticWater.py"
   - "pivac/ArduinoSensor.py"
   - "pivac/WaterMeter.py"
+  - "pivac/HomeAssistantFan.py"
+  - "tests/test_ha_fan.py"
   - "scripts/emporia-*.py"
   - "scripts/arduino-watchdog.sh"
   - "scripts/systemd/arduino-watchdog.*"
@@ -104,6 +106,10 @@ Deploy after editing the script/units:
 sudo cp ~/github/pivac/scripts/systemd/arduino-watchdog.{service,timer} /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now arduino-watchdog.timer
 ```
+
+## Ceiling fan (`pivac.HomeAssistantFan`)
+
+The great room has a Big Ass Fans Haiku, installed 2026-12-19, which Home Assistant reaches through its Big Ass Fans integration as `fan.great_room_my_fan`. Home Assistant makes every change to the fan; `pivac-ha-fan` reads three entities from its REST API every 30 s and publishes `environment.inside.greatroom.fan.speed` (0 off, 1 to 7), `.direction` (1 forward, 0 reverse), `.auto` (1 while the Auto Comfort preset is in force), `.temperature` (the fan's own sensor, K) and `.occupancy` (0/1). An entity that reads `unavailable` leaves its path stale. The token is a Home Assistant long-lived access token in `/home/pi/.config/homeassistant/pivac-fan.key` (mode 600), named by `token_file` in the config block; `config/config.ha-fan-sample.yml` is the block. Another fan is another entry under `fans:`. These are separate from `environment.inside.hvac.ah.greatroom.fan.*`, which is the air handler's blower.
 
 ## Modules
 
