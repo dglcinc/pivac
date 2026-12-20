@@ -66,7 +66,9 @@ _TARGET = (
 def _set_speed(speed_template):
     return [
         {"action": "fan.set_percentage", "target": {"entity_id": FAN},
-         "data": {"percentage": "{{ ((%s) | int * 100 / %d) | round | int }}"
+         # Rounded down: Home Assistant turns a percentage into a step by
+         # rounding up, so 29 % (2 of 7, rounded) lands on step 3.
+         "data": {"percentage": "{{ ((%s) | int * 100 / %d) | int }}"
                   % (speed_template, SPEEDS)}},
         {"if": [{"condition": "template",
                  "value_template": "{{ state_attr('%s', 'direction') != 'forward' }}" % FAN}],
