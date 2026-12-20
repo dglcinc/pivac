@@ -100,7 +100,7 @@ Two **Shelly Plug US Gen4** (`S4PL-00116US`, FW `1.7.99-plugusg4prod1`) on WiFi 
 
 **Design notes:** Tunables are env-overridable in the `.service` (`DOWN_THRESHOLD_S`, `CYCLE_MIN_INTERVAL_S`, `OFF_DWELL_S`, `PROBE_RETRIES`). Watch it with `journalctl -u arduino-watchdog -n 30` (silent on the happy path — logs only when a board is down or a cycle is issued).
 
-**Sentry camera.** `sentry-camera-watchdog.timer` runs the same script every 5 min with `BOARDS_STR=10.0.0.19 SHELLY=10.0.0.118 PROBE=tcp:554` and its own state in `/run/sentry-camera-watchdog/`: when the camera's RTSP port refuses connections for 15 min, it cycles the BoilerCam plug, at most once an hour. `PROBE=tcp:<port>` replaces the HTTP check, since the camera serves no web page. Watch it with `journalctl -u sentry-camera-watchdog -n 30`; deploy it as below with its own unit names. The hangs behind it are in `docs/operational-notes.md`, Shelly plugs.
+**Sentry camera.** `sentry-camera-watchdog.timer` runs the same script every 5 min with `BOARDS_STR=10.0.0.19 SHELLY=10.0.0.118 PROBE=tcp:554 DOWN_THRESHOLD_S=240` and its own state in `/run/sentry-camera-watchdog/`: when the camera's RTSP port refuses connections at two checks in a row, 5 to 10 min into a hang, it cycles the BoilerCam plug, at most once an hour. `PROBE=tcp:<port>` replaces the HTTP check, since the camera serves no web page. Watch it with `journalctl -u sentry-camera-watchdog -n 30`; deploy it as below with its own unit names. The hangs behind it are in `docs/operational-notes.md`, Shelly plugs.
 
 Deploy after editing the script/units:
 ```bash
