@@ -8,7 +8,7 @@ After=network.target
 Type=oneshot
 User=pi
 # The Tapo C120 (10.0.0.19) hangs while still associated to WiFi: no ping, no RTSP. It runs from
-# the "PivacPower" Shelly plug (10.0.0.118). The script is the pressure boards' watchdog with a
+# the "BoilerCam" Shelly plug (10.0.0.118). The script is the pressure boards' watchdog with a
 # TCP probe of the RTSP port; its 15 min threshold and 1 h rate limit apply unchanged.
 RuntimeDirectory=sentry-camera-watchdog
 RuntimeDirectoryPreserve=yes

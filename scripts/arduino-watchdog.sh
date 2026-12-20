@@ -20,7 +20,7 @@
 # grace period rather than being cycled on stale state. Logs go to journald (systemctl status /
 # journalctl -u arduino-watchdog). It touches only the plug named in SHELLY.
 #
-# The same script guards the Sentry reader's Tapo camera (10.0.0.19) on the "PivacPower" plug
+# The same script guards the Sentry reader's Tapo camera (10.0.0.19) on the "BoilerCam" plug
 # (10.0.0.118) through sentry-camera-watchdog.service, which sets BOARDS_STR, SHELLY, STATE_DIR
 # and PROBE=tcp:554: the camera serves RTSP and no web page, and when it hangs it stays
 # associated to WiFi while answering nothing.
