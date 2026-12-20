@@ -19,7 +19,7 @@ vaulted ceiling.  The air handler's return grille is up there, so return air
 minus the thermostat's reading measures the stratification, but only while the
 blower moves room air past the bead: idle, the bead soaks in the coil's heat.
 
-Every five minutes, once air has flowed for three minutes, the automation
+Every two minutes, once air has flowed for three minutes, the automation
 moves the fan one step toward the speed the difference calls for, between 1
 and MAX_SPEED, and sets it forward.  Each step has a higher threshold going up
 than coming down, so the fan does not hunt.  A fan found off during a call is
@@ -84,7 +84,7 @@ GREAT_ROOM_FAN = {
                     "edit it there." % (MAX_SPEED, IDLE_SPEED)),
     "mode": "single",
     "triggers": [
-        {"trigger": "time_pattern", "minutes": "/5", "id": "eval"},
+        {"trigger": "time_pattern", "minutes": "/2", "id": "eval"},
         {"trigger": "state", "entity_id": AIR_FLOWING, "to": "off",
          "for": {"minutes": 2}, "id": "idle"},
     ],
