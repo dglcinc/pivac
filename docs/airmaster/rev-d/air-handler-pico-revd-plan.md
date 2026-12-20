@@ -190,6 +190,7 @@ Print in nylon 12. Ask for each half to be built standing on one of its ends, so
 6. Vapor smoothing melts the surface and spreads it; Xometry states that it removes no material and keeps dimensions, and no service publishes a figure. It flattens small raised features, which is why the bumps stand the full 0.25 mm.
 7. Tumbling rounds thin features and is not for this part.
 8. Form Now, dyed black, printed a base and a holed-well top with hooks bent 0.55 mm, fingers bent 0.5 mm, bumps 0.15 mm high and no tabs. Faces came within 0.1 mm of the model: 56.74 mm between the end walls against 56.8, 56.25 mm over the tongue against 56.3, 61.51 mm outside against 61.6. Narrow raised features came 0.05 to 0.10 mm short: the bumps stood 0.10 mm, and the ribs left 0.20 mm at the board's ends and 0.27 mm at its sides. The latch and tongue fit; the board was loose in the hooks and under the fingers, which is why both now bend further. The surface is rough but acceptable. Its limit is ±0.3 mm or ±0.5 %, the larger.
+9. Xometry MJF, dyed black and vapor smoothed, printed six sets of the Rev D.1 files (order 116435-15003, received 2026-12-18). The halves close with no play and without force, and the finish is good. The D.1 dimensions stand as drawn.
 
 | | Digi-Key | Mouser |
 |---|---|---|
