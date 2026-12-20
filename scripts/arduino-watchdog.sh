@@ -18,8 +18,12 @@
 #
 # State lives in tmpfs (/run) so it resets on reboot — after a reboot the boards get a fresh
 # grace period rather than being cycled on stale state. Logs go to journald (systemctl status /
-# journalctl -u arduino-watchdog). It NEVER touches the Pi's own power (that is a different
-# Shelly, 10.0.0.118) — only the Arduinos' plug.
+# journalctl -u arduino-watchdog). It touches only the plug named in SHELLY.
+#
+# The same script guards the Sentry reader's Tapo camera (10.0.0.19) on the "PivacPower" plug
+# (10.0.0.118) through sentry-camera-watchdog.service, which sets BOARDS_STR, SHELLY, STATE_DIR
+# and PROBE=tcp:554: the camera serves RTSP and no web page, and when it hangs it stays
+# associated to WiFi while answering nothing.
 #
 # Tunables (env-overridable for testing):
 set -euo pipefail
@@ -33,6 +37,7 @@ CYCLE_MIN_INTERVAL_S="${CYCLE_MIN_INTERVAL_S:-3600}"  # min seconds between powe
 OFF_DWELL_S="${OFF_DWELL_S:-8}"          # seconds to hold power off during a cycle
 CURL_TIMEOUT_S="${CURL_TIMEOUT_S:-5}"
 PROBE_RETRIES="${PROBE_RETRIES:-2}"      # extra probes before declaring a board down (guards a dropped packet)
+PROBE="${PROBE:-http}"                   # http: GET / must return 200; tcp:<port>: the port must accept a connection
 
 STATE_DIR="${STATE_DIR:-/run/arduino-watchdog}"
 DOWN_FILE="$STATE_DIR/first_down"        # epoch when we first saw any board down (absent = all healthy)
@@ -43,12 +48,16 @@ mkdir -p "$STATE_DIR"
 log() { echo "$*"; }
 now() { date +%s; }
 
-# Return 0 if the board answers HTTP, 1 otherwise. Retries to avoid a single dropped packet.
+# Return 0 if the board answers the probe, 1 otherwise. Retries to avoid a single dropped packet.
 board_up() {
     local ip="$1" i code
     for ((i = 0; i <= PROBE_RETRIES; i++)); do
-        code="$(curl -s -m "$CURL_TIMEOUT_S" -o /dev/null -w '%{http_code}' "http://$ip/" || true)"
-        [[ "$code" == "200" ]] && return 0
+        if [[ "$PROBE" == tcp:* ]]; then
+            timeout "$CURL_TIMEOUT_S" bash -c "exec 3<>/dev/tcp/$ip/${PROBE#tcp:}" 2>/dev/null && return 0
+        else
+            code="$(curl -s -m "$CURL_TIMEOUT_S" -o /dev/null -w '%{http_code}' "http://$ip/" || true)"
+            [[ "$code" == "200" ]] && return 0
+        fi
         ((i < PROBE_RETRIES)) && sleep 3
     done
     return 1

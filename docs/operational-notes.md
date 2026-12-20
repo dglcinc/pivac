@@ -183,7 +183,13 @@ The pivac provider services have `Restart=always`, but that cannot recover a boa
 
 ### Arduino watchdog: design notes
 
-State lives in tmpfs (`/run/arduino-watchdog/`) so it resets on reboot — boards get a fresh grace period after a power event rather than being cycled on stale state. Cycling the shared plug briefly drops the *healthy* board too (recovers in seconds — accepted tradeoff). It **only** touches the Arduinos' plug (`.61`), never the Pi's own plug (PivacPower `.118`). A truly dead board (reboots but never rejoins) is cycled at most once/hour and the freshness alert emails in parallel.
+State lives in tmpfs (`/run/arduino-watchdog/`) so it resets on reboot — boards get a fresh grace period after a power event rather than being cycled on stale state. Cycling the shared plug briefly drops the *healthy* board too (recovers in seconds — accepted tradeoff). It touches only the plug named in `SHELLY`, the Arduinos' plug (`.61`) by default. A truly dead board (reboots but never rejoins) is cycled at most once/hour and the freshness alert emails in parallel.
+
+### Sentry camera watchdog
+
+The Tapo C120 at `10.0.0.19` hung on 2026-12-17 (20:44 to about 23:00), on 12-18 (00:00 to 03:00, then short runs at 10:00, 13:00 to 14:00 and 16:00) and on 12-19 from about 21:00. In each hang it stayed associated to the Utility Room AP at about −40 dBm and answered neither ping nor TCP 554; a `kick-sta` from the UCG did not revive it, and a power cycle did. The earlier hangs cleared unaided. Before them the camera had held one association since 2026-11-29.
+
+The PivacPower plug (`10.0.0.118`), off the network since the Pi cutover of 2026-10-11, has fed the camera since 2026-12-19; the camera draws 2.9 W. `sentry-camera-watchdog.timer` runs `scripts/arduino-watchdog.sh` with `PROBE=tcp:554` against the camera and cycles that plug after 15 min without an RTSP port, at most once an hour. `pivac-sentry` retries every 70 s and publishes again within two minutes of the camera's return. After any power cycle the camera kept Night mode on 12-19 (decode margin 67 to 74, no misses); check `hvac.boiler.sentry.decodeMargin` if that changes.
 
 ## Relay inputs and I/O boards in full
 
