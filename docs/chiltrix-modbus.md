@@ -336,6 +336,76 @@ The 2026-10-20 lockout fired only `chiltrix-pump-only-flow-low`, because the mod
 pump command of 90 % or more, and `chiltrix-fault-latched` fires when `284` holds non-zero for six
 minutes.
 
+## Software `P432-S10-V110-06C` (installed 2026-12-17): no P1 or P4 in the first week
+
+David installed the software Matt Dail sent on 2026-12-17; the registers changed at 17:06:26 EST and
+`284` read 4102 for three minutes with the unit off. The panel's version page reads Interface
+`HMI-P432-US-V1.9.7-W`, Firmware `AMZ043WO1RPGAW`, Software `P432-S10-V110-06C`. The Software line
+was `P432-S10-V109-11C` before, and the other two lines are the same. Chiltrix has not said what the
+software changes.
+
+**Faults.** From 2026-12-10 to the update the unit logged 11 P1 and 2 P4 in 235 heating runs (87 h
+of compressor time). From the update to 2026-12-24 12:00 it logged none in 172 runs (61 h), with a
+heating target of 46 °C throughout.
+
+| Chiller ambient (`202`) | Runs before | P1, P4 before | Runs after | P1, P4 after |
+|---|---|---|---|---|
+| 32 °F and under | 0 | 0, 0 | 11 | 0, 0 |
+| 32 to 36 °F | 17 | 0, 0 | 21 | 0, 0 |
+| 36 to 40 °F | 35 | 0, 2 | 44 | 0, 0 |
+| 40 to 44 °F | 39 | 1, 0 | 29 | 0, 0 |
+| 44 to 48 °F | 50 | 4, 0 | 14 | 0, 0 |
+| 48 to 52 °F | 32 | 6, 0 | 8 | 0, 0 |
+| 52 °F and over | 62 | 0, 0 | 45 | 0, 0 |
+
+The P4 band (36 to 40 °F) has as many runs after the update as before. The P1 band (44 to 52 °F)
+has 22 runs after against 82 before, so its test is the pressure record below, which does not depend
+on a trip.
+
+**Pressure at low speed (the P1 mechanism).** A surge is a rise of `210` by 300 kPa or more in 60 s
+at steady speed. At 30 to 42 Hz the week before the update holds 24 surges in 25.7 h, with a median
+peak of 4105 kPa against the 4191 to 4195 kPa trip point. The week after holds none in 14.4 h. At
+the earlier rate in each outdoor band, 7.3 were due. With the expansion valve (`240`) at 78 steps or
+fewer, the 99th percentile of `210` fell from 4133 to 3485 kPa and its maximum from 4260 to
+3634 kPa. Saturation (`215`) rose at most 4.9 °C above leaving water at low speed, against 14.7 °C.
+
+**Pressure and current at high speed (the P4 mechanism).** At 68 to 80 Hz with leaving water at 110
+to 118 °F the median of `210` fell from about 3570 to 3220 kPa. At 71 to 75 Hz with entering water
+at 42 to 46 °C the median current fell from 26.1 to 24.2 A. The unit spent 8,278 s at 26 A or more
+in the week before and 27 s in the week after. On a ramp of 15 Hz or more in 40 s to 70 Hz or more,
+at 36 to 40 °F, the peak current had a median of 25.0 A and a maximum of 28.6 A before (41 ramps),
+and 23.1 A and 26.5 A after (37 ramps). One ramp after the update reached the old P4 range: 28.1 A
+on 2026-12-20 05:20 at 25 °F, commanded 89 Hz, with no fault. The highest command before the update
+was 79 Hz, in weather no colder than 33 °F.
+
+**Steady state is the same.** At 37 to 39 Hz and at 65 to 66 Hz, matched on entering water and
+ambient, the medians of `210`, `211`, `201`, `240`, `248`, flow and current are within their spread
+before and after. The ranges of the valve (66 to 213 steps), the pump command (59 to 100 %) and the
+fan at low speed are also the same. The registers show that the surges stopped; they do not show
+which internal control stopped them.
+
+**Stops.** Every normal stop now passes through about 45 s at 30 Hz (161 of 175 stops). Before the
+update a run stopped from the speed it was at, 35 to 50 Hz for most and 60 Hz or more for 15 of 217.
+
+**Registers that changed meaning at the update.** No address the module publishes under a name
+moved. `284` has shown no fault code since the update, so its P1 and P4 values are unconfirmed on
+this software.
+
+1. `111` reads 1 and tracks `P111` (enabled on the panel). It read 0 before.
+2. `121` went from 1 to 0, and `133` to `138` from 1660 to 0. The IOM lists no parameter at these
+   addresses.
+3. `216` is 1 during a defrost: 14 periods of 5 to 7 minutes in the week, each with the fan at 0,
+   the coil rising from about −4 °C to 20 to 40 °C and leaving water below entering water. It never
+   left 0 before the update, through 107 minutes of reverse-cycle running since 2026-12-01.
+4. `217` and `219` went from a constant 1 to a constant 0.
+5. `237`, `242` and `271` to `279` held 1660 and now hold 0 or 1. `261` to `269` changed wholesale:
+   `266` and `267` no longer copy entering and leaving water, and `265` reads 46, the heating
+   target in °C.
+
+**Method.** One-minute `aggregateWindow` exports per measurement for 2026-12-01 onward, and the
+change-only points of twelve registers for 2026-12-10 onward, forward-filled to 1 s. A run is a
+span of `compressorHz` above 0 with leaving water above entering water.
+
 ## The pump-start pressure step needs 21.5 psi cold (measured 2026-09-19 → 09-27)
 ## The pump-start pressure step needs the loop above the tank's precharge (measured 2026-09-19 → 09-27)
 
