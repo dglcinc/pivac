@@ -22,7 +22,8 @@ blower moves room air past the bead: idle, the bead soaks in the coil's heat.
 Every two minutes, once air has flowed for three minutes, the automation
 moves the fan one step toward the speed the difference calls for, between 1
 and MAX_SPEED, and sets it forward.  Each step has a higher threshold going up
-than coming down, so the fan does not hunt.  A fan found off during a call is
+than coming down, by more than the step itself moves the difference, so the
+fan does not hunt.  A fan found off during a call is
 started at 1.  With no airflow for two minutes the difference means nothing,
 and the fan runs at IDLE_SPEED.
 """
@@ -43,9 +44,11 @@ SPEEDS = 7          # the Haiku's steps
 MAX_SPEED = 4       # David's ceiling for the room, 2026-12-19
 IDLE_SPEED = 2      # while the air handler moves no air, David's choice, 2026-12-19
 # Return air minus thermostat, °F.  Step up from speed n above UP[n]; step
-# down from speed n below DOWN[n].
+# down from speed n below DOWN[n].  One step of the fan moves the difference
+# about 2 °F within four minutes (4.4 to 2.4 °F from 2 to 3, 2026-12-20), so
+# DOWN[n + 1] sits 2.5 °F below UP[n]: the step's own effect cannot undo it.
 UP = {1: 2.5, 2: 4.0, 3: 5.5}
-DOWN = {2: 1.5, 3: 3.0, 4: 4.5}
+DOWN = {2: 0.0, 3: 1.5, 4: 3.0}
 
 _CUR = ("{{ ((state_attr('%s', 'percentage') | float(0)) * %d / 100) | round | int "
         "if is_state('%s', 'on') else 0 }}" % (FAN, SPEEDS, FAN))
