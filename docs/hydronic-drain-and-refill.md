@@ -122,6 +122,28 @@ whether pumped from the drum or from the domestic supply. Refit the filter after
   while the others hold; `pivac.LoopDelta` shows it as a loop whose ΔT stays near zero on a
   call.
 
+### pH record
+
+Read with an Apera PH60, calibrated at 4, 7 and 10.01 the same day, to a stable indication.
+
+| Date | Sample | pH |
+|---|---|---|
+| 2026-12-24 | Loop, 25 % PG | 10.24, 10.27 |
+| 2026-12-24 | Stored mix, 44 % PG, 68 °F | 8.6 |
+
+1. The loop reads 0.75 above NTI's 9.5 limit and 1.65 above the stored mix. Dilution from 44 %
+   to 25 % accounts for a tenth or two.
+2. The working explanation is alkaline residue of the old 8-Way treatment in the 5 to 10 gal
+   of old fluid the drain left behind. An inhibitor buffer resists acid and has little
+   capacity against base above pH 8.5, so 2 to 3 meq/L of base would lift 25 % glycol this
+   far (an estimate that assumes a phosphate inhibitor).
+3. Read the loop monthly and add a row. Residue is a fixed quantity, so the pH holds or
+   falls. A rising pH means a continuing source. The tank is ruled out as one: the glycol
+   passes through its coil only, and the 119 gal plastic tank has neither an anode nor a
+   cement lining.
+4. Add no acid. If the pH passes 10.5, or falls below 8.0 (a spent inhibitor), drain part of
+   the loop and refill with fresh mix.
+
 ## 6. Not covered
 
 Winterising the chiller alone (breaker off, no drain) is a separate, simpler matter and is in
