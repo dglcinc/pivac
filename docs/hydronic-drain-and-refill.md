@@ -138,7 +138,9 @@ Read with an Apera PH60, calibrated at 4, 7 and 10.01 the same day, to a stable 
    capacity against base above pH 8.5, so 2 to 3 meq/L of base would lift 25 % glycol this
    far (an estimate that assumes a phosphate inhibitor).
 3. Read the loop monthly and add a row. Residue is a fixed quantity, so the pH holds or
-   falls. A rising pH means a continuing source; check the buffer tank for a magnesium anode.
+   falls. A rising pH means a continuing source. The tank is ruled out as one: the glycol
+   passes through its coil only, and the 119 gal plastic tank has neither an anode nor a
+   cement lining.
 4. Add no acid. If the pH passes 10.5, or falls below 8.0 (a spent inhibitor), drain part of
    the loop and refill with fresh mix.
 
