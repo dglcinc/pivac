@@ -38,6 +38,8 @@ ROOMS = [
     ("Kids room", "kids_room_thermostat", "bedroom_kids_room", "kids_room"),
     ("Downstairs family room", "downstairs_family_room_thermostat", "utility_utility", "utility"),
 ]
+# Ceiling fans, by the thermostat stem of the room each is in: a tile under that room on Home.
+FANS = {"great_room_thermostat": "fan.great_room_my_fan"}
 # Home Assistant areas: (area id, title, thermostat stem, pivac coil stem, entity
 # prefixes that belong here though their device has no area).
 AREAS = [
@@ -151,6 +153,11 @@ def room_tile(name, stem, columns=12):
                 features=[{"type": "target-temperature"}])
 
 
+def fan_tile(name, entity, columns=12):
+    return tile(entity, name, columns, state_content=["state", "percentage", "direction"],
+                features=[{"type": "fan-speed"}])
+
+
 def relays():
     return {"type": "glance", "columns": 5, "state_color": True, "show_state": False,
             "entities": [{"entity": "binary_sensor.control_relays_%s" % r, "name": r.upper()}
@@ -230,7 +237,9 @@ def home(reg=None):
         ],
         "sections": [
             section([heading("Rooms", "mdi:floor-plan", "rooms")]
-                    + [room_tile(n, t) for n, t, _, _ in ROOMS]
+                    + [card for n, t, _, _ in ROOMS
+                       for card in [room_tile(n, t)]
+                       + ([fan_tile("%s fan" % n, FANS[t])] if t in FANS else [])]
                     + [{"type": "area", "area": a[0], "navigation_path":
                         "/%s/rooms" % URL_PATH, "grid_options": {"columns": 6}}
                        for a in other_areas(reg)]),
