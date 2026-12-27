@@ -5,7 +5,7 @@
 
 One dashboard serves the wall iPad and the portable iPad. It opens on a Home view that answers "is the house all right, and what is on" at a glance, and seven further views sit one tap away. Charts come from two places: Home Assistant's own short history on the tiles, and Grafana panels from InfluxDB on a Charts view.
 
-This is a proposal. Nothing in it is built. `docs/home-assistant-plan.md` is the plan it belongs to.
+The dashboard is built. "The dashboard as built" below says what `scripts/ha-dashboard.py` makes and where it departs from this design. `docs/home-assistant-plan.md` is the plan it belongs to.
 
 ## What the design rests on
 
@@ -38,7 +38,7 @@ The Home view has a status bar, four blocks and a row of view buttons.
 1. Block B is the WilhelmSK main page: the four water temperatures, the two pressures, the boiler's status, temperature and gas input, and the relay bank in the WilhelmSK order. The chiller tile is new.
 2. Block C lists eight favourites by hand. "All devices" opens the Devices view, which Home Assistant fills by room, so a new bulb or plug appears there without an edit.
 3. The status bar's three chips turn amber or red: heat source shows boiler or lockout, and the alert count is the number of firing Grafana rules from `pivac.GrafanaAlerts`.
-4. A room tile is a thermostat card: it sets the setpoint and the mode through `pivac.RedLink` (`docs/home-assistant-mqtt.md`, Thermostat control). A room with a ceiling fan has the fan's tile under it, showing its speed in the fan's own steps, 0 (off) to 7, with a slider that sets it; the great room's speed automation overrides a hand setting at its next two-minute check. The tile's entity, `number.great_room_fan_speed`, is a template number helper made in Home Assistant through its API (Settings > Devices & services > Helpers), since the fan entity itself gives only a percentage: its state is the percentage times 7 over 100, rounded, and setting it calls `fan.set_percentage` with the step's percentage rounded down, or `fan.turn_off` at 0. The script does not create it.
+4. A room tile is a thermostat card: it sets the setpoint and the mode through `pivac.RedLink` (`docs/home-assistant-mqtt.md`, Thermostat control). A room with a ceiling fan has the fan's tile under it, showing its speed in the fan's own steps, 0 (off) to 7, with a slider that sets it; the great room's speed automation overrides a hand setting at its next two-minute check. The script gives a tile to every fan Home Assistant places in a room's area. The tile's entity is a template number helper, since a fan entity gives only a percentage: its state is the percentage times the fan's step count over 100, rounded, and setting it calls `fan.set_percentage` with the step's percentage rounded down, or `fan.turn_off` at 0. `--push` makes the helper when Home Assistant has none, as "<Area> fan speed" (`number.great_room_fan_speed`), and leaves an existing one alone.
 
 The other views:
 
@@ -121,6 +121,8 @@ Layer 2 needs two changes to Grafana, and a choice.
 ## The dashboard as built
 
 `scripts/ha-dashboard.py --push` creates the dashboard "Lookout" at `/pivac-home` and replaces it whole, so a change is made in that script and pushed, never in Home Assistant's editor. It has eight views in the sections layout, four columns in landscape, from built-in cards only. Rooms takes the place of Climate: a section per Home Assistant area with its thermostat and everything placed in that area. Devices holds what is in no area and links to Home Assistant's own pages (`/home`, `/light`, `/security`), which list every device live. Both are read from Home Assistant's registries on each push, so a device added there appears at the next push; assign it an area and it moves to its room. An area created in Home Assistant gets a room and a tile on Home the same way. The Mac mini pushes hourly from `origin/master` through the launchd agent `com.dglc.ha-dashboard` (log in `~/Library/Logs/ha-dashboard.log`), and a push that changes nothing saves nothing, so open dashboards do not reload. "House" is untouched.
+
+**Housekeeping** closes the Alerts view and lists what in Home Assistant waits on a person; Home carries its counts on one line under the alerts. Four lists are read on each push: discovered devices waiting to be added or ignored, integrations that failed to load, open repairs, and devices that an integration reaches on the LAN at an address the gateway has not reserved. The last compares the MAC addresses in Home Assistant's device registry with the UniFi gateway's clients, read with `~/.config/unifi/claude-agent.key`; a machine without that key leaves the list out. Pending updates and unavailable entities are templates, so they stay current between pushes.
 
 1. The Plant view is tiles by loop, chiller and boiler; the schematic is not drawn.
 2. The Charts view holds Home Assistant history graphs and a button that opens Grafana. Framed Grafana panels wait on the choice among G1, G2 and G4.
