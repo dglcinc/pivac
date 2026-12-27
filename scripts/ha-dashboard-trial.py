@@ -184,10 +184,16 @@ def fan_cards(name, fan, steps):
             step("mdi:plus", "+ 1")]
 
 
-def zone_card(name, stem, rows=3):
+# A room's line is drawn on at least this span, °F.  The thermostats report whole degrees,
+# so a room that held its setpoint all day has no range of its own to scale to.
+ROOM_SPAN = (66, 78)
+
+
+def zone_card(name, stem, rows=2, height=70):
     """A room: its name, what the thermostat is doing, the temperature large,
-    and the last day along the bottom.  The left edge and the temperature are
-    orange while the room calls for heat and blue for cooling."""
+    and the last day along the bottom, with the heat setpoint as a thin grey
+    line under it.  The left edge and the temperature are orange while the
+    room calls for heat and blue for cooling."""
     action = ("[[[ const a = entity.attributes.hvac_action; return a === 'heating' ? '%s' : "
               "a === 'cooling' ? '%s' : '%%s'; ]]]" % (ORANGE, BLUE))
     return {
@@ -201,8 +207,14 @@ def zone_card(name, stem, rows=3):
             "temp": ("[[[ const t = entity.attributes.current_temperature; "
                      "return t == null ? '–' : Math.round(t) + '°'; ]]]"),
             "graph": {"card": {
-                "type": "custom:mini-graph-card", "entities": ["sensor.%s_temperature" % stem],
-                "hours_to_show": 24, "points_per_hour": 4, "line_width": 3, "height": 46,
+                "type": "custom:mini-graph-card",
+                "entities": [
+                    {"entity": "sensor.%s_heat_setpoint" % stem, "color": DIM, "line_width": 2,
+                     "show_fill": False, "smoothing": False},
+                    {"entity": "sensor.%s_temperature" % stem, "color": "var(--accent-color)",
+                     "smoothing": False}],
+                "hours_to_show": 24, "points_per_hour": 4, "line_width": 4, "height": height,
+                "lower_bound": "~%d" % ROOM_SPAN[0], "upper_bound": "~%d" % ROOM_SPAN[1],
                 "animate": False,
                 "show": {"name": False, "icon": False, "state": False, "labels": False,
                          "legend": False, "fill": "fade", "points": False}}},
@@ -237,7 +249,7 @@ def trend(entity, name, columns=6, rows=2, hours=24, thresholds=None):
     """The value over a line of the last day."""
     card = {
         "type": "custom:mini-graph-card", "entities": [entity], "hours_to_show": hours,
-        "points_per_hour": 4, "line_width": 3, "height": 60, "animate": False,
+        "points_per_hour": 4, "line_width": 2, "height": 60, "animate": False,
         "name": name, "font_size": 85, "font_size_header": 13, "decimals": 0,
         "align_state": "left",
         "show": {"name": True, "icon": False, "state": True, "labels": False,
@@ -302,16 +314,22 @@ def chiller_dial():
                      ("Out", "In"))
 
 
+def pressure_gauge():
+    return {"type": "gauge", "entity": HL + "pressure", "name": "Loop pressure", "min": 0,
+            "max": 40, "needle": True,
+            "segments": [{"from": v, "color": c} for v, c in PRESSURE],
+            "grid_options": {"columns": 6, "rows": 3}}
+
+
+def tanks():
+    return [trend(HL + "ubt_temperature", "UBT",
+                  thresholds=[(0, AMBER), (UBT_LOW, "var(--accent-color)")]),
+            trend(HL + "lbt_temperature", "LBT")]
+
+
 def tank_and_pressure():
-    return [
-        trend(HL + "ubt_temperature", "UBT", thresholds=[(0, AMBER), (UBT_LOW, "var(--accent-color)")]),
-        trend(HL + "lbt_temperature", "LBT"),
-        {"type": "gauge", "entity": HL + "pressure", "name": "Loop pressure", "min": 0,
-         "max": 40, "needle": True,
-         "segments": [{"from": v, "color": c} for v, c in PRESSURE],
-         "grid_options": {"columns": 6, "rows": 3}},
-        trend("sensor.domestic_hot_water_pressure", "DHW pressure", rows=3),
-    ]
+    return tanks() + [pressure_gauge(),
+                      trend("sensor.domestic_hot_water_pressure", "DHW pressure", rows=3)]
 
 
 def plant_section():
@@ -337,9 +355,11 @@ def plant():
     chiller["cards"] = (chiller["cards"][:1] + [chiller_dial()]
                         + [c for c in chiller["cards"][1:] if c.get("entity") not in inside])
     view["sections"] = [
-        section([heading("Primary loop and tank", "mdi:pipe"), primary_dial(),
-                 tile("binary_sensor.hydronic_loop_primary_loop_flowing", "Primary pump")]
-                + tank_and_pressure()),
+        # Cards of one height share a row, so the grid stays even.
+        section([heading("Primary loop and tank", "mdi:pipe"), primary_dial(), pressure_gauge()]
+                + tanks()
+                + [trend("sensor.domestic_hot_water_pressure", "DHW pressure"),
+                   tile("binary_sensor.hydronic_loop_primary_loop_flowing", "Primary pump")]),
         section([heading("Zone loops", "mdi:pipe-valve"),
                  loop_dial("Loop A", HL + "loop_a_supply_temperature",
                            HL + "loop_a_return_temperature", FLOW % "loop_a"),
@@ -366,7 +386,7 @@ def rooms(reg=None, steps=None):
     fans = room_fans(reg)
     sections = []
     for name, stem, unit, coil in lookout.ROOMS:
-        cards = [lookout.heading(name, "mdi:floor-plan"), zone_card(name, stem)]
+        cards = [lookout.heading(name, "mdi:floor-plan"), zone_card(name, stem, 3, 110)]
         for fan in fans.get(stem, []):
             cards += fan_cards("%s fan" % name, fan, steps.get(fan, 7) if steps else 7)
         cards += air_handler_dials(unit, coil)

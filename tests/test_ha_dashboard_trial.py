@@ -27,7 +27,11 @@ def test_a_home_room_is_one_tile_with_its_history_inside():
         assert card["entity"].startswith("climate.") and card["grid_options"]["columns"] == 12
         inner = card["custom_fields"]["graph"]["card"]
         assert inner["type"] == "custom:mini-graph-card"
-        assert inner["entities"] == [card["entity"].replace("climate.", "sensor.") + "_temperature"]
+        stem = card["entity"].replace("climate.", "sensor.")
+        assert [e["entity"] for e in inner["entities"]] == [stem + "_heat_setpoint",
+                                                            stem + "_temperature"]
+        # A fixed span, so a room that held one whole degree all day still draws mid-tile.
+        assert (inner["lower_bound"], inner["upper_bound"]) == ("~66", "~78")
 
 
 def test_a_fan_follows_its_room_as_a_dial_between_slower_and_faster():
