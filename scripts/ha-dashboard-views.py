@@ -181,14 +181,21 @@ def fan_cards(name, fan, steps):
 
 # A room's line is drawn on at least this span, °F.  The thermostats report whole degrees,
 # so a room that held its setpoint all day has no range of its own to scale to.
-ROOM_SPAN = (66, 78)
+
+
+# A thermostat's equipment states in the order the room tile stacks them: the graph's
+# height is the state's place in this list.
+CALLS = ("off", "fan", "heat", "cool")
 
 
 def zone_card(name, stem, rows=2, height=70):
     """A room: its name, what the thermostat is doing, the temperature large,
-    and the last day along the bottom, with the heat setpoint as a thin grey
-    line under it.  The left edge and the temperature are orange while the
-    room calls for heat and blue for cooling."""
+    and the last day's calls along the bottom: a block wherever the room
+    called, orange for heat, blue for cooling and a low grey one for the fan
+    alone.  The thermostats report whole degrees and hold their setpoint, so
+    the temperature's own line is flat; the calls are what changes.  The left
+    edge and the temperature are orange while the room calls for heat and
+    blue for cooling."""
     action = ("[[[ const a = entity.attributes.hvac_action; return a === 'heating' ? '%s' : "
               "a === 'cooling' ? '%s' : '%%s'; ]]]" % (ORANGE, BLUE))
     return {
@@ -203,16 +210,18 @@ def zone_card(name, stem, rows=2, height=70):
                      "return t == null ? '–' : Math.round(t) + '°'; ]]]"),
             "graph": {"card": {
                 "type": "custom:mini-graph-card",
-                "entities": [
-                    {"entity": "sensor.%s_heat_setpoint" % stem, "color": DIM, "line_width": 2,
-                     "show_fill": False, "smoothing": False},
-                    {"entity": "sensor.%s_temperature" % stem, "color": "var(--accent-color)",
-                     "smoothing": False}],
-                "hours_to_show": 24, "points_per_hour": 4, "line_width": 4, "height": height,
-                "lower_bound": "~%d" % ROOM_SPAN[0], "upper_bound": "~%d" % ROOM_SPAN[1],
+                "entities": [{"entity": "sensor.%s_state" % stem, "smoothing": False,
+                              "aggregate_func": "max"}],
+                "state_map": [{"value": v} for v in CALLS],
+                "color_thresholds": [{"value": 3, "color": "#2196f3"},
+                                     {"value": 2, "color": "#ff9800"},
+                                     {"value": 0, "color": "#9e9e9e"}],
+                "color_thresholds_transition": "hard",
+                "hours_to_show": 24, "points_per_hour": 6, "line_width": 1, "height": height,
+                "lower_bound": 0, "upper_bound": len(CALLS) - 1,
                 "animate": False,
                 "show": {"name": False, "icon": False, "state": False, "labels": False,
-                         "legend": False, "fill": "fade", "points": False}}},
+                         "legend": False, "graph": "bar", "points": False}}},
         },
         "tap_action": {"action": "more-info"},
         "styles": {
