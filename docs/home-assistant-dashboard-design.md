@@ -130,18 +130,27 @@ Layer 2 needs two changes to Grafana, and a choice.
 
 ## The trial dashboard
 
-`scripts/ha-dashboard-trial.py --push` makes a second dashboard, "Lookout trial" at `/pivac-trial`, to compare with Lookout on the same iPad. It holds Lookout's Home view with two blocks redrawn on custom cards from the Marketplace, `button-card` and `mini-graph-card`; the other blocks are Lookout's, and its view buttons open Lookout's views. No scheduled job runs it, and Lookout itself still uses built-in cards only.
+`scripts/ha-dashboard-trial.py --push` makes a second dashboard, "Lookout trial" at `/pivac-trial`, to compare with Lookout on the same iPad. It uses two custom cards from the Marketplace, `button-card` and `mini-graph-card`. No scheduled job runs it, and Lookout itself still uses built-in cards only.
 
-| Block | Trial |
+Each view carries the detail that view is for.
+
+| View | Holds |
 |---|---|
-| Room | name, setpoint and action, the temperature at 40 px, a left edge orange while heating and blue while cooling; the 24-hour line beside it |
-| Fan | the speed in words and a bar per step, lit up to the speed; a bar sets its speed, the tile turns the fan off or on |
-| IN, OUT, UBT, LBT | value over a 24-hour line; UBT's line is amber under 105 °F |
-| Loop pressure | a gauge: red under 15 psi and from 30, amber 15 to 18 and 28 to 30, green between |
-| DHW pressure | value over a 24-hour line |
+| Home | a tile per room, the great room fan, the primary loop and chiller dials, the tank, the pressures, the heat source, alerts |
+| Rooms | each room drawn: its tile, its fan, its air handler's water and air dials, airflow and humidity |
+| Plant | a dial for the primary loop, the chiller and each zone loop; the tank, pressures, chiller and boiler tiles, relays |
+| Details | every reading and control of every area as lists, which is Lookout's Rooms view |
+| Energy, Water, Devices, Charts, Alerts | Lookout's, unchanged |
 
-1. The gauge's 18 and 30 are the expansion tank's precharge and the relief valve's setting (`docs/hydronic-pressure-reset-checklist.md`); 15 and 28 are margins chosen for the display.
-2. A block that reads better on the trial moves into `ha-dashboard.py`, with a built-in tile in its place when the card is absent.
+Three drawn elements repeat.
+
+1. **The loop dial** serves every loop and coil. Its arc is a temperature scale; the lit span runs from the cooler probe to the warmer, the difference is the number in the middle, and the two temperatures sit under it. Orange is heat delivered, blue is cooling, and grey with "idle" is no flow, when the two probes say nothing about the loop. Water reads on 80 to 140 °F and air on 60 to 130 °F; a dial moves to its cooling scale, 35 to 75 °F for water and 45 to 85 °F for air, while its supply reads more than 2 °F under its return.
+2. **The fan dial** is the same arc cut into the fan's steps, lit up to the speed, with the speed in the middle. The buttons beside it step the speed down and up, and stepping down from 1 turns the fan off.
+3. **The room tile** shows the name, the setpoint and action, the temperature at 40 px and the last 24 hours along its bottom edge. Its left edge and the temperature are orange while the room calls for heat and blue for cooling.
+
+Loop pressure is a gauge: red under 15 psi and from 30, amber 15 to 18 and 28 to 30, green between. The 18 and 30 are the expansion tank's precharge and the relief valve's setting (`docs/hydronic-pressure-reset-checklist.md`); 15 and 28 are margins chosen for the display. UBT's line is amber under 105 °F.
+
+A view that reads better on the trial moves into `ha-dashboard.py`, with built-in tiles in its place when a card is absent.
 
 ## Open questions
 

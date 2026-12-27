@@ -35,7 +35,7 @@ ROOMS = [
     ("Great room", "great_room_thermostat", "living_room_great_room", "great_room"),
     ("Kitchen", "kitchen_thermostat", "kitchen_kitchen", "kitchen"),
     ("Master bedroom", "master_bedroom_thermostat", "bedroom_master_bedroom", "master_bedroom"),
-    ("Kids room", "kids_room_thermostat", "bedroom_kids_room", "kids_room"),
+    ("Kids room", "kids_room_thermostat", "kids_room_kids_room", "kids_room"),
     ("Downstairs family room", "downstairs_family_room_thermostat", "utility_utility", "utility"),
 ]
 # Ceiling fans, by the thermostat stem of the room each is in: a tile under that room on Home.
