@@ -120,19 +120,16 @@ Layer 2 needs two changes to Grafana, and a choice.
 
 ## The dashboard as built
 
-`scripts/ha-dashboard.py --push` creates the dashboard "Lookout" at `/pivac-home` and replaces it whole, so a change is made in that script and pushed, never in Home Assistant's editor. It has eight views in the sections layout, four columns in landscape, from built-in cards only. Rooms takes the place of Climate: a section per Home Assistant area with its thermostat and everything placed in that area. Devices holds what is in no area and links to Home Assistant's own pages (`/home`, `/light`, `/security`), which list every device live. Both are read from Home Assistant's registries on each push, so a device added there appears at the next push; assign it an area and it moves to its room. An area created in Home Assistant gets a room and a tile on Home the same way. The Mac mini pushes hourly from `origin/master` through the launchd agent `com.dglc.ha-dashboard` (log in `~/Library/Logs/ha-dashboard.log`), and a push that changes nothing saves nothing, so open dashboards do not reload. "House" is untouched.
+`scripts/ha-dashboard.py --push` creates the dashboard "Lookout" at `/pivac-home` and replaces it whole, so a change is made in that script and pushed, never in Home Assistant's editor. It has nine views in the sections layout, drawn in `scripts/ha-dashboard-views.py`, which `ha-dashboard.py` runs and which must sit beside it. The views use two custom cards from the Marketplace, `button-card` and `mini-graph-card`, and a push stops when either is missing. Devices and Details are read from Home Assistant's registries on each push, so a device added there appears at the next push; assign it an area and it moves to its room on Details. Devices links to Home Assistant's own pages (`/home`, `/light`, `/security`), which list every device live. `ha-dashboard.py --tiles` prints the built-in-card views the drawn ones replaced. The Mac mini pushes hourly from `origin/master` through the launchd agent `com.dglc.ha-dashboard` (log in `~/Library/Logs/ha-dashboard.log`), and a push that changes nothing saves nothing, so open dashboards do not reload. "House" is untouched.
 
 **Housekeeping** closes the Alerts view and lists what in Home Assistant waits on a person; Home carries its counts on one line under the alerts. Four lists are read on each push: discovered devices waiting to be added or ignored, integrations that failed to load, open repairs, and devices that an integration reaches on the LAN at an address the gateway has not reserved. The last compares the MAC addresses in Home Assistant's device registry with the UniFi gateway's clients, read with `~/.config/unifi/claude-agent.key`; a machine without that key leaves the list out. Pending updates and unavailable entities are templates, so they stay current between pushes.
 
-1. The Plant view is tiles by loop, chiller and boiler; the schematic is not drawn.
-2. The Charts view holds Home Assistant history graphs and a button that opens Grafana. Framed Grafana panels wait on the choice among G1, G2 and G4.
-3. Room tiles carry no trend line; the Climate view has the 24-hour room graph.
-4. Energy shows power per circuit. Energy in kWh needs an Integral helper per circuit.
-5. The `kiosk` user and the hidden header are not set up.
+1. The Plant view is a dial per loop with tiles for the chiller and boiler; the schematic is not drawn.
+2. The Charts view holds Home Assistant history and statistics graphs and a button that opens Grafana. Framed Grafana panels wait on the choice among G1, G2 and G4.
+3. Energy shows power per circuit. Energy in kWh needs an Integral helper per circuit.
+4. The `kiosk` user and the hidden header are not set up.
 
-## The trial dashboard
-
-`scripts/ha-dashboard-trial.py --push` makes a second dashboard, "Lookout trial" at `/pivac-trial`, to compare with Lookout on the same iPad. It uses two custom cards from the Marketplace, `button-card` and `mini-graph-card`. No scheduled job runs it, and Lookout itself still uses built-in cards only.
+## The views
 
 Each view carries the detail that view is for.
 
@@ -144,7 +141,7 @@ Each view carries the detail that view is for.
 | Energy | the three mains over their day; each panel's circuits as rows ranked by what they draw now; the 24-hour graph |
 | Water | gallons by hour for a day and by day for two weeks, from the meter; flow now, the last draw and the two flow alerts; hot water; irrigation |
 | Devices | lights by area with their scenes; plugs and switches; each appliance as a block; the plugs that power the monitoring |
-| Details | every reading and control as lists: Lookout's Rooms view, then its Devices view |
+| Details | every reading and control as lists: a section per area, then what is in no area by integration |
 | Charts | a section per subject (rooms, loop and tank, heat source, power, pressure), each as the last 24 hours in full and the last 30 days by day; a button to Grafana |
 | Alerts | one tile that reads "All clear" or lists what is firing and why; the changes of the last three days; every rule as a row with a green, red or grey dot, grouped by what it watches; the readers' own health |
 
@@ -157,8 +154,6 @@ Three drawn elements repeat.
 Loop pressure is a gauge: red under 15 psi and from 30, amber 15 to 18 and 28 to 30, green between. The 18 and 30 are the expansion tank's precharge and the relief valve's setting (`docs/hydronic-pressure-reset-checklist.md`); 15 and 28 are margins chosen for the display. UBT's line is amber under 105 °F.
 
 The Devices view is read from Home Assistant's registries and grouped by what a thing is. A light or scene goes under Lights, a switch under Plugs and switches, and anything else under its device's name, where it shows its controls and the readings that have a device class. Two integrations whose devices are one thing to a person share a block: the cats and their flap, and the phone line. The printer's cartridges are drawn as four bars, red under 15 %. Bookkeeping entities stay on Details. The two plugs that power the Arduinos and the Sentry camera sit in their own block, where a tap opens the dialog in place of switching them.
-
-A view that reads better on the trial moves into `ha-dashboard.py`, with built-in tiles in its place when a card is absent.
 
 ## Open questions
 

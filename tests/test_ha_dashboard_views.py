@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Copyright David Lewis
-"""scripts/ha-dashboard-trial.py: the trial Home view.
+"""scripts/ha-dashboard-views.py: Lookout's drawn views.
 
 Dependency-free: run directly with
 
-    python tests/test_ha_dashboard_trial.py
+    python tests/test_ha_dashboard_views.py
 """
 import importlib.util
 import os
 
-_PATH = os.path.join(os.path.dirname(__file__), "..", "scripts", "ha-dashboard-trial.py")
-_spec = importlib.util.spec_from_file_location("ha_dashboard_trial", _PATH)
+_PATH = os.path.join(os.path.dirname(__file__), "..", "scripts", "ha-dashboard-views.py")
+_spec = importlib.util.spec_from_file_location("ha_dashboard_views", _PATH)
 m = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m)
 
@@ -73,14 +73,14 @@ def test_a_dial_reads_the_units_own_entities():
         assert "'%s'" % entity in air["custom_fields"]["dial"]
 
 
-def test_every_link_stays_inside_the_trial():
+def test_every_link_stays_inside_lookout():
     config = m.build(REG, {})
     paths = [v["path"] for v in config["views"]]
     assert paths == ["home", "rooms", "plant", "energy", "water", "devices", "charts", "alerts",
                      "details"]
     for button in config["views"][0]["sections"][-1]["cards"]:
         where = button["tap_action"]["navigation_path"]
-        assert where.startswith("/pivac-trial/") and where.split("/")[-1] in paths
+        assert where.startswith("/pivac-home/") and where.split("/")[-1] in paths
 
 
 DEVICES = dict(REG, areas=[{"area_id": "mancave", "name": "Mancave"}], entities=[

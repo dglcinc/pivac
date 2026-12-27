@@ -4,8 +4,11 @@
 """Build the pivac dashboard in Home Assistant.
 
 The dashboard of docs/home-assistant-dashboard-design.md, written as code so it
-can be rebuilt after a change here or a loss there.  It uses built-in cards
-only and the entities `pivac-ha-mqtt` and the AirMaster integration create.
+can be rebuilt after a change here or a loss there.  It shows the entities
+`pivac-ha-mqtt` and the AirMaster integration create.  The views are drawn in
+ha-dashboard-views.py, which must sit beside this file; this file holds the
+connection, the registries, the tile builders those views use and the
+built-in-card views they replaced, which `--tiles` prints.
 
     ha-dashboard.py            print the dashboard's JSON
     ha-dashboard.py --push     create the dashboard if it is absent, then save it
@@ -29,6 +32,7 @@ WebSocket API with the token in ~/.config/homeassistant/claude-agent.key and
 needs `websocket-client`.
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -810,17 +814,19 @@ def push(ws, counter, config):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--push", action="store_true", help="save the dashboard to Home Assistant")
+    parser.add_argument("--tiles", action="store_true",
+                        help="print the built-in-card views in place of the drawn ones")
     args = parser.parse_args()
-    ws, counter = connect()
-    reg = registries(ws, counter)
-    if args.push:
-        ensure_fan_helpers(ws, counter, reg)
-    config = build(reg)
-    if args.push:
-        push(ws, counter, config)
-    else:
-        json.dump(config, sys.stdout, indent=1)
+    if args.tiles:
+        ws, counter = connect()
+        json.dump(build(registries(ws, counter)), sys.stdout, indent=1)
         print()
+        return
+    views = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ha-dashboard-views.py")
+    spec = importlib.util.spec_from_file_location("ha_dashboard_views", views)
+    drawn = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(drawn)
+    drawn.main()
 
 
 if __name__ == "__main__":
