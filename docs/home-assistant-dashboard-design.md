@@ -38,7 +38,7 @@ The Home view has a status bar, four blocks and a row of view buttons.
 1. Block B is the WilhelmSK main page: the four water temperatures, the two pressures, the boiler's status, temperature and gas input, and the relay bank in the WilhelmSK order. The chiller tile is new.
 2. Block C lists eight favourites by hand. "All devices" opens the Devices view, which Home Assistant fills by room, so a new bulb or plug appears there without an edit.
 3. The status bar's three chips turn amber or red: heat source shows boiler or lockout, and the alert count is the number of firing Grafana rules from `pivac.GrafanaAlerts`.
-4. A room tile is a thermostat card: it sets the setpoint and the mode through `pivac.RedLink` (`docs/home-assistant-mqtt.md`, Thermostat control).
+4. A room tile is a thermostat card: it sets the setpoint and the mode through `pivac.RedLink` (`docs/home-assistant-mqtt.md`, Thermostat control). A room with a ceiling fan has the fan's tile under it, showing its speed in the fan's own steps, 0 (off) to 7, with a slider that sets it; the great room's speed automation overrides a hand setting at its next two-minute check. The tile's entity, `number.great_room_fan_speed`, is a template number helper made in Home Assistant through its API (Settings > Devices & services > Helpers), since the fan entity itself gives only a percentage: its state is the percentage times 7 over 100, rounded, and setting it calls `fan.set_percentage` with the step's percentage rounded down, or `fan.turn_off` at 0. The script does not create it.
 
 The other views:
 
