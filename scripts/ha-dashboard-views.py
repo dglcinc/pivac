@@ -1,26 +1,22 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Copyright David Lewis
-"""Build a trial of the dashboard in Home Assistant, beside Lookout.
+"""Lookout's views, drawn on two custom cards.
 
-A second dashboard, "Lookout trial" at /pivac-trial, so the two can be compared
-on the same iPad.  Home, Rooms and Plant are redrawn on two custom cards, each
-with the detail that page is for: Home says whether the house is all right,
-Rooms draws each room with its air handler, Plant draws each loop.  The lists
-Lookout's Rooms view holds are the Details view.  Devices is drawn by what
-each thing is, Energy ranks each panel's circuits by what they draw, and Water
-shows use by hour and by day.  Charts pairs the last day with the last 30 for each
-subject, and Alerts says what is firing and lists every rule by what it watches.
+ha-dashboard.py holds the connection to Home Assistant, the registries, the
+tile builders and Housekeeping, and runs this file's main().  Each view has
+the detail its page is for: Home says whether the house is all right, Rooms
+draws each room with its air handler, Plant draws each loop, Devices is
+grouped by what each thing is, Energy ranks each panel's circuits by what they
+draw, Water shows use by hour and by day, Charts pairs the last day with the
+last 30 for each subject, and Alerts says what is firing and lists every rule
+by what it watches.  Details holds every reading and control as lists.
 
 One dial serves every loop and coil: supply, return and their difference on a
 temperature arc.  A fan is the same arc cut into its steps.
 
-    ha-dashboard-trial.py            print the dashboard's JSON
-    ha-dashboard-trial.py --push     create the dashboard if it is absent, then save it
-
 It needs `button-card` and `mini-graph-card`, installed from Home Assistant's
-Marketplace, and `--push` stops when either is missing.  No scheduled job runs
-it.  Everything else is as for ha-dashboard.py, which it loads.
+Marketplace, and `--push` stops when either is missing.
 """
 import argparse
 import importlib.util
@@ -34,10 +30,7 @@ _spec = importlib.util.spec_from_file_location(
 lookout = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lookout)
 
-URL_PATH = "pivac-trial"
-TITLE = "Lookout trial"
-# Every link Lookout's builders make then stays inside the trial.
-lookout.URL_PATH, lookout.TITLE = URL_PATH, TITLE
+URL_PATH, TITLE = lookout.URL_PATH, lookout.TITLE
 CARDS = ("button-card", "mini-graph-card")
 
 ORANGE = "var(--orange-color, #ff9800)"
@@ -832,6 +825,8 @@ def main():
     reg["device_name"] = {d["id"]: d.get("name_by_user") or d.get("name")
                           for d in lookout._call(ws, counter,
                                                  {"type": "config/device_registry/list"})}
+    if args.push:
+        lookout.ensure_fan_helpers(ws, counter, reg)
     config = build(reg, fan_steps(ws, counter))
     if not args.push:
         json.dump(config, sys.stdout, indent=1)
