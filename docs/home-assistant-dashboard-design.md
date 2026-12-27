@@ -128,6 +128,21 @@ Layer 2 needs two changes to Grafana, and a choice.
 4. Energy shows power per circuit. Energy in kWh needs an Integral helper per circuit.
 5. The `kiosk` user and the hidden header are not set up.
 
+## The trial dashboard
+
+`scripts/ha-dashboard-trial.py --push` makes a second dashboard, "Lookout trial" at `/pivac-trial`, to compare with Lookout on the same iPad. It holds Lookout's Home view with two blocks redrawn on custom cards from the Marketplace, `button-card` and `mini-graph-card`; the other blocks are Lookout's, and its view buttons open Lookout's views. No scheduled job runs it, and Lookout itself still uses built-in cards only.
+
+| Block | Trial |
+|---|---|
+| Room | name, setpoint and action, the temperature at 40 px, a left edge orange while heating and blue while cooling; the 24-hour line beside it |
+| Fan | the speed in words and a bar per step, lit up to the speed; a bar sets its speed, the tile turns the fan off or on |
+| IN, OUT, UBT, LBT | value over a 24-hour line; UBT's line is amber under 105 °F |
+| Loop pressure | a gauge: red under 15 psi and from 30, amber 15 to 18 and 28 to 30, green between |
+| DHW pressure | value over a 24-hour line |
+
+1. The gauge's 18 and 30 are the expansion tank's precharge and the relief valve's setting (`docs/hydronic-pressure-reset-checklist.md`); 15 and 28 are margins chosen for the display.
+2. A block that reads better on the trial moves into `ha-dashboard.py`, with a built-in tile in its place when the card is absent.
+
 ## Open questions
 
 1. **A hostname for Home Assistant.** G1 needs a name such as `home.dglc.com` on Route 53 and a server block in the Pi's nginx. The alternative for remote access is a Nabu Casa subscription (price not checked).
