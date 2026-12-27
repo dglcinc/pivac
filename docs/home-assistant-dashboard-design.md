@@ -139,8 +139,11 @@ Each view carries the detail that view is for.
 | Home | a tile per room, the great room fan, the primary loop and chiller dials, the tank, the pressures, the heat source, alerts |
 | Rooms | each room drawn: its tile, its fan, its air handler's water and air dials, airflow and humidity |
 | Plant | a dial for the primary loop, the chiller and each zone loop; the tank, pressures, chiller and boiler tiles, relays |
-| Details | every reading and control of every area as lists, which is Lookout's Rooms view |
-| Energy, Water, Devices, Charts, Alerts | Lookout's, unchanged |
+| Energy | the three mains over their day; each panel's circuits as rows ranked by what they draw now; the 24-hour graph |
+| Water | gallons by hour for a day and by day for two weeks, from the meter; flow now, the last draw and the two flow alerts; hot water; irrigation |
+| Devices | lights by area with their scenes; plugs and switches; each appliance as a block; the plugs that power the monitoring |
+| Details | every reading and control as lists: Lookout's Rooms view, then its Devices view |
+| Charts, Alerts | Lookout's, unchanged |
 
 Three drawn elements repeat.
 
@@ -149,6 +152,8 @@ Three drawn elements repeat.
 3. **The room tile** shows the name, the setpoint and action, the temperature at 40 px and the last 24 hours along its bottom edge, with the heat setpoint as a thin grey line under the temperature's. The line is drawn on a span of at least 66 to 78 °F: the thermostats report whole degrees, so a room that held its setpoint all day gives a flat line, and a line scaled to its own range then sits on the tile's bottom edge and reads as empty. Its left edge and the temperature are orange while the room calls for heat and blue for cooling.
 
 Loop pressure is a gauge: red under 15 psi and from 30, amber 15 to 18 and 28 to 30, green between. The 18 and 30 are the expansion tank's precharge and the relief valve's setting (`docs/hydronic-pressure-reset-checklist.md`); 15 and 28 are margins chosen for the display. UBT's line is amber under 105 °F.
+
+The Devices view is read from Home Assistant's registries and grouped by what a thing is. A light or scene goes under Lights, a switch under Plugs and switches, and anything else under its device's name, where it shows its controls and the readings that have a device class. Two integrations whose devices are one thing to a person share a block: the cats and their flap, and the phone line. The printer's cartridges are drawn as four bars, red under 15 %. Bookkeeping entities stay on Details. The two plugs that power the Arduinos and the Sentry camera sit in their own block, where a tap opens the dialog in place of switching them.
 
 A view that reads better on the trial moves into `ha-dashboard.py`, with built-in tiles in its place when a card is absent.
 

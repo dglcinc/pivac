@@ -49,7 +49,8 @@ def test_a_fan_follows_its_room_as_a_dial_between_slower_and_faster():
 
 def test_every_loop_and_coil_is_the_same_dial():
     dials = [c for v in m.build(REG, {})["views"] for sec in v["sections"] for c in sec["cards"]
-             if "dial" in c.get("custom_fields", {}) and c["name"] not in ("Great room fan",)]
+             if "dial" in c.get("custom_fields", {}) and c["name"] in (
+                 "Primary loop", "Chiller", "Loop A", "Loop B", "Coil water", "Air")]
     names = [d["name"] for d in dials]
     # Home: primary and chiller.  Rooms: water and air for five units.  Plant: four.
     assert names.count("Primary loop") == 2 and names.count("Chiller") == 2
@@ -79,6 +80,57 @@ def test_every_link_stays_inside_the_trial():
     for button in config["views"][0]["sections"][-1]["cards"]:
         where = button["tap_action"]["navigation_path"]
         assert where.startswith("/pivac-trial/") and where.split("/")[-1] in paths
+
+
+DEVICES = dict(REG, areas=[{"area_id": "mancave", "name": "Mancave"}], entities=[
+    {"entity_id": "light.hall", "platform": "tuya", "device_id": "l1"},
+    {"entity_id": "light.mancave_1", "platform": "tuya", "device_id": "l2", "area_id": "mancave"},
+    {"entity_id": "scene.all_off", "platform": "tuya"},
+    {"entity_id": "switch.coffee", "platform": "tplink", "device_id": "c"},
+    {"entity_id": "switch.utility_arduinos", "platform": "shelly", "device_id": "a"},
+    {"entity_id": "sensor.utility_arduinos_power", "platform": "shelly", "device_id": "a"},
+    {"entity_id": "binary_sensor.kitchen_mini_presence", "platform": "surepcha", "device_id": "m"},
+    {"entity_id": "sensor.kitchen_mini_entity_information", "platform": "surepcha",
+     "device_id": "m"},
+    {"entity_id": "sensor.p_black_cartridge_hp_cf400x", "platform": "ipp", "device_id": "p"},
+    {"entity_id": "sensor.p_cyan_cartridge_hp_cf401x", "platform": "ipp", "device_id": "p"},
+    {"entity_id": "sensor.p_black_level", "platform": "hp_printer", "device_id": "p"},
+    {"entity_id": "sensor.hydronic_loop_pressure", "platform": "mqtt"},
+], device_class={"binary_sensor.kitchen_mini_presence": "presence"},
+    device_name={"p": "Printer", "m": "Mini", "a": "Arduinos", "c": "Coffee"},
+    names={"binary_sensor.kitchen_mini_presence": "Mini Presence"})
+
+
+def test_devices_are_grouped_by_what_they_are():
+    sections = m.devices(DEVICES)["sections"]
+    titles = [s["cards"][0]["heading"] for s in sections]
+    assert titles == ["Lights", "Plugs and switches", "Cats and cat flap", "Printer",
+                      "Monitoring power"]
+    lights, plugs, cats, printer, power = [s["cards"] for s in sections]
+    assert [c.get("entity") or c["heading"] for c in lights[1:]] == [
+        "scene.all_off", "House", "light.hall", "Mancave", "light.mancave_1"]
+    # The plug that powers the Arduinos is shown apart, and a tap does not switch it.
+    assert [c["entity"] for c in plugs[1:]] == ["switch.coffee"]
+    assert power[1]["entity"] == "switch.utility_arduinos"
+    assert power[1]["tap_action"] == {"action": "more-info"}
+    # A cat keeps its name; the bookkeeping entity and the plant's values stay off the view.
+    assert [(c["entity"], c["name"]) for c in cats[1:]] == [
+        ("binary_sensor.kitchen_mini_presence", "Mini Presence")]
+    assert printer[1]["name"] == "Toner" and len(printer) == 2
+    assert printer[1]["triggers_update"] == ["sensor.p_black_cartridge_hp_cf400x",
+                                             "sensor.p_cyan_cartridge_hp_cf401x"]
+
+
+def test_energy_ranks_each_panels_circuits_and_water_counts_from_the_meter():
+    energy = m.energy()["sections"]
+    house = energy[1]["cards"][1]
+    assert "sensor.house_power_chiltrix" in house["triggers_update"]
+    assert "sensor.house_power_main" not in house["triggers_update"]
+    by_hour, by_day = m.water()["sections"][0]["cards"][1:]
+    for card, group in ((by_hour, "hour"), (by_day, "date")):
+        assert card["entities"] == [{"entity": "sensor.domestic_water_meter_total",
+                                     "aggregate_func": "delta"}]
+        assert card["group_by"] == group and card["show"]["graph"] == "bar"
 
 
 if __name__ == "__main__":

@@ -7,8 +7,9 @@ A second dashboard, "Lookout trial" at /pivac-trial, so the two can be compared
 on the same iPad.  Home, Rooms and Plant are redrawn on two custom cards, each
 with the detail that page is for: Home says whether the house is all right,
 Rooms draws each room with its air handler, Plant draws each loop.  The lists
-Lookout's Rooms view holds are the Details view.  Energy, Water, Devices,
-Charts and Alerts are Lookout's own for now.
+Lookout's Rooms view holds are the Details view.  Devices is drawn by what
+each thing is, Energy ranks each panel's circuits by what they draw, and Water
+shows use by hour and by day.  Charts and Alerts are Lookout's own for now.
 
 One dial serves every loop and coil: supply, return and their difference on a
 temperature arc.  A fan is the same arc cut into its steps.
@@ -24,6 +25,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import sys
 
 _spec = importlib.util.spec_from_file_location(
@@ -245,12 +247,13 @@ def zone_card(name, stem, rows=2, height=70):
     }
 
 
-def trend(entity, name, columns=6, rows=2, hours=24, thresholds=None):
+def trend(entity, name, columns=6, rows=2, hours=24, thresholds=None, **extra):
     """The value over a line of the last day."""
     card = {
         "type": "custom:mini-graph-card", "entities": [entity], "hours_to_show": hours,
-        "points_per_hour": 4, "line_width": 2, "height": 60, "animate": False,
-        "name": name, "font_size": 85, "font_size_header": 13, "decimals": 0,
+        # The card scales its drawing with its width, so a full-width one is drawn shorter.
+        "points_per_hour": 4, "line_width": 2, "height": 60 if columns <= 6 else 26,
+        "animate": False, "name": name, "font_size": 85, "font_size_header": 13, "decimals": 0,
         "align_state": "left",
         "show": {"name": True, "icon": False, "state": True, "labels": False,
                  "legend": False, "fill": "fade", "points": False},
@@ -259,6 +262,7 @@ def trend(entity, name, columns=6, rows=2, hours=24, thresholds=None):
     if thresholds:
         card.update({"color_thresholds": [{"value": v, "color": c} for v, c in thresholds],
                      "color_thresholds_transition": "hard"})
+    card.update(extra)
     return card
 
 
@@ -397,9 +401,259 @@ def rooms(reg=None, steps=None):
             "max_columns": 4, "sections": sections}
 
 
+# Plugs that power the monitoring itself: shown, and a tap opens the dialog in place of
+# switching them.
+INFRASTRUCTURE = ("switch.utility_arduinos", "switch.utility_boiler_sentry_monitor")
+# Left to Details: bookkeeping entities, and the printer's second integration.
+NOISE = re.compile(r"_entity_information$|_assigned_devices?$|_pages_(printed|remaining)$|"
+                   r"_(black|cyan|magenta|yellow)_level$|_energy_returned$|_illuminance_level$|"
+                   r"_whoosh$|_auto_comfort$|_last_reboot$|_reboot_required$")
+TONER = re.compile(r"^sensor\.(.+)_(black|cyan|magenta|yellow)_cartridge_")
+INK = {"black": "#9e9e9e", "cyan": "#00aeef", "magenta": "#ec008c", "yellow": "#ffd500"}
+# Integrations whose devices are one thing to a person, with the heading they share.
+GROUPS = {"surepcha": "Cats and cat flap", "obihai": "Phone"}
+# Left to Details whole: the printer's second integration repeats its first.
+QUIET = ("hp_printer",)
+READ_CLASSES = ("temperature", "humidity", "power", "energy", "presence", "connectivity",
+                "occupancy", "enum")
+
+
+def subheading(text):
+    return {"type": "heading", "heading": text, "heading_style": "subtitle"}
+
+
+def light_tile(entity):
+    """One light to a row, its brightness beside its name."""
+    return lookout.tile(entity, columns=12, features=[{"type": "light-brightness"}],
+                        features_position="inline")
+
+
+def toner_card(name, cartridges):
+    """A printer's cartridges as four bars, each in its own colour, the
+    percentage under it and red when under 15."""
+    bars = "".join(
+        "{ const s = states['%s']; const v = s ? parseFloat(s.state) : NaN; "
+        "const h = isNaN(v) ? 0 : Math.max(1, v * 0.5); const x = %d;"
+        "body += '<rect x=\"' + x + '\" y=\"6\" width=\"14\" height=\"50\" rx=\"3\" "
+        "fill=\"%s\"/>' + '<rect x=\"' + x + '\" y=\"' + (56 - h) + '\" width=\"14\" "
+        "height=\"' + h + '\" rx=\"3\" fill=\"%s\"/>' + '<text x=\"' + (x + 7) + "
+        "'\" y=\"68\" font-size=\"8\" text-anchor=\"middle\" fill=\"' + "
+        "(v < 15 ? '%s' : 'var(--primary-text-color)') + '\" font-weight=\"' + "
+        "(v < 15 ? 700 : 400) + '\">' + (isNaN(v) ? '–' : Math.round(v) + '%%') + '</text>'; }"
+        % (entity, 8 + 23 * i, TRACK, INK[colour], RED)
+        for i, (colour, entity) in enumerate(cartridges))
+    js = ("let body = ''; %s return '<svg viewBox=\"0 0 100 72\" style=\"width:100%%;"
+          "height:100%%;display:block\">' + body + '</svg>';" % bars)
+    return dial_card(name, js, 6, 3, triggers_update=[e for _, e in cartridges],
+                     tap_action={"action": "more-info", "entity": cartridges[0][1]})
+
+
+def placed(reg):
+    """Every enabled, visible, non-diagnostic entity that is a device of the
+    house, with its area, device and class: the plant, the air handlers and
+    Home Assistant's own are shown on other views."""
+    out = []
+    classes = reg.get("device_class", {})
+    for ent in sorted(reg["entities"], key=lambda e: e["entity_id"]):
+        eid = ent["entity_id"]
+        if ent.get("disabled_by") or ent.get("hidden_by") or ent.get("entity_category"):
+            continue
+        if ent.get("platform") in lookout.NOT_DEVICES + ("template", "automation") + QUIET \
+                or eid.startswith(lookout.STALE) or NOISE.search(eid):
+            continue
+        out.append({"id": eid, "domain": eid.split(".")[0], "device": ent.get("device_id"),
+                    "platform": ent.get("platform"),
+                    "area": ent.get("area_id") or reg["device_area"].get(ent.get("device_id")),
+                    "class": classes.get(eid)})
+    return out
+
+
+def devices(reg=None):
+    """The house's devices by what they are.  Lights with their scenes, by
+    area; plugs and switches; then each appliance as its own block, with a
+    drawing where one says more than a list.  All of it is read from Home
+    Assistant's registries, so a new bulb or plug appears at the next push."""
+    tile, heading, section = lookout.tile, lookout.heading, lookout.section
+    things = placed(reg) if reg else []
+    area_names = {a["area_id"]: a["name"] for a in (reg or {}).get("areas", [])}
+    device_names = (reg or {}).get("device_name", {})
+
+    lights = [heading("Lights", "mdi:lightbulb-group")]
+    lights += [tile(t["id"], columns=6) for t in things if t["domain"] == "scene"]
+    for area in sorted({t["area"] for t in things if t["domain"] == "light"},
+                       key=lambda a: area_names.get(a, "")):
+        lights.append(subheading(area_names.get(area, "House")))
+        lights += [light_tile(t["id"]) for t in things
+                   if t["domain"] == "light" and t["area"] == area]
+
+    plugs = [heading("Plugs and switches", "mdi:power-socket-us")]
+    plugs += [tile(t["id"], columns=6) for t in things
+              if t["domain"] == "switch" and t["id"] not in INFRASTRUCTURE]
+
+    taken = {t["id"] for t in things if t["domain"] in ("light", "scene", "switch")}
+    # A device with a fan is on Rooms, and the monitoring plugs are in their own block below.
+    elsewhere = {t["device"] for t in things
+                 if t["domain"] == "fan" or t["id"] in INFRASTRUCTURE} - {None}
+    names = (reg or {}).get("names", {})
+    appliances = {}
+    for t in things:
+        if t["id"] in taken or t["device"] in elsewhere \
+                or t["domain"] in ("camera", "fan", "climate"):
+            continue
+        if t["domain"] in ("sensor", "binary_sensor") and t["class"] not in READ_CLASSES \
+                and not TONER.match(t["id"]) and t["platform"] not in GROUPS:
+            continue
+        title = GROUPS.get(t["platform"]) or device_names.get(t["device"]) or "Other"
+        appliances.setdefault(title, []).append(t)
+
+    def short(t, title):
+        """The entity's name without the device's or the group's in front."""
+        name = names.get(t["id"]) or t["id"]
+        # In a group of several devices the device's name is what tells the tiles apart.
+        leads = (title, t["platform"].capitalize()) if t["platform"] in GROUPS else \
+            (device_names.get(t["device"]) or "", title)
+        for lead in leads:
+            if lead and name.lower().startswith(lead.lower() + " "):
+                name = name[len(lead) + 1:]
+        return name[:1].upper() + name[1:]
+
+    sections = [section(lights), section(plugs)]
+    for title in sorted(appliances):
+        mine = appliances[title]
+        cards = [heading(title, "mdi:devices")]
+        toner = [(TONER.match(t["id"]).group(2), t["id"]) for t in mine if TONER.match(t["id"])]
+        if toner:
+            cards.append(toner_card("Toner", sorted(toner, key=lambda c: list(INK).index(c[0]))))
+        cards += [tile(t["id"], title, 12, features=[{"type": "target-humidity"}])
+                  if t["domain"] == "humidifier" else tile(t["id"], short(t, title), 6)
+                  for t in mine if not TONER.match(t["id"])]
+        sections.append(section(cards))
+    sections.append(section(
+        [heading("Monitoring power", "mdi:server-network")]
+        + [tile(e, columns=6, tap_action={"action": "more-info"},
+                icon_tap_action={"action": "more-info"}) for e in INFRASTRUCTURE]
+        + [tile("sensor.utility_arduinos_power", "Arduinos power", columns=6)]
+        + [subheading("Home Assistant's own pages"),
+           lookout.link("All devices", "/home", "mdi:devices"),
+           lookout.link("Lights", "/light", "mdi:lightbulb-group"),
+           lookout.link("Security", "/security", "mdi:shield-home"),
+           lookout.link("Air handlers", "/airmaster", "mdi:air-filter")]))
+    return {"title": "Devices", "path": "devices", "icon": "mdi:power-plug", "type": "sections",
+            "max_columns": 4, "sections": sections}
+
+
+def number_trend(entity, name, columns=6, rows=2, **extra):
+    return trend(entity, name, columns, rows, **extra)
+
+
+def bars(entity, name, hours, group_by, columns=12, rows=3, unit=None):
+    """A meter's use per hour or per day, as bars, with the period's total as
+    the number."""
+    card = {
+        "type": "custom:mini-graph-card", "name": name, "hours_to_show": hours,
+        "entities": [{"entity": entity, "aggregate_func": "delta"}],
+        "group_by": group_by, "height": 90, "animate": False, "font_size": 85,
+        "font_size_header": 13, "decimals": 0, "align_state": "left", "lower_bound": 0,
+        "show": {"graph": "bar", "name": True, "icon": False, "state": "overall",
+                 "labels": False, "legend": False},
+        "grid_options": {"columns": columns, "rows": rows},
+    }
+    if unit:
+        card["unit"] = unit
+    return card
+
+
+def circuits_js(panel, names):
+    """A panel's circuits as rows: the name and the watts over a bar scaled to
+    the largest.  Largest first, so the row at the top is what is drawing now."""
+    rows = json.dumps([["sensor.%s_power_%s" % (panel, n), n.replace("_", " ").capitalize()]
+                       for n in names])
+    return (
+        "const rows = %s.map(r => { const s = states[r[0]]; const v = s ? parseFloat(s.state) : "
+        "NaN; return [r[1], isNaN(v) ? null : v]; }).sort((a, b) => (b[1] || 0) - (a[1] || 0));"
+        "const top = Math.max(1, ...rows.map(r => r[1] || 0));"
+        "let body = '';"
+        "rows.forEach((r, i) => { const y = i * 13; const w = r[1] == null ? 0 : "
+        "Math.max(0.5, 100 * r[1] / top); const live = (r[1] || 0) >= 1;"
+        "body += '<text x=\"0\" y=\"' + (y + 5) + '\" font-size=\"4.6\" fill=\"' + "
+        "(live ? 'var(--primary-text-color)' : '%s') + '\">' + r[0] + '</text>' + "
+        "'<text x=\"100\" y=\"' + (y + 5) + '\" font-size=\"4.6\" text-anchor=\"end\" "
+        "font-weight=\"500\" fill=\"' + (live ? 'var(--primary-text-color)' : '%s') + '\">' + "
+        "(r[1] == null ? '–' : r[1] >= 1000 ? (r[1] / 1000).toFixed(1) + ' kW' : "
+        "Math.round(r[1]) + ' W') + '</text>' + "
+        "'<rect x=\"0\" y=\"' + (y + 7) + '\" width=\"100\" height=\"3\" rx=\"1.5\" "
+        "fill=\"%s\"/>' + '<rect x=\"0\" y=\"' + (y + 7) + '\" width=\"' + w + "
+        "'\" height=\"3\" rx=\"1.5\" fill=\"%s\"/>'; });"
+        "return '<svg viewBox=\"0 0 100 ' + (rows.length * 13) + '\" "
+        "preserveAspectRatio=\"xMidYMin meet\" style=\"width:100%%;height:100%%;"
+        "display:block\">' + body + '</svg>';"
+    ) % (rows, SOFT, SOFT, TRACK, ORANGE)
+
+
+def circuits_card(title, panel, names):
+    # A row of the drawing is about 0.63 of a grid row at a section's width.
+    return dial_card(title, circuits_js(panel, names), 12, round(len(names) * 0.63) + 1,
+                     triggers_update=["sensor.%s_power_%s" % (panel, n) for n in names],
+                     tap_action={"action": "none"})
+
+
+def energy():
+    """Power now and where it goes: the three mains over their day, then each
+    panel's circuits ranked by what they draw."""
+    heading, section = lookout.heading, lookout.section
+    house = [n for n in lookout.HOUSE if n != "main"]
+    apartment = [n for n in lookout.APARTMENT if n != "main"]
+    return {"title": "Energy", "path": "energy", "icon": "mdi:lightning-bolt",
+            "type": "sections", "max_columns": 4, "sections": [
+        section([heading("Now", "mdi:lightning-bolt"),
+                 number_trend("sensor.house_power_main", "House", 12),
+                 number_trend("sensor.house_power_chiltrix", "Heat pump"),
+                 number_trend("sensor.apartment_power_main", "Apartment")]),
+        section([heading("House circuits", "mdi:home-lightning-bolt"),
+                 circuits_card("Drawing now, largest first", "house", house)]),
+        section([heading("Apartment circuits", "mdi:home-city"),
+                 circuits_card("Drawing now, largest first", "apartment", apartment)]),
+        section([lookout.graph("Power, 24 h", [
+            ("sensor.house_power_main", "House"), ("sensor.house_power_chiltrix", "Heat pump"),
+            ("sensor.apartment_power_main", "Apartment")])], span=2),
+    ]}
+
+
+def water():
+    """Water used, by hour and by day, from the meter; what is flowing now;
+    the hot side; irrigation."""
+    tile, heading, section = lookout.tile, lookout.heading, lookout.section
+    meter = "sensor.domestic_water_meter_total"
+    return {"title": "Water", "path": "water", "icon": "mdi:water", "type": "sections",
+            "max_columns": 4, "sections": [
+        section([heading("Domestic water", "mdi:water-pump"),
+                 bars(meter, "Last 24 hours, by hour", 24, "hour", unit="gal"),
+                 bars(meter, "Last 14 days, by day", 336, "date", unit="gal")]),
+        section([heading("Now", "mdi:water"),
+                 number_trend("sensor.domestic_water_flow", "Flow", 12),
+                 tile("binary_sensor.domestic_water_flowing", "Flowing"),
+                 tile("sensor.domestic_water_draw_volume", "Last draw"),
+                 tile("sensor.domestic_water_draw_duration", "Draw time"),
+                 tile(meter, "Meter"),
+                 tile("binary_sensor.pivac_alerts_domestic_flow_continuous", "Continuous flow"),
+                 tile("binary_sensor.pivac_alerts_domestic_flow_high", "High flow")]),
+        section([heading("Hot water", "mdi:water-thermometer"),
+                 number_trend("sensor.domestic_hot_water_pressure", "Pressure"),
+                 number_trend("sensor.domestic_hot_water_recirculation_temperature",
+                              "Recirculation"),
+                 tile("binary_sensor.control_relays_dhw", "DHW call"),
+                 tile("binary_sensor.control_relays_scala", "Booster pump")]),
+        section([heading("Irrigation", "mdi:sprinkler"),
+                 number_trend("sensor.irrigation_flow", "Flow", 12),
+                 tile("binary_sensor.irrigation_active", "Active")]),
+    ]}
+
+
 def details(reg=None):
-    """Every reading and control of every area, as lists: Lookout's Rooms view."""
+    """Every reading and control as lists: Lookout's Rooms view by area, then
+    Lookout's Devices view for what is in no area."""
     view = lookout.rooms(reg)
+    view["sections"] += lookout.devices(reg)["sections"][1:]
     view.update({"title": "Details", "path": "details", "icon": "mdi:format-list-bulleted"})
     return view
 
@@ -416,8 +670,8 @@ def view_buttons():
 def build(reg=None, steps=None):
     """Home, Rooms and Plant are drawn here; Details is Lookout's Rooms view;
     Energy, Water, Devices, Charts and Alerts are Lookout's, unchanged."""
-    return {"views": [home(reg, steps), rooms(reg, steps), plant(), lookout.energy(),
-                      lookout.water(), lookout.devices(reg), lookout.charts(),
+    return {"views": [home(reg, steps), rooms(reg, steps), plant(), energy(),
+                      water(), devices(reg), lookout.charts(),
                       lookout.alerts(), details(reg)]}
 
 
@@ -438,7 +692,15 @@ def main():
     parser.add_argument("--push", action="store_true", help="save the dashboard to Home Assistant")
     args = parser.parse_args()
     ws, counter = lookout.connect()
-    config = build(lookout.registries(ws, counter), fan_steps(ws, counter))
+    reg = lookout.registries(ws, counter)
+    reg["device_class"] = {s["entity_id"]: s["attributes"].get("device_class")
+                           for s in lookout._call(ws, counter, {"type": "get_states"})}
+    reg["names"] = {s["entity_id"]: s["attributes"].get("friendly_name")
+                    for s in lookout._call(ws, counter, {"type": "get_states"})}
+    reg["device_name"] = {d["id"]: d.get("name_by_user") or d.get("name")
+                          for d in lookout._call(ws, counter,
+                                                 {"type": "config/device_registry/list"})}
+    config = build(reg, fan_steps(ws, counter))
     if not args.push:
         json.dump(config, sys.stdout, indent=1)
         print()
