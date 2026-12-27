@@ -9,7 +9,8 @@ with the detail that page is for: Home says whether the house is all right,
 Rooms draws each room with its air handler, Plant draws each loop.  The lists
 Lookout's Rooms view holds are the Details view.  Devices is drawn by what
 each thing is, Energy ranks each panel's circuits by what they draw, and Water
-shows use by hour and by day.  Charts and Alerts are Lookout's own for now.
+shows use by hour and by day.  Charts pairs the last day with the last 30 for each
+subject, and Alerts says what is firing and lists every rule by what it watches.
 
 One dial serves every loop and coil: supply, return and their difference on a
 temperature arc.  A fan is the same arc cut into its steps.
@@ -140,7 +141,6 @@ def loop_js(hot, cold, flowing, labels, scales):
 def loop_dial(name, hot, cold, flowing, labels=("Supply", "Return"), scales=WATER,
               columns=6, rows=3):
     return dial_card(name, loop_js(hot, cold, flowing, labels, scales), columns, rows,
-                     triggers_update=[hot, cold, flowing],
                      tap_action={"action": "more-info", "entity": hot})
 
 
@@ -181,7 +181,7 @@ def fan_cards(name, fan, steps):
             "grid_options": {"columns": 3, "rows": 3},
         }
     return [step("mdi:minus", "- 1"),
-            dial_card(name, fan_js(fan, steps), 6, 3, entity=fan, triggers_update=[fan],
+            dial_card(name, fan_js(fan, steps), 6, 3, entity=fan,
                       tap_action={"action": "more-info"}),
             step("mdi:plus", "+ 1")]
 
@@ -444,7 +444,7 @@ def toner_card(name, cartridges):
         for i, (colour, entity) in enumerate(cartridges))
     js = ("let body = ''; %s return '<svg viewBox=\"0 0 100 72\" style=\"width:100%%;"
           "height:100%%;display:block\">' + body + '</svg>';" % bars)
-    return dial_card(name, js, 6, 3, triggers_update=[e for _, e in cartridges],
+    return dial_card(name, js, 6, 3,
                      tap_action={"action": "more-info", "entity": cartridges[0][1]})
 
 
@@ -593,7 +593,6 @@ def circuits_js(panel, names):
 def circuits_card(title, panel, names):
     # A row of the drawing is about 0.63 of a grid row at a section's width.
     return dial_card(title, circuits_js(panel, names), 12, round(len(names) * 0.63) + 1,
-                     triggers_update=["sensor.%s_power_%s" % (panel, n) for n in names],
                      tap_action={"action": "none"})
 
 
@@ -649,6 +648,140 @@ def water():
     ]}
 
 
+def history(title, entities, hours=24):
+    return lookout.graph(title, entities, hours)
+
+
+def month(title, entities, stats=("mean",), days=30):
+    """Daily figures from Home Assistant's long-term statistics, which outlast
+    the ten days of full history."""
+    return {"type": "statistics-graph", "title": title, "days_to_show": days, "period": "day",
+            "chart_type": "line", "stat_types": list(stats), "hide_legend": False,
+            "entities": [{"entity": e, "name": n} for e, n in entities],
+            "grid_options": {"columns": "full"}}
+
+
+def charts():
+    """A subject to a section, each as the last day in full and the last 30
+    days by day.  Grafana holds the years."""
+    heading, section = lookout.heading, lookout.section
+    room_temps = [("sensor.%s_temperature" % stem, name) for name, stem, _, _ in lookout.ROOMS]
+    outside = [("sensor.outdoor_temperature", "Outside")]
+    tank = [(HL + "in_temperature", "IN"), (HL + "out_temperature", "OUT"),
+            (HL + "ubt_temperature", "UBT"), (HL + "lbt_temperature", "LBT")]
+    power = [("sensor.house_power_main", "House"), ("sensor.house_power_chiltrix", "Heat pump"),
+             ("sensor.apartment_power_main", "Apartment")]
+    pressure = [(HL + "pressure", "Hydronic"), ("sensor.domestic_hot_water_pressure", "DHW")]
+    subjects = [
+        ("Rooms", "mdi:floor-plan", room_temps + outside, room_temps + outside, ("mean",)),
+        ("Loop and tank", "mdi:pipe", tank, tank[2:], ("min", "mean", "max")),
+        ("Heat source", "mdi:heat-pump",
+         [("binary_sensor.control_relays_hpheat", "Heat pump"),
+          ("binary_sensor.control_relays_blr", "Boiler"),
+          ("sensor.chiller_compressor_speed", "Compressor")],
+         [("sensor.chiller_compressor_speed", "Compressor"), outside[0]], ("mean",)),
+        ("Power", "mdi:lightning-bolt", power, power, ("mean",)),
+        ("Pressure", "mdi:gauge", pressure, pressure, ("min", "max")),
+    ]
+    sections = [section([heading(title, icon), history("Last 24 hours", day),
+                         month("Last 30 days, by day", long, stats)])
+                for title, icon, day, long, stats in subjects]
+    sections.append(section([
+        heading("Full history", "mdi:chart-areaspline"),
+        {"type": "button", "name": "Open Grafana", "icon": "mdi:chart-areaspline",
+         "tap_action": {"action": "url", "url_path": lookout.GRAFANA},
+         "grid_options": {"columns": 6, "rows": 2}}]))
+    return {"title": "Charts", "path": "charts", "icon": "mdi:chart-line", "type": "sections",
+            "max_columns": 3, "sections": sections}
+
+
+# Alert rules by what they watch: (title, icon, the prefixes of their ids).
+RULE_GROUPS = [
+    ("Chiller", "mdi:heat-pump", ("chiltrix_",)),
+    ("Loop and zones", "mdi:pipe", ("hydronic_", "loop_", "hz432_", "zone_", "circ_")),
+    ("Air handlers", "mdi:air-filter", ("ah_",)),
+    ("Water and pressure", "mdi:water", ("domestic_", "arduino_")),
+    ("Thermostats", "mdi:thermostat", ("redlink_",)),
+    ("Boiler reader", "mdi:water-boiler", ("sentry_",)),
+]
+_RULE = "binary_sensor.pivac_alerts_"
+
+
+def rule_name(rule):
+    return rule.replace("_", " ").capitalize()
+
+
+def _text_card(field, js, padding):
+    return {"type": "custom:button-card", "show_icon": False, "show_name": False,
+            "show_state": False, "custom_fields": {field: "[[[ %s ]]]" % js},
+            "tap_action": {"action": "none"},
+            "styles": {"card": [{"padding": padding}, {"font-size": "14px"}],
+                       "grid": [{"grid-template-areas": '"%s"' % field}],
+                       "custom_fields": {field: [{"justify-self": "stretch"},
+                                                 {"text-align": "left"}]}},
+            "grid_options": {"columns": "full"}}
+
+
+def firing_card(rules):
+    """The page's answer in one tile: all clear, or what is firing and why."""
+    js = (
+        "const on = %s.map(r => [r[1], states['%s' + r[0]]]).filter(r => r[1] && "
+        "r[1].state === 'on');"
+        "if (!on.length) return '<div style=\"font-size:22px;font-weight:500;color:%s\">"
+        "All clear</div><div style=\"color:%s;font-size:13px\">%d rules, none firing</div>';"
+        "return '<div style=\"font-size:22px;font-weight:500;color:%s\">' + on.length + "
+        "' firing</div>' + on.map(r => '<div style=\"margin-top:8px;font-weight:500\">' + r[0] + "
+        "'</div><div style=\"color:%s;font-size:13px;white-space:normal\">' + "
+        "(r[1].attributes.message || '') + '</div>').join('');"
+    ) % (json.dumps([[r, rule_name(r)] for r in rules]), _RULE, GREEN, SOFT, len(rules), RED, SOFT)
+    return _text_card("text", js, "14px 16px")
+
+
+def rules_card(rules):
+    """A group's rules as rows: a dot, green for quiet, red for firing and
+    grey for a rule Home Assistant has no state for, then the rule's name, and
+    its message while it fires."""
+    js = (
+        "return %s.map(r => { const s = states['%s' + r[0]]; const st = s ? s.state : null; "
+        "const c = st === 'on' ? '%s' : st === 'off' ? '%s' : '%s'; "
+        "return '<div style=\"display:flex;align-items:baseline;gap:8px;padding:3px 0\">"
+        "<span style=\"width:9px;height:9px;border-radius:50%%;flex:none;background:' + c + "
+        "'\"></span><span style=\"white-space:normal;' + (st === 'on' ? "
+        "'font-weight:600' : '') + '\">' + r[1] + (st === 'on' && s.attributes.message ? "
+        "'<br><span style=\"font-weight:400;font-size:12px;color:%s\">' + "
+        "s.attributes.message + '</span>' : '') + '</span></div>'; }).join('');"
+    ) % (json.dumps([[r, rule_name(r)] for r in rules]), _RULE, RED, GREEN, DIM, SOFT)
+    return _text_card("rows", js, "10px 14px")
+
+
+def alerts(reg=None):
+    """What is firing, then every rule by what it watches, what changed in the
+    last three days, and the readers' own health."""
+    heading, section, tile = lookout.heading, lookout.section, lookout.tile
+    grouped = [(title, icon, [r for r in lookout.ALERTS if r.startswith(prefixes)])
+               for title, icon, prefixes in RULE_GROUPS]
+    rest = [r for r in lookout.ALERTS if not any(r in rules for _, _, rules in grouped)]
+    if rest:
+        grouped.append(("Other", "mdi:bell", rest))
+    sections = [section([heading("Now", "mdi:bell-alert"), firing_card(lookout.ALERTS),
+                         {"type": "logbook", "title": "Changes, last 3 days",
+                          "hours_to_show": 72, "entities": [_RULE + r for r in lookout.ALERTS],
+                          "grid_options": {"columns": "full"}}])]
+    sections += [section([heading(title, icon), rules_card(rules)])
+                 for title, icon, rules in grouped if rules]
+    sections.append(section([
+        heading("Sources", "mdi:lan-connect"),
+        number_trend("sensor.pivac_redlink_consecutive_errors", "RedLink errors"),
+        number_trend("sensor.boiler_reader_decodemargin", "Boiler reader margin"),
+        tile("sensor.pivac_redlink_last_error", "RedLink last error", 12),
+        tile("sensor.chiller_registers_read", "Chiller registers")]))
+    # Housekeeping, where Lookout has it.
+    if hasattr(lookout, "housekeeping_cards"):
+        sections.append(section(lookout.housekeeping_cards(reg)))
+    return {"title": "Alerts", "path": "alerts", "icon": "mdi:bell", "type": "sections",
+            "max_columns": 4, "sections": sections}
+
+
 def details(reg=None):
     """Every reading and control as lists: Lookout's Rooms view by area, then
     Lookout's Devices view for what is in no area."""
@@ -668,11 +801,10 @@ def view_buttons():
 
 
 def build(reg=None, steps=None):
-    """Home, Rooms and Plant are drawn here; Details is Lookout's Rooms view;
-    Energy, Water, Devices, Charts and Alerts are Lookout's, unchanged."""
+    """Every view is drawn here; Details holds Lookout's lists."""
     return {"views": [home(reg, steps), rooms(reg, steps), plant(), energy(),
-                      water(), devices(reg), lookout.charts(),
-                      lookout.alerts(), details(reg)]}
+                      water(), devices(reg), charts(), alerts(reg),
+                      details(reg)]}
 
 
 def fan_steps(ws, counter):

@@ -57,19 +57,20 @@ def test_every_loop_and_coil_is_the_same_dial():
     assert names.count("Loop A") == 1 and names.count("Loop B") == 1
     assert names.count("Coil water") == 5 and names.count("Air") == 5
     for d in dials:
-        hot, cold, flowing = d["triggers_update"]
-        assert all(e in d["custom_fields"]["dial"] for e in (hot, cold, flowing))
+        js = d["custom_fields"]["dial"]
+        assert js.count("num('sensor.") == 2 and js.count("states['binary_sensor.") == 1
         assert d["grid_options"] == {"columns": 6, "rows": 3}
 
 
 def test_a_dial_reads_the_units_own_entities():
     water, air = m.air_handler_dials("kids_room_kids_room", "kids_room")
-    assert water["triggers_update"] == [
-        "sensor.kids_room_kids_room_coil_water_supply",
-        "sensor.kids_room_kids_room_coil_water_return",
-        "binary_sensor.air_handler_coils_kids_room_water_flowing"]
-    assert air["triggers_update"][:2] == ["sensor.kids_room_kids_room_supply_air",
-                                          "sensor.kids_room_kids_room_return_air"]
+    for entity in ("sensor.kids_room_kids_room_coil_water_supply",
+                   "sensor.kids_room_kids_room_coil_water_return",
+                   "binary_sensor.air_handler_coils_kids_room_water_flowing"):
+        assert "'%s'" % entity in water["custom_fields"]["dial"]
+    for entity in ("sensor.kids_room_kids_room_supply_air",
+                   "sensor.kids_room_kids_room_return_air"):
+        assert "'%s'" % entity in air["custom_fields"]["dial"]
 
 
 def test_every_link_stays_inside_the_trial():
@@ -117,20 +118,38 @@ def test_devices_are_grouped_by_what_they_are():
     assert [(c["entity"], c["name"]) for c in cats[1:]] == [
         ("binary_sensor.kitchen_mini_presence", "Mini Presence")]
     assert printer[1]["name"] == "Toner" and len(printer) == 2
-    assert printer[1]["triggers_update"] == ["sensor.p_black_cartridge_hp_cf400x",
-                                             "sensor.p_cyan_cartridge_hp_cf401x"]
+    assert all(e in printer[1]["custom_fields"]["dial"] for e in (
+        "sensor.p_black_cartridge_hp_cf400x", "sensor.p_cyan_cartridge_hp_cf401x"))
 
 
 def test_energy_ranks_each_panels_circuits_and_water_counts_from_the_meter():
     energy = m.energy()["sections"]
     house = energy[1]["cards"][1]
-    assert "sensor.house_power_chiltrix" in house["triggers_update"]
-    assert "sensor.house_power_main" not in house["triggers_update"]
+    assert "sensor.house_power_chiltrix" in house["custom_fields"]["dial"]
+    assert "sensor.house_power_main" not in house["custom_fields"]["dial"]
     by_hour, by_day = m.water()["sections"][0]["cards"][1:]
     for card, group in ((by_hour, "hour"), (by_day, "date")):
         assert card["entities"] == [{"entity": "sensor.domestic_water_meter_total",
                                      "aggregate_func": "delta"}]
         assert card["group_by"] == group and card["show"]["graph"] == "bar"
+
+
+def test_every_alert_rule_is_in_one_group_and_the_firing_tile_reads_them_all():
+    sections = m.alerts()["sections"]
+    listed = [r for sec in sections for c in sec["cards"]
+              if "rows" in c.get("custom_fields", {})
+              for r in m.lookout.ALERTS if '"%s"' % r in c["custom_fields"]["rows"]]
+    assert sorted(listed) == sorted(m.lookout.ALERTS)
+    assert [s["cards"][0]["heading"] for s in sections][:2] == ["Now", "Chiller"]
+    firing = sections[0]["cards"][1]["custom_fields"]["text"]
+    assert all('"%s"' % r in firing for r in m.lookout.ALERTS)
+
+
+def test_each_chart_subject_has_a_day_and_a_month():
+    for sec in m.charts()["sections"][:-1]:
+        _, day, long = sec["cards"]
+        assert day["type"] == "history-graph" and day["hours_to_show"] == 24
+        assert long["type"] == "statistics-graph" and long["days_to_show"] == 30
 
 
 if __name__ == "__main__":

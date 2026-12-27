@@ -143,7 +143,8 @@ Each view carries the detail that view is for.
 | Water | gallons by hour for a day and by day for two weeks, from the meter; flow now, the last draw and the two flow alerts; hot water; irrigation |
 | Devices | lights by area with their scenes; plugs and switches; each appliance as a block; the plugs that power the monitoring |
 | Details | every reading and control as lists: Lookout's Rooms view, then its Devices view |
-| Charts, Alerts | Lookout's, unchanged |
+| Charts | a section per subject (rooms, loop and tank, heat source, power, pressure), each as the last 24 hours in full and the last 30 days by day; a button to Grafana |
+| Alerts | one tile that reads "All clear" or lists what is firing and why; the changes of the last three days; every rule as a row with a green, red or grey dot, grouped by what it watches; the readers' own health |
 
 Three drawn elements repeat.
 
