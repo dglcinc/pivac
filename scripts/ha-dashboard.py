@@ -39,7 +39,9 @@ ROOMS = [
     ("Downstairs family room", "downstairs_family_room_thermostat", "utility_utility", "utility"),
 ]
 # Ceiling fans, by the thermostat stem of the room each is in: a tile under that room on Home.
-FANS = {"great_room_thermostat": "fan.great_room_my_fan"}
+# The entity is a template number helper in Home Assistant that reads and sets the fan's
+# speed in the fan's own steps, 0 (off) to 7; docs/home-assistant-dashboard-design.md has it.
+FANS = {"great_room_thermostat": "number.great_room_fan_speed"}
 # Home Assistant areas: (area id, title, thermostat stem, pivac coil stem, entity
 # prefixes that belong here though their device has no area).
 AREAS = [
@@ -154,8 +156,8 @@ def room_tile(name, stem, columns=12):
 
 
 def fan_tile(name, entity, columns=12):
-    return tile(entity, name, columns, state_content=["state", "percentage", "direction"],
-                features=[{"type": "fan-speed"}])
+    return tile(entity, name, columns, icon="mdi:ceiling-fan",
+                features=[{"type": "numeric-input", "style": "slider"}])
 
 
 def relays():
