@@ -28,10 +28,10 @@ def test_a_home_room_is_one_tile_with_its_history_inside():
         inner = card["custom_fields"]["graph"]["card"]
         assert inner["type"] == "custom:mini-graph-card"
         stem = card["entity"].replace("climate.", "sensor.")
-        assert [e["entity"] for e in inner["entities"]] == [stem + "_heat_setpoint",
-                                                            stem + "_temperature"]
-        # A fixed span, so a room that held one whole degree all day still draws mid-tile.
-        assert (inner["lower_bound"], inner["upper_bound"]) == ("~66", "~78")
+        # The day's calls: a room that holds its setpoint has a flat temperature line.
+        assert [e["entity"] for e in inner["entities"]] == [stem + "_state"]
+        assert [v["value"] for v in inner["state_map"]] == ["off", "fan", "heat", "cool"]
+        assert inner["show"]["graph"] == "bar"
 
 
 def test_a_fan_follows_its_room_as_a_dial_between_slower_and_faster():
