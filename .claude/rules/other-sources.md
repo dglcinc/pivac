@@ -114,6 +114,8 @@ The great room has a Big Ass Fans Haiku, installed 2026-12-19, which Home Assist
 
 **Speed automation.** Home Assistant's automation "Great room fan speed from return air" (id `pivac_great_room_fan_speed`) sets the fan's speed. It is generated: change `scripts/ha-automations.py` and run it with `--push` from a machine that holds the agent token, never edit it in Home Assistant; switching it off there is how to take manual control, and that survives a push. Each down threshold sits 2.5 °F below the up threshold that leads to its speed, because one step of the fan moves the difference about 2 °F within four minutes; keep that gap when changing either table. Every 2 min, once `binary_sensor.air_handler_coils_great_room_air_flowing` has been on for 3 min, it takes return air (`sensor.living_room_great_room_return_air`) minus the thermostat (`sensor.great_room_thermostat_temperature`) and moves one step: up from speed 1, 2, 3 above 2.5, 4.0, 5.5 °F and down from 2, 3, 4 below 0.0, 1.5, 3.0 °F, with a ceiling of 4 and direction forward, both David's choices of 2026-12-19. With no airflow for 2 min it runs the fan at 2 and ignores the difference, because the idle return bead sits near the coil and soaks in its heat (88 °F idle against 76 to 79 °F moving). A fan found off during a call is started at 1. The fan's own Auto Comfort, motion sense and return-to-auto stay off. It skips a step in silence when an input is not a number, so a second generated automation, "Great room fan speed has lost an input" (id `pivac_great_room_fan_inputs`), posts a Home Assistant notification once the fan or one of the three inputs has been unavailable for 10 min and clears it on return; the return-air sensor was unavailable from 2026-12-24 to 12-27 and the fan sat at 2 throughout.
 
+**Measured effect** (`docs/great-room-fan-analysis.md`). With the automation working, steady `W1` output rises 16 to 18 %, return air minus thermostat falls from 7.8 to 3.3 °F on chiller water and from 11.4 to 4.6 °F on boiler water, and night `W1` duty falls 0.165 at the same indoor-outdoor difference. Speed 2 is enough on chiller water; boiler water needs speed 3. Extend the record with `docs/data/great-room-fan/fan-analysis.py` before changing a threshold or `MAX_SPEED`.
+
 ## Modules
 
 | Module | Source |
@@ -128,4 +130,5 @@ The great room has a Big Ass Fans Haiku, installed 2026-12-19, which Home Assist
 
 | Doc | Covers |
 |-----|--------|
+| `docs/great-room-fan-analysis.md` | The ceiling fan against the great room air handler, 2026-11-23 to 12-29: stratification, coil output, night heat demand and duty with and without the fan and by fan speed, call length, outdoor temperature and humidity; method, limits and the script `docs/data/great-room-fan/fan-analysis.py` that pulls the data and prints every figure |
 | `docs/emporia-notes.md` | Emporia circuit history, paired-CT scaling, nested-CT corrections, panel 10/11 conventions |
