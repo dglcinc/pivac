@@ -40,7 +40,7 @@ AirMaster is a WiFi module that plugs into the control box's USB port and the ai
 5. A tile for every unit in the house shows its call, airflow and temperatures.
 6. The page is served by the unit. Nothing leaves the house.
 7. The units appear in Home Assistant without configuration, with a dashboard card.
-8. The unit is the server. Unico would host nothing and hold no customer data.
+8. The unit is the server. Unico would host nothing and hold no customer data. Trane, Carrier, Lennox and Daikin offer their dealers remote diagnostics on their own communicating equipment (`../competitive-analysis.md`).
 9. An owner or dealer on a support call reads the unit's calls, airflow and settings from a phone, with no laptop at the air handler.
 10. Measured airflow, blower speed and coil ΔT on installed systems show how units perform against the bulletins. Collection would be the owner's choice; the unit sends nothing by default.
 11. The interface is documented and versioned, so a controls integrator can build on a Unico system without a gateway.
@@ -52,6 +52,7 @@ AirMaster is a WiFi module that plugs into the control box's USB port and the ai
 | Control board | Unico S.M.A.R.T. Control Board |
 | Connection | USB-A to the control box's USB board |
 | Models in service | M1218, M2430, M3036 |
+| Models with the board | M1218 to M4860, V2430 to V3642 |
 | Power | 24 VAC from the air handler |
 | Consumption | About 0.5 W |
 | Isolation | Isolated DC converter |
