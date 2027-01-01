@@ -3,7 +3,7 @@
 
 # AirMaster, pivac and the data platform: competing offerings
 
-Read on 2026-12-31. The question is what a high-end installer, or Unico, could buy today that does what these three do.
+Read on 2026-12-31, with prices, software and the patent and name searches added on 2027-01-01. The question is what a high-end installer, or Unico, could buy today that does what these three do.
 
 | Piece | What it does |
 |---|---|
@@ -18,6 +18,8 @@ Read on 2026-12-31. The question is what a high-end installer, or Unico, could b
 3. Trane, Carrier, Lennox, Daikin and Mitsubishi give their dealers remote diagnostics, each through its own cloud and only on its own communicating equipment. A Unico air handler takes 24 V thermostat calls, so none applies to it.
 4. Plant monitoring exists in parts. tekmar and HBX cover their own controls, boiler makers cover their own boilers, and OpenEnergyMonitor covers one heat pump. None found covers a mixed plant in one data model.
 5. The data platform has the most substitutes. Home Assistant, Loxone or a building automation system can log and alert. None supplies the air handler or coil data; each needs field sensors and custom work.
+6. The makers' services run in the maker's cloud and work only with that maker's equipment. Several charge for remote access, and several have changed their terms after the sale (section 9).
+7. This system has no licence and no subscription. Its cost is hardware and the skill to set it up (sections 7 and 8).
 
 ## How each fact was checked
 
@@ -27,7 +29,7 @@ Read on 2026-12-31. The question is what a high-end installer, or Unico, could b
 | B | From a search result's summary only |
 | C | Not confirmed |
 
-Prices are given where a page published one. Most contractor-channel products publish none.
+Prices are in section 7. "n/p" means no page published the figure.
 
 ## 1. Unico and SpacePak
 
@@ -120,23 +122,201 @@ All are cloud services for the maker's own communicating equipment, opened by th
 
 1. Airzone: the page lists a cloud REST API, Modbus, BACnet, mDNS and drivers for Control4, Crestron and Savant, and describes the product as for hotels and buildings with fan coil units. It states no airflow, ΔT or heat reporting. It replaces the fan coil's control, where AirMaster reads the control the air handler already has.
 
+## 7. Prices
+
+Prices were read on 2027-01-01. Initial cost is hardware; no maker publishes an installation or programming charge. Operating cost is a subscription or licence renewal.
+
+### This system
+
+| Product | Consumer initial | Consumer operating | Installer initial | Installer operating |
+|---|---|---|---|---|
+| AirMaster | About $71 in parts per unit | $0; power about $1 a year | None | None |
+| pivac, Signal K, InfluxDB, Grafana | A Raspberry Pi and sensors | $0 | None | None |
+| Home Assistant | Green $199 | $0, or $65/yr for remote access | None | None |
+| WilhelmSK on iPhone or iPad | $19.99 once | $0 | None | None |
+
+1. AirMaster: $71 is the hand-build parts cost in a batch of five. A product's price would add assembly, approvals and margin.
+2. pivac: the installer's cost is labour. Section 8 gives the skill it takes.
+3. Home Assistant: the $65 a year buys remote access through Home Assistant's cloud. A house with its own secure path in pays nothing.
+
+### Equipment makers' dealer diagnostics
+
+| Product | Consumer initial | Consumer operating | Installer initial | Installer operating | Mark |
+|---|---|---|---|---|---|
+| Trane Diagnostics | Trane thermostat, n/p | Free; Trane Home $0 to $9.99/mo | n/p | n/p | A |
+| Carrier InteliSense | Infinity control $1,013 | n/p | n/p | n/p | A |
+| Lennox S40 | $825 | Free | n/p | n/p | A |
+| Daikin One Cloud | Daikin One+ $555 to $1,022 | n/p | n/p | n/p | B |
+| Mitsubishi Comfort | Adapter $186 | Free app | n/p | n/p | B |
+
+1. Each service needs the maker's own communicating thermostat and equipment, which is the larger cost.
+2. No maker publishes what the dealer pays. Daikin and Lennox limit the service to their own dealer networks.
+3. Trane Home: adding a lock, a garage door opener or another Z-Wave device moves the account to the $9.99 a month plan.
+4. Carrier: InteliSense names the ecobee for Carrier thermostat as its data path; the price shown is the Infinity System Control at SupplyHouse.
+5. Mitsubishi: the older PAC-WHS01WF-E adapter does not work with the Comfort app that replaced kumo cloud.
+
+### Monitoring sold to contractors
+
+| Product | Consumer initial | Consumer operating | Installer initial | Installer operating | Mark |
+|---|---|---|---|---|---|
+| Resideo Pro-IQ | ElitePRO thermostat $207 | Not stated | n/p | $0 to $5.00/mo per home | A |
+| SmartAC.com | n/p | n/p | n/p | $1,000/mo platform fee | A |
+| Alert Labs | n/p | n/p | n/p | n/p | B |
+| ecobee Pro alerts | Thermostat $230 to $260 | None | Free | None | A |
+| measureQuick | None | None | Probe kit $789 | $0, or $49/user/mo | A |
+
+1. Resideo: the tiers are Install (free), Engage ($0.08), Analyze ($0.24) and Predict ($5.00) per home per month.
+2. SmartAC.com: the 2020 offer sold kits to homeowners at $99 and $5 a month. The 2025 offer is a contractor platform, with sensor fees by volume on top.
+3. measureQuick: the probe kit priced is the Fieldpiece JL3KH6.
+
+### Hydronic and heat pump plant
+
+| Product | Consumer initial | Consumer operating | Mark |
+|---|---|---|---|
+| tekmar Gateway 486 | $1,186 | None found | A |
+| tekmar 284 boiler control | $2,673 | None | A |
+| tekmarNet thermostat | $327 to $412 each | None | A |
+| HBX ThermoLinx | $243 | Free app | A |
+| Messana | By quote | n/p | A |
+| OpenEnergyMonitor emonHP | £500 before VAT | Ten years of logging included | A |
+| Viessmann Vitoconnect | $224 | Free app; basic API free | A |
+| Lochinvar CON·X·US board | $530 | Free app | B |
+| Navien NaviLink | $208 | Free app | B |
+| Belimo energy meter | $2,180 to $2,409 list, each | None | A |
+| Caleffi CONTECA heat meter | $841 | None | A |
+
+1. Installer costs: none is published for any product in this table.
+2. tekmar: the gateway works only on a tekmarNet system, so the thermostats and the boiler control are part of its cost.
+3. OpenEnergyMonitor: emoncms.org charges £1 per feed per year once the prepaid ten years end.
+4. Viessmann: the paid developer tiers are closed to new buyers. Basic is free with a call limit; the rest is by quote.
+5. Heat meters: one meter serves one loop. Metering five coils with Belimo meters costs about $5,400 at street prices near $1,080 each (B).
+
+### Nearest device products
+
+| Product | Consumer initial | Consumer operating | Mark |
+|---|---|---|---|
+| Airzone Aidoo Pro Fancoil | €213 | €48/yr for remote control | A |
+| Intesis AC gateway | $328 to $389 | None | A |
+| CoolAutomation CoolMaster | €2,310 | n/p | B |
+
+1. Airzone: the cloud plan began on 2026-10-28 in Spain, France, Italy and Portugal. Without it, remote access is view-only and history covers the current day. Local control stays free.
+
+### Platforms
+
+| Platform | Consumer initial | Consumer operating | Installer initial | Installer operating | Mark |
+|---|---|---|---|---|---|
+| Crestron Home | Processor $2,390, panel $2,530 | n/p | Dealership, training n/p | Monitoring service, n/p | B |
+| Control4 | US n/p; CORE 3 €1,570 | $249/yr for remote access | Training $0 to $3,700 | n/p | A |
+| Savant | n/p | $75 to $1,100/yr (2021) | n/p | n/p | A |
+| Loxone | Miniserver $552 to $918 | $0 | n/p | $0 | A |
+| Ignition | $1,200 plus $11,225 | Support 16 to 24 %/yr | Same licences | Same | A |
+| Niagara JACE 8000 | $3,100 to $5,300 | Maintenance, n/p | Certification $3,255 to $3,500 | n/p | A |
+
+1. Every figure excludes the dealer's design, programming and installation labour, which no maker publishes and which is the largest part of a Crestron, Control4 or Savant job.
+2. Control4: the Connect subscription became optional for new systems on 2025-11-12. The app works in the house without it.
+3. Savant: the Essentials subscription carries remote access and notifications.
+4. Ignition: the free Maker Edition bars commercial use. The figures are the platform and the Perspective module.
+
+## 8. Software comparison
+
+| Software | API | Server | Installed by | Skill | Mark |
+|---|---|---|---|---|---|
+| AirMaster | Local, documented | Source published | Anyone | Scan a label | A |
+| pivac | Signal K deltas | Source published | Integrator or owner | Linux, Python, wiring | A |
+| Signal K | Published specification | Open, Apache-2.0 | Integrator or owner | Linux administration | A |
+| InfluxDB 2, Grafana | Documented | Open, MIT and AGPLv3 | Integrator or owner | Queries, dashboards | A |
+| Home Assistant | Local, documented | Open, Apache-2.0 | Owner | Web pages; YAML for more | A |
+| Loxone | Local, unsupported | Closed, in the house | Partner | Function blocks | A |
+| Crestron Home | Local, documented | Closed | Dealer only | Crestron training | A |
+| Control4 | Driver kit in Lua | Closed | Dealer only | 50 hours or 5 days | A |
+| Savant | None found | Closed | Dealer only | Dealer tools on a Mac | B |
+| Ignition | Paid module | Closed | Integrator | SCADA design, scripting | A |
+| Niagara | Not read | Closed | Partner | 5-day certification | A |
+| Makers' clouds | None, or cloud only | Closed, maker's | Maker's dealer | App setup | B |
+
+1. AirMaster and pivac: the source is public under PolyForm Noncommercial, which allows study and private use and reserves commercial use.
+2. Signal K: the specification covers the data model, a REST interface and a WebSocket stream. The server runs on the owner's hardware.
+3. Crestron Home: a token made in the setup app opens a REST interface on the processor. Its driver kit needs a Crestron account.
+4. Control4: testing a driver needs a licensed copy of the dealer's programming tool.
+5. Effort runs in two directions. The open stack costs nothing to license and takes Linux and Python skill that an HVAC installer rarely has. The dealer platforms take paid training and a dealership, and the maker supports the result.
+6. AirMaster is the exception in the open group: setup needs no software skill, and Home Assistant finds it unaided.
+
+### Signal K as the collector
+
+pivac's collection is modular. Each source is a separate module and service that sends readings into one data model, so a source is added or retired without touching the others. The house runs 24 such services, from pipe probes to the heat pump's Modbus registers.
+
+Signal K is a marine standard, and that is incidental here. The owner sees Grafana, Home Assistant or an iPad app; the server's marine naming stays out of view. What the project brings is an open server with an active community, read from GitHub and npm on 2027-01-01:
+
+| Measure | Value |
+|---|---|
+| Licence | Apache-2.0 |
+| First commit | 2014 |
+| Contributors | 96 |
+| Commits in 2026 | 1,257 |
+| Stable releases, April to December 2026 | 17 |
+| Plugins on npm | 749 |
+| Web apps on npm | 287 |
+
+Its community builds for boats. The HVAC modules are pivac's own, and no installer channel supports them. Home Assistant is the larger project, with 93,506 stars against 456.
+
+## 9. Makers' clouds
+
+A maker's cloud ties the readings to that maker's equipment, app and account. The maker gains a customer who stays on its platform. The installer and the owner carry three costs.
+
+1. **One brand per screen.** A house with a Unico air handler, a Chiltrix heat pump and an NTI boiler would need three services, and two of the three makers offer none.
+2. **Fees.** Remote access costs $249 a year on Control4, €48 a year on Airzone and $75 to $1,100 a year on Savant. An owner who runs no software at home has no other route to the data.
+3. **Terms that change after the sale.** The maker can end the service, start charging or close its interface.
+
+| Service | Date | What changed | Mark |
+|---|---|---|---|
+| Nexia (Trane) | 2012 | Monthly fee for the expanded system | A |
+| Wink | 2020-07 | "No monthly fees" became $5/mo | A |
+| Insteon | 2022-04 | Servers shut down without notice | A |
+| Chamberlain MyQ | 2023-11 | Third-party access cut off | A |
+| Mitsubishi kumo cloud | 2025 | Replaced; old adapters and integrations stopped | B |
+| Airzone Cloud | 2026-10 | Remote control moved to a paid plan | A |
+
+A unit that serves its own page and interface from inside the house has none of these exposures. The cost is that remote access becomes the owner's or the installer's job.
+
+## 10. What the owner sees: iPad, Crestron and the rest
+
+The owner of a high-end house expects one touch screen for everything, and often it is an iPad.
+
+| Screen | Works on iPad | Covers | Mark |
+|---|---|---|---|
+| AirMaster page | Yes, in the browser | Air handlers | A |
+| Home Assistant | Yes, free app | HVAC and most home devices | A |
+| WilhelmSK | Yes, $19.99 | Anything in Signal K | A |
+| Grafana | Yes, in the browser | Charts and history | A |
+| Crestron Home | Yes, free app | AV, lighting, shades, security, locks, climate | A |
+| Control4 | Yes | AV, lighting, intercom, climate | B |
+| Savant | Yes, free app | AV, lighting, shades, locks, security, energy, pool | A |
+
+1. AirMaster: the page installs on the home screen like an app.
+2. Home Assistant: the Lookout dashboard runs in the app. Its iPad layout is untested in this house.
+3. Crestron, Control4 and Savant bring televisions, audio, security, lighting and shades onto one screen, which this system does not attempt. Their climate pages show a thermostat: setpoint, mode and temperature. No source found showed HVAC history, charts or fault alerts on any of the three.
+4. The two fit together. Crestron Home and Control4 both accept third-party drivers, and AirMaster's interface is local and documented, so a driver could put each air handler's call, airflow and ΔT on the client's Crestron screen. No such driver exists yet.
+5. Dedicated wall panels cost about $2,530 for Crestron's 10-inch model. A wall-mounted iPad does the same job for Home Assistant.
+
 ## What this means
 
 **AirMaster.** It has no direct competitor, and it gives Unico what Trane, Carrier, Lennox and Daikin already give their dealers. Its exposure is its dependence on a control board protocol that Unico has not published: Unico could change the protocol or ship its own module.
 
 **pivac.** Its parts have substitutes and its whole has none found. An installer who standardises on tekmar or HBX controls gets that maker's monitoring for the boiler side. The closest in kind is OpenEnergyMonitor, which is open and measures heat and electricity for one heat pump. Chiltrix leaves Modbus integration to the customer, which pivac's reader does.
 
-**The data platform.** An installer would more plausibly use Home Assistant or MQTT as the hub than Signal K, which is a marine server. pivac already feeds Home Assistant, and AirMaster needs neither.
+**The data platform.** Its strengths are modular collection, open interfaces at every layer and no fee. Signal K's marine origin stays out of the owner's view. Its weakness for an installer is skill: it takes Linux and Python, and no trade channel supports it. Home Assistant is the part an installer can adopt today, and pivac already feeds it.
+
+**Cost.** Five air handlers cost about $355 in AirMaster parts and nothing to run. The nearest measured alternative, a heat meter per coil, costs about $5,400 in meters alone and reports no airflow or calls. A Crestron or Control4 system costs several thousand dollars in hardware before labour and shows a thermostat.
 
 **What a high-end installer would choose today.** For the plant, tekmar with the 486 gateway or HBX with its BTU sensors, because both come through wholesale with support. For radiant with an air-to-water heat pump, Messana. For the client's screens, Control4, Crestron or Savant with thermostat drivers. For measured heat, a Belimo or Caleffi meter on each loop into a building automation system. For the Unico air handlers, nothing: the installer sets airflow once with ECMConfig and has no data afterwards.
 
-**For the cut sheets.** "Open integrations for Home Assistant and custom software" is a fair description and is uncommon: of the products above, only Airzone, Viessmann and OpenEnergyMonitor document an interface. The custom-system claim should rest on AirMaster's interface and name Home Assistant, since pivac and Signal K are one installation's software with no installer support behind them.
+**For the cut sheets.** "Open integrations for Home Assistant and custom software" is a fair description and is uncommon: of the HVAC products above, only Airzone, Viessmann and OpenEnergyMonitor document an interface. Three further claims stand on this analysis: no subscription, no maker's cloud, and a documented interface that a Crestron or Control4 dealer can build on.
 
 ## Not done
 
-1. Prices for the contractor products, heat meters and gateways.
-2. Niagara, Distech, Automated Logic, 75F, Prolon, KNX, openHAB, ThingsBoard, Grundfos and Watts Home.
-3. A patent search and a name search on "AirMaster".
+1. Dealer-side prices: no maker publishes its dealer fees, training charges or programming labour.
+2. Distech, Automated Logic, 75F, Prolon, KNX, ThingsBoard, Grundfos and Watts Home.
+3. Whether Crestron, Control4, Savant or Loxone log and chart HVAC history. No source confirmed it.
 4. Every row marked B or C needs its page read before the claim goes in front of Unico.
 
 ## Sources
@@ -172,3 +352,32 @@ All are cloud services for the maker's own communicating equipment, opened by th
 29. Home Assistant Modbus: https://www.home-assistant.io/integrations/modbus/
 30. Airzone: https://www.airzonecontrol.com/na/en/control-solutions/aidoo/pro/fancoil/
 31. Intesis: https://www.home-assistant.io/integrations/intesis_modbus
+32. Trane Home plans: https://support.tranehome.com/hc/en-us/articles/360045808732
+33. Carrier Infinity control: https://www.supplyhouse.com/Carrier-SYSTXCCITC01-C-Infinity-System-Control
+34. Lennox S40: https://www.supplyhouse.com/Lennox-22V24-iComfort-S40-Ultra-Smart-Programmable-Thermostat
+35. Resideo Pro-IQ: https://www.resideo.com/us/en/pro/proiq
+36. SmartAC.com platform fee: https://www.pmmag.com/articles/106835-smartaccom-launches-hvac-industry-all-in-one-membership-retention-and-growth-platform
+37. measureQuick: https://measurequick.com/pricing/ and https://trutechtools.com/JL3KH6
+38. tekmar prices: https://www.supplyhouse.com/Tekmar-486-TekmarNet-Gateway-Cloud-Connectivity-w-Web-Mobile-App
+39. HBX ThermoLinx: https://tanklesswaterheaters.com/products/thermolinx-wi-fi-module
+40. emoncms.org: https://emoncms.org/site/pricing
+41. Viessmann API pricing: https://developer.viessmann-climatesolutions.com/start/pricing.html
+42. Belimo meters: https://www.belimo.com/us/shop/en_US/Sensors-Meters/Meters-(Water)/c/17706-40647
+43. Caleffi CONTECA: https://www.supplyhouse.com/Caleffi-750450A-3-4-MNPT-CONTECA-Heat-Energy-Meter-Kit-0-25-to-10-0-GPM
+44. Airzone price and cloud plan: https://www.domadoo.fr/en/controle-chauffage-clim/6190-airzone-wi-fi-fan-coil-controller-aidoo-pro-8445409060248.html and https://consumerrights.wiki/w/Airzone_Cloud_moves_to_a_subscription-based_model
+45. Intesis prices: https://www.controlsdepot.com/building-automation/intesis.html
+46. Crestron Home interface and app: https://sdkcon78221.crestron.com/sdk/Crestron-Home-API/Content/Topics/Quick-Start/Overview.htm and https://apps.apple.com/us/app/crestron-home/id1466827669
+47. Crestron prices: https://creationnetworks.net/products/crestron-cp4-r and https://www.fullcompass.com/prod/649584-crestron-tsw-1070r-w-10-1-in-wall-mount-touch-screen-crestron-home-os-version-white
+48. Control4: https://news.snapav.com/post/connect-is-now-optional-for-new-x4-systems and https://github.com/snap-one/docs-driverworks
+49. Savant: https://savant.com/host and https://www.cepro.com/wp-content/uploads/2021/12/Savant-Essentials-One-Page-Dealer-Sales-Sheet-.pdf
+50. Loxone: https://shop.loxone.com/enus/product/100335-miniserver and https://www.loxone.com/enen/kb/api/
+51. Home Assistant: https://www.home-assistant.io/green/ and https://www.home-assistant.io/cloud/
+52. Signal K: https://github.com/SignalK/signalk-server and https://signalk.org/specification/1.7.0/doc/
+53. WilhelmSK: https://apps.apple.com/us/app/wilhelmsk/id1150499484
+54. Grafana and InfluxDB licences: https://grafana.com/licensing/ and https://github.com/influxdata/influxdb
+55. Ignition prices: https://inductiveautomation.com/pricing/list
+56. Niagara: https://www.building-controls.com/products/vyk-j8025 and https://www.lynxspring.com/training/n4tcp-niagara-4-technical-certification-course/
+57. Insteon: https://www.theregister.com/2022/04/19/insteon_cloud_shutdown/
+58. Wink: https://www.consumerreports.org/smart-home/wink-tells-users-pay-up-or-we-will-disable-smart-home-hub/
+59. MyQ: https://www.home-assistant.io/blog/2023/11/06/removal-of-myq-integration/
+60. Nexia: https://www.contractingbusiness.com/hvacrdb/trane-comfortlink-ii-now-includes-remote-climate-management-nexia-home-intelligence
