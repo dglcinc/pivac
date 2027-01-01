@@ -387,6 +387,14 @@ Recommendations, in order of value:
 
 **For the cut sheets.** "Open integrations for Home Assistant and custom software" is a fair description and is uncommon: of the HVAC products above, only Airzone, Viessmann and OpenEnergyMonitor document an interface. Three further claims stand on this analysis: no subscription, no maker's cloud, and a documented interface that a Crestron or Control4 dealer can build on.
 
+## Before it is a product
+
+1. Safety and radio approval of the assembly. The radio module carries its own FCC grant; the assembly has none.
+2. Unico's review of the control board protocol as the unit speaks it, and of which settings the page may change.
+3. Validation on each Unico model and control board firmware. Five units have run since November 2026.
+4. A new name (section 13).
+5. A production build. The units in service are hand built, at about $71 in parts and case in a batch of five.
+
 ## Not done
 
 1. Dealer-side prices: no maker publishes its dealer fees, training charges or programming labour.
