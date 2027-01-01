@@ -3,6 +3,8 @@
 
 # AirMaster for the homeowner
 
+> Finally, an easy way to see and tune your Unico air handlers from your phone, with options to join your other systems, up to full house automation.
+
 Cut sheet for homeowners. Draft for review.
 
 ![AirMaster Rev D.1 in its black case](airmaster-d1-black.png)
