@@ -187,7 +187,7 @@ Both `pivac` and `Arduino` are public repos. Show them in the browser at github.
 1. `pivac`: the README and file list, then `pivac/` with one file per collector, opening `ChiltrixModbus.py` and `UnicoSCB.py` briefly.
 2. `pivac/docs/`: scroll the list, then open `unico-scb-protocol.md` and scroll its frame tables. This is the doc Unico will care about most.
 3. `pivac/hardware/`: the board folders (`int-board`, `ext-board`, `extc-board`, `ahp-board`).
-4. `Arduino`: the sketch list, then `AirMaster/README.md`.
+4. `Arduino`: the sketch list. Then `airmaster`: `AirMaster/README.md`.
 5. The Pull Requests tab with closed PRs, to show the change history.
 
 ## Narration script

@@ -43,7 +43,7 @@ bedroom's M2430 and reads that unit's SCB on J4. Both nodes keep their addresses
 ## 3. New identity
 
 Every label from before the Rev C sheet is retired, so the board takes the sheet's first label, AM-0001, before it
-goes up. With J1 unplugged, hold BOOTSEL, plug the micro-USB into the M2 and run, from `~/github/Arduino`:
+goes up. With J1 unplugged, hold BOOTSEL, plug the micro-USB into the M2 and run, from `~/github/airmaster`:
 
 ```bash
 arduino-cli compile -b rp2040:rp2040:rpipicow:usbstack=tinyusb_host,flash=2097152_1048576 --output-dir build AirMaster

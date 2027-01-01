@@ -129,6 +129,7 @@ The per-node offsets, stored airflows, gates and history are in `.claude/rules/a
 ## Key File Locations
 
 - Pivac code: `~/github/pivac/`
+- AirMaster firmware, carrier boards, case, label, cut sheets and design docs: the private `airmaster` repo, `~/github/airmaster/` (its own `CLAUDE.md`). This repo keeps the readers (`pivac.UnicoSCB`, `pivac.ArduinoSensor`) and the house's unit records.
 - Live config: `/etc/pivac/config.yml`
 - Systemd services: `/etc/systemd/system/pivac-*.service`
 - Signal K config: `~/.signalk/settings.json`
@@ -212,7 +213,7 @@ This file holds what every session needs. The rules for each subsystem are in `.
 | Topic | Read first | Evidence in `docs/` |
 |---|---|---|
 | Chiller, glycol loop, loop pressure, heating and cooling plant, HZ-432 | `.claude/rules/chiltrix.md` | `chiltrix-*`, `hydronic-*`, `unico-cooling-assessment-and-tuning.md` |
-| AirMaster nodes, Unico air handlers, SCB, `LoopDelta` | `.claude/rules/air-handlers.md` | `airmaster/rev-a` to `rev-d`, `*air-handler*`, `unico-scb-*` |
+| AirMaster nodes, Unico air handlers, SCB, `LoopDelta` | `.claude/rules/air-handlers.md` | `*air-handler*`, `unico-scb-*`; board and firmware docs in the `airmaster` repo |
 | DS18B20 probes, offsets, the DS2482 bus, any ΔT | `.claude/rules/onewire.md` | `onewire-notes.md`, `ds18b20-*` |
 | Relay inputs, GPIO, INT and EXT boards, board designs in `hardware/` | `.claude/rules/relays-io-boards.md` | `io-boards/` (`perfboard`, `rev-a` to `rev-c`), `cdp-chiller-rework-plan.md`, `new-pi-cutover.md` |
 | Sentry reader, its camera, boiler display values | `.claude/rules/sentry.md` | `sentry-cv-notes.md` |

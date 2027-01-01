@@ -98,7 +98,7 @@ Three commands are guarded. Each prints its confirmation word in the dry run and
 ## Afterwards
 
 1. Commit `scb-raw.txt` from stage 1 under `docs/data/unico-scb/` if it shows anything the protocol doc does not already describe, and update the protocol doc's §9.
-2. Record the line measurements in `docs/airmaster/rev-a/air-handler-shield-pcb-plan.md` (PR #242) as the input to the rev B serial interface.
+2. Record the line measurements in the `airmaster` repository's `docs/airmaster/rev-a/air-handler-shield-pcb-plan.md` as the input to the rev B serial interface.
 
 ## Record: 2026-10-24, utility zone M2430
 
