@@ -246,7 +246,7 @@ pivac.LoopDelta:
         # `relay:` and the zone narrowing: no RedLink lag, and a dead SCB reader shuts the
         # gate (no evidence of flow). Water moves through the coil on a Y1 or W1 call, when
         # the zone pump runs; the fan alone moves air over still water, so the air pair
-        # gates on G. Design: docs/utility-air-handler-node-plan.md.
+        # gates on G. Design: the airmaster repository's docs/nodes/utility-air-handler-node-plan.md.
         ah.utility.water:
             supply: ah.utility.water.supply
             return: ah.utility.water.return
@@ -406,7 +406,7 @@ pivac.UnicoSCB_Utility:
 pivac.UnicoAH_MBR:
     # Master bedroom Unico air handler node: UNO R4 WiFi at 10.0.0.180 (MAC e8:f6:0a:aa:a3:88),
     # two DS18B20 on the coil's water pipes, two 10K NTC duct sensors, and the thermostat's Y2
-    # call through a relay. Design: docs/mbr-air-handler-node-plan.md. Shares pivac.ArduinoSensor.
+    # call through a relay. Design: the airmaster repository's docs/nodes/mbr-air-handler-node-plan.md. Shares pivac.ArduinoSensor.
     description: Master bedroom Unico M2430, coil water and air temperatures and the Y2 call
     module: pivac.ArduinoSensor
     enabled: true
@@ -459,7 +459,7 @@ pivac.UnicoAH_Utility:
     # (MAC e8:f6:0a:a9:fd:e8), two DS18B20 on the coil's water pipes and two 10K NTC duct
     # sensors. The unit's calls, airflow and RPM come from its SCB over the Pi's USB
     # (pivac.UnicoSCB_Utility), so the node's Y2/W2 inputs are unwired and not mapped here.
-    # Design: docs/utility-air-handler-node-plan.md. Shares pivac.ArduinoSensor.
+    # Design: the airmaster repository's docs/nodes/utility-air-handler-node-plan.md. Shares pivac.ArduinoSensor.
     description: Utility zone Unico M2430, coil water and air temperatures
     module: pivac.ArduinoSensor
     enabled: true

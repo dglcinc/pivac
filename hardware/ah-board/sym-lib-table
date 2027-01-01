@@ -1,3 +1,0 @@
-(sym_lib_table (version 7)
-  (lib (name "pivac")(type "KiCad")(uri "${KIPRJMOD}/../pivac.kicad_sym")(options "")(descr "pivac symbols"))
-)

@@ -166,7 +166,7 @@ Each entry gives the framing, what must be in the frame, the camera position, an
 2. Shot 29: the Signal K admin → Data Browser, with the address bar cropped out of the recording, filtered on `hvac`, then `environment.inside.hvac`. The values update live, which is the point of the shot.
 3. Shot 30: the same browser filtered on `chiltrix.raw`, which shows the registers ticking once a second.
 4. Shot 32: WilhelmSK, page 1 (rooms, water temperatures, relays, pressures, Sentry), then a swipe to page 2 (Grafana).
-5. Shots 33 to 35: Grafana's PivacR dashboard over the last 24 hours. Then zoom to a utility zone heat call showing airflow and RPM per call (`docs/air-handler-fan-optimization.md` has the times). Then zoom to the 2026-11-03 04:00 EST lockout with `raw.r284` and `raw.r210`.
+5. Shots 33 to 35: Grafana's PivacR dashboard over the last 24 hours. Then zoom to a utility zone heat call showing airflow and RPM per call (the `airmaster` repository's `docs/air-handler-fan-optimization.md` has the times). Then zoom to the 2026-11-03 04:00 EST lockout with `raw.r284` and `raw.r210`.
 6. Shots 37 and 38: open the boards in KiCad's 3D viewer and orbit slowly. Pan across the AirMaster renders in `docs/air-handler-pico-*.png` with Ken Burns in iMovie. If the Rev B boards have arrived, film the bare board on the bench instead.
 7. Shot 39: the AirMaster's own web page, if a unit is running. Otherwise drop the shot and say the line over the renders.
 8. Shots 40 and 41: see the GitHub tour below.
@@ -186,7 +186,7 @@ Both `pivac` and `Arduino` are public repos. Show them in the browser at github.
 
 1. `pivac`: the README and file list, then `pivac/` with one file per collector, opening `ChiltrixModbus.py` and `UnicoSCB.py` briefly.
 2. `pivac/docs/`: scroll the list, then open `unico-scb-protocol.md` and scroll its frame tables. This is the doc Unico will care about most.
-3. `pivac/hardware/`: the board folders (`int-board`, `ext-board`, `extc-board`, `ahp-board`).
+3. `pivac/hardware/`: the board folders (`int-board`, `ext-board`, `extc-board`), and `airmaster/hardware/rev-d`.
 4. `Arduino`: the sketch list. Then `airmaster`: `AirMaster/README.md`.
 5. The Pull Requests tab with closed PRs, to show the change history.
 
