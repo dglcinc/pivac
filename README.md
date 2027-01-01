@@ -1,20 +1,30 @@
 # pivac
-Python package to pull data from Raspberry-Pi (RPi)-based inputs, and output JSON data. Supports the assembly and delivery of RPi-based monitoring and control solutions, like HVAC and home automation. Could also be used for other monitoring projects like home brewing and sous vide. These inputs include both RPi hardware inputs (like GPIO pins and GPIO-supported protocols like 1-Wire), as well as external sources useful for assembling a complete solution, such as HTTP-based data feeds and web sites (a.k.a. screen scraping.) This package is "input-only" - no provision is (currently) made to process updates.
+pivac is a Python package that collects data on a Raspberry Pi and delivers it as JSON. It was written to monitor a house's heating and cooling plant, and suits other monitoring projects such as home brewing. Its inputs are the Pi's own hardware (GPIO pins, 1-Wire), devices on the network (Arduino and Pico W sensor nodes, cameras, a Modbus heat pump) and cloud services (thermostats, power monitors). Each input is a module that runs as its own service and pushes to a [Signal K](http://www.signalk.org) server, from which InfluxDB, Grafana, the WilhelmSK app and Home Assistant take the data.
 
-Currently supported inputs include:
+The package reads. The one exception is the thermostats: `RedLink` sets a setpoint or a mode on command from Home Assistant when its `commands:` block is enabled.
 
-* **1-WireTherm**: 1-Wire-based Dallas temperature sensors (thermometers)
-* **GPIO**: Generic reads of RPi GPIO pins, pulled high or low using internal pullup resistors
-* **RedLink**: Screen scraping of Honeywell's website for RedLink thermostats, mytotalconnectcomfort.com (requires an account and installed RedLink equipment)
-* **TED5000**: Parsing of the live XML feed from the TED5000 home energy monitoring solution
-* **ArduinoSensor**: Pressure sensor data from an Arduino over HTTP (e.g. Fusch 100PSI, Fusch 200PSI) — a single implementation used by multiple config sections via the `module:` key
-* **Emporia**: Per-circuit power readings in Watts from an Emporia Vue Gen 2 energy monitor, via the PyEmVue cloud API
-* **Sentry**: Boiler operating data from an NTI Trinity Ti-200 boiler controller, read via computer vision from a Tapo C120 IP camera pointed at the Sentry 2100 display
-* **FlirFX**: Temperature and humidity from a FLIR camera
+Modules in service:
 
-The package is extensible, so if the supported inputs don't meet your needs, you can add your own.
+| Module | Reads |
+|--------|-------|
+| `GPIO` | Raspberry Pi GPIO pins, for relays and switches |
+| `OneWireTherm` | DS18B20 temperature probes on a 1-Wire bus |
+| `RedLink` | Honeywell RedLink thermostats through Honeywell's mobile API; also sets setpoints and modes on command |
+| `ArduinoSensor` | Any node that serves one line of JSON over HTTP: pressure sensors, temperature probes, an AirMaster air-handler node |
+| `DomesticWater` | A pulse water meter on an Arduino, with the volume of each draw |
+| `Emporia` | Per-circuit power from Emporia Vue Gen 2 monitors |
+| `Sentry` | An NTI Trinity boiler's display, read by camera and 7-segment recognition |
+| `ChiltrixModbus` | A Chiltrix CX75 heat pump over RS-485 Modbus, read only |
+| `UnicoSCB` | A Unico air handler's control board, through its AirMaster node |
+| `Sprinkler` | Irrigation flow from an OpenSprinkler controller |
+| `LoopDelta` | Derived: the temperature difference across each hydronic loop and coil while it is running |
+| `GrafanaAlerts` | Derived: Grafana alert state as Signal K notifications |
+| `HomeAssistantMQTT` | Derived: Signal K values published to Home Assistant over MQTT discovery |
+| `HomeAssistantFan` | A ceiling fan's state from Home Assistant |
 
-The package provides each input individually, so you can pick and choose which ones you want. Customization is possible via a configuration file.
+`TED5000`, `FlirFX` and `WaterMeter` remain in the package and are no longer in service.
+
+The package is extensible: a new input is one Python file, one config section and one service file. Pick the modules you want in the configuration file.
 
 # Overview
 This package has the modest aspiration of simplifying a certain class of monitoring (and eventually control) use cases for Raspberry Pi based projects, by providing pre-built recipes for acquiring data, and emitting the data in JSON format. It has no aspirations to replace more general RPi packages like GPIO and w1Therm (in fact it is built on top of them). Examples cases using JSON data:
@@ -50,6 +60,8 @@ Eventually. For the HVAC use case specifically, I have shied away from making th
 
 I'm pondering a design that allows some control or automation by the RPi, but fallback to full mechanical behavior if the RPi is down. When I have a good plan for that I'll reconsider having the RPi control the system.
 
+The first step in that direction is thermostat setpoints and modes, which `RedLink` sets on command from Home Assistant. The thermostats keep running on their own if the Pi is down.
+
 
 ## Suggestions for Processing the Output
 My original project delivered the JSON from my data sources into a python script that dynamically generated a simple web page on the RPi as an Apache-based Python CGI. I then internet-enabled my project (to avoid doing port forwarding to my RPi, and to learn AWS IOT...) by setting up the RPi as a thing on Amazon's IOT service, and using a Lambda to generate an S3-based static page whenever the thing shadow is updated by my RPi, once every few seconds. I know kinda sloppy but it works... You could optimize your updating to minimize charges for Lambda, etc., but at the volume I consume (low and cheap) it's not a priority. The github repository for the archived version is at [HVAC-pi](https://github.com/dglcinc/HVAC-pi), including the python cgi in the /local subdirectory, and the AWS thing code in /hvac-pi-aws.
@@ -70,79 +82,17 @@ The features of the architecture are:
 * **Modular Sensor Inputs**: Modular sensor feeds so it can be adapted to different systems with minimal coding
 * **User-Configurable Display**: Easily configurable user interface for personal preferences, mobile display works on-premise or remote
 
-The data flow and component view of the architecture is as follows:
+Data flows from the sources through one pivac service each into Signal K, which feeds InfluxDB and Grafana for history and the WilhelmSK app for live display. Signal K values also go to Home Assistant over MQTT through `HomeAssistantMQTT`.
 
-```mermaid
-%%{init: {'flowchart': {'htmlLabels': true, 'curve': 'linear', 'subgraphTitleMargin': {'top': 30, 'bottom': 30}}, 'theme': 'base'}}%%
-graph TD
-    subgraph Devices["Physical Devices"]
-        A1["Arduino<br/>10.0.0.114<br/>Hydronic PSI<br/>(Fusch 100 PSI)"]
-        A2["Arduino<br/>10.0.0.219<br/>DHW PSI<br/>(Fusch 200 PSI)"]
-        CAM["Tapo C120<br/>10.0.0.19<br/>RTSP 2560×1440"]
-        OW["1-Wire Sensors<br/>GPIO (temp)"]
-        GPIO["GPIO Pins<br/>Switches / Relays"]
-        RL["Honeywell<br/>mytotalconnectcomfort.com<br/>(HTTPS)"]
-        TED["TED5000<br/>10.0.0.49<br/>⚠ disabled"]
-        FLIR["FLIR FX Camera<br/>⚠ disabled"]
-    end
+![How the data flows](docs/images/architecture-data-flow.png)
 
-    subgraph Pivac["pivac"]
-        NOTE["📝 Python | ~/github/pivac<br/>systemd services"]
-        P1["pivac.ArduinoPSI<br/>pivac-arduino-psi.service"]
-        P2["pivac.ArduinoThermPSI<br/>pivac-arduino-therm-psi.service"]
-        P3["pivac.Sentry<br/>pivac-sentry.service<br/>(OpenCV perspective warp<br/>+ 7-seg digit recognition)"]
-        P4["pivac.OneWireTherm<br/>pivac-1wire.service"]
-        P5["pivac.GPIO<br/>pivac-gpio.service"]
-        P6["pivac.RedLink<br/>pivac-redlink.service<br/>(screen scraping)"]
-        PROV["pivac-provider.py<br/>(WebSocket delta push<br/>+ JWT auth)"]
-    end
+The installation the package was written for is a hydronic plant: a heat pump with a buffer tank and a boiler feed a primary header, and two secondary loops serve five air handlers. The purple tags are the temperature probes `OneWireTherm` reads.
 
-    subgraph RPi["Raspberry Pi 4 (4GB, Debian 13 aarch64)"]
-        SK["SignalK v2.22.1<br/>:3000"]
-        INFLUX["InfluxDB 2.7.10<br/>:8086"]
-    end
+![The water side](docs/images/architecture-water-side.png)
 
-    subgraph Visualization["Visualization"]
-        GRAFANA["Grafana 11.2.2<br/>30s refresh<br/>:3001"]
-        WILHELM["WilhelmSK<br/>(iPad / iPhone)"]
-    end
+Each thermostat's call passes through its air handler's control board to a zone panel, whose relays switch the pumps, the boiler and the heat pump. `GPIO` reads a spare pole on each relay, and an AirMaster node on each control board reports the call, the airflow and the coil temperatures.
 
-    %% Device → Module connections
-    A1 -->|TCP/serial| P1
-    A2 -->|TCP/serial| P2
-    CAM -->|RTSP stream| P3
-    OW -->|GPIO| P4
-    GPIO -->|GPIO| P5
-    RL -->|HTTPS scrape| P6
-
-    %% Modules → provider
-    P1 & P2 & P3 & P4 & P5 & P6 --> PROV
-
-    %% Provider → SignalK
-    PROV -->|WebSocket delta<br/>hvac.boiler.sentry.*<br/>hvac.*.temp, psi, etc.| SK
-
-    %% SignalK → storage
-    SK -->|InfluxDB plugin| INFLUX
-
-    %% Visualization
-    INFLUX --> GRAFANA
-    SK -->|WebSocket| WILHELM
-
-    %% Styling
-    classDef disabled fill:#eee,stroke:#999,color:#999
-    classDef device fill:#dbeafe,stroke:#3b82f6
-    classDef module fill:#dcfce7,stroke:#22c55e
-    classDef infra fill:#fef9c3,stroke:#eab308
-    classDef viz fill:#fce7f3,stroke:#ec4899
-
-    class TED,FLIR disabled
-    class A1,A2,CAM,OW,GPIO,RL device
-    class P1,P2,P3,P4,P5,P6,PROV module
-    class SK,INFLUX,RPi infra
-    class GRAFANA,WILHELM viz
-    
-    style NOTE fill:#fffacd,stroke:#999,color:#333
-```
+![The control chain](docs/images/architecture-control-chain.png)
 
 # Installing the Package
 
@@ -156,9 +106,9 @@ source ~/pivac-venv/bin/activate
 pip install -e .
 ```
 
-If you need the RPi-specific hardware dependencies (GPIO, 1-wire), also run:
+If you need the RPi-specific hardware dependencies (GPIO, 1-wire), also run, inside the virtual environment:
 ```bash
-pip install RPi.GPIO w1thermsensor --break-system-packages
+pip install RPi.GPIO w1thermsensor
 ```
 
 If you prefer not to install at all, the scripts and config will work properly using the local repository directory as the launch point — just run `python scripts/pivac-provider.py` directly from the clone.
@@ -227,28 +177,24 @@ python scripts/pivac-provider.py pivac.RedLink --daemon
 
 ## Process Management
 
-In production, each module runs as a dedicated systemd service. Service files are provided in `scripts/systemd/`. To install:
+In production, each module runs as a dedicated systemd service. Service files are provided in `scripts/systemd/`. To install the ones you use:
 
 ```bash
-sudo cp scripts/systemd/*.service /etc/systemd/system/
+sudo cp scripts/systemd/pivac-gpio.service scripts/systemd/pivac-1wire.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable pivac-1wire pivac-redlink pivac-gpio pivac-arduino-psi pivac-arduino-therm-psi pivac-emporia pivac-sentry
-sudo systemctl start pivac-1wire pivac-redlink pivac-gpio pivac-arduino-psi pivac-arduino-therm-psi pivac-emporia pivac-sentry
+sudo systemctl enable --now pivac-gpio pivac-1wire
 ```
 
-Each service connects independently to Signal K via WebSocket and restarts automatically on failure.
+Each service connects independently to Signal K via WebSocket and restarts automatically on failure. `scripts/pivac-services.sh` holds the list of units in service on the author's Pi and restarts them, stops them for maintenance, or prints their logs:
+
+```bash
+scripts/pivac-services.sh restart
+scripts/pivac-services.sh logs
+scripts/pivac-services.sh stop-all
+```
 
 ## The Modules
-The pivac package currently contains the following modules:
-
-* GPIO
-* OneWireTherm
-* TED5000
-* RedLink
-* ArduinoSensor
-* Emporia
-* Sentry
-* FlirFX (disabled by default)
+The table at the top of this README lists the modules. The sections below document the older ones in detail; each newer module's configuration is in `config/config.yml.sample` and its notes are in `docs/`.
 
 ## Adding a New Provider Module
 
@@ -423,7 +369,7 @@ Example output using the sample yml file with `python pivac-provider.py pivac.GP
 
 ## ArduinoSensor
 
-* **`ArduinoSensor.status(config={}, output="default")`**: Polls an Arduino over HTTP and returns the pressure reading in PSI. The Arduino serves a simple JSON response containing a `psi` key. Designed for use with ratiometric pressure sensors (e.g. Fusch 100PSI, Fusch 200PSI, 0.5–4.5V output). Multiple config sections can share this implementation using the `module:` key — for example, `pivac.ArduinoPSI` and `pivac.ArduinoThermPSI` both point to `pivac.ArduinoSensor` with different `ipaddr` values. Example output:
+* **`ArduinoSensor.status(config={}, output="default")`**: Polls a node over HTTP and returns the fields named under `inputs:` from its JSON response, such as a `psi` key; an input of `type: temperature` is converted to Kelvin for Signal K. Designed for use with ratiometric pressure sensors (e.g. Fusch 100PSI, Fusch 200PSI, 0.5–4.5V output). Multiple config sections can share this implementation using the `module:` key — for example, `pivac.ArduinoPSI` and `pivac.ArduinoThermPSI` both point to `pivac.ArduinoSensor` with different `ipaddr` values. Example output:
 
 ```
 {
@@ -433,7 +379,7 @@ Example output using the sample yml file with `python pivac-provider.py pivac.GP
 
 ## RedLink
 
-* **`Redlink.status(verbose=False)`**: Returns the current temperature, humidity, status, and name (as set on the thermostat) for every thermostat associated with the location defined on mytotalconnectcomfort.com. Temperature will be defined as on the thermostat. Humidity will be a whole number. Status will be one of "cool", "heat", "fanOn", or "off". Outdoor humidity is returned as "outhum". The key for each object is the thermostat identifier used in the RedLink registry. `verbose = True` causes the scraper to navigate to the sub-page for each thermostat, collect all available detailed data like setpoints, and return it as a nested JSON object for each thermostat; this option is slower, so don't use it unless you need it. Example output using the sample yml file with `python pivac-provider.py pivac.RedLink --format pretty`:
+* **`RedLink.status(config={}, output="default")`**: Returns the temperature, humidity, equipment status, name and heat and cool setpoints of every thermostat at the account's location, with outdoor humidity as `outhum`. It reads Honeywell's mobile API through `aiosomecomfort`. The key for each thermostat is its identifier in the RedLink registry. Example output, in part:
 
 ```
 {
@@ -571,24 +517,16 @@ I opted for using the "real time" interface, since that would allow me to contro
 
 Others may be interested in more or different values from the real-time XML document. The script can easily be extended as desired. Note: TED5000 has been discontinued and is difficult to source; the module remains in pivac for existing users.
 
-## Example 4: Honeywell mytotalconnectcomfort.com
-This is a website targeted specifically at owners of Honeywell WiFi thermostats, or RedLink thermostats connected to a RedLink gateway. Honeywell does not make the data APIs for this site publicly available. There are APIs called by the site, but more header spoofing would be required to get the server to generate a valid request. The same information can be retrieved by screen-scraping the site, so I didn't bother to decode the API headers.
-
-This code makes a number of assumptions, so if your personal use is different, you'll have to tweak the scraping code, which uses [Mechanize](https://github.com/python-mechanize/mechanize).
+## Example 4: Honeywell RedLink thermostats
+Honeywell publishes no data API for its WiFi and RedLink thermostats. `RedLink` uses the [`aiosomecomfort`](https://pypi.org/project/AIOSomecomfort/) client for the API that Honeywell's mobile app calls.
 
 Some points to keep in mind:
 
-* You must have a login account on the site.
-* You must have at least one supported thermostat configuration.
-* Not all thermostats support all options; for example, older thermostats do not support query of their state (are they cooling, heating, etc.)
-* The code maintains an active login session to improve performance and minimize booting due to "too many logins"
-* The code supports only one location. If you have multiple locations you will need to modify the scraping code.
-* The thermostats will report additional properties such as setpoint. These are output in the JSON as a nested JSON object.
-* The website supports the ability to change thermostat settings (setpoint, mode, etc.) This library does not currently implement that feature. You will need to change the scraping code.
-* Mechanize has its History object set to NoHistory in the code. Keep in mind if you change this, the history will cause the process to grow and eventually crash your RPi. If you do this, make sure you periodically call Browser's clear_history() method.
-* Mechanize and the libraries it uses went through some changes from Python 2 to Python 3. Pivac has been fully converted. Make sure you get the right stuff. Also, the regex library it uses changed behavior with Python 3.9. My code requires regex=2022.3.2 to avoid the crazy escape sequence updates.
-
-There is a site that provides an undocumented way to access Honeywell's REST API interface, [here](http://dirkgroenen.nl/projects/2016-01-15/honeywell-API-endpoints-documentation/).
+* You must have a login account with Honeywell and at least one supported thermostat.
+* Older thermostats do not report their state (cooling, heating and so on).
+* The module keeps one login session and refreshes the thermostats in parallel. Honeywell limits request rates, and the module stays out for ten minutes when it is told so.
+* The module supports one location.
+* With its `commands:` block enabled, the module sets a thermostat's setpoint or mode from MQTT messages, which is how Home Assistant controls the thermostats. `docs/home-assistant-mqtt.md` describes the topics.
 
 ## Example 5: Arduino Pressure Sensors
 The `ArduinoSensor` module polls a small Arduino web server over HTTP. The Arduino reads a ratiometric pressure sensor (0.5–4.5V output), converts the voltage to PSI, and returns it as a simple JSON response. This approach is useful when you need analog inputs that the RPi doesn't natively support well.
@@ -596,6 +534,26 @@ The `ArduinoSensor` module polls a small Arduino web server over HTTP. The Ardui
 A single module implementation can serve multiple sensor instances by using the `module:` key in each config section. For example, the hydronic loop and DHW pressure sensors each have their own config section (`pivac.ArduinoPSI` and `pivac.ArduinoThermPSI`) with different IP addresses, both pointing to `module: pivac.ArduinoSensor`.
 
 The Arduinos are configured with static IP addresses in your config file. If an Arduino is unreachable (timeout), a warning is logged and the module returns an empty delta — the service continues running and retries on the next poll interval.
+
+# Home Assistant
+
+`HomeAssistantMQTT` publishes the Signal K paths its rules table matches to a Home Assistant broker, with MQTT discovery, so each value appears as an entity with no configuration on the Home Assistant side. `scripts/ha-dashboard.py` generates a dashboard from those entities. The plan, the install steps and the MQTT output are in `docs/home-assistant-plan.md`, `docs/home-assistant-install.md` and `docs/home-assistant-mqtt.md`.
+
+# Hardware
+
+`hardware/` holds two boards for the Phoenix Contact RPI-BC DIN-rail enclosure, generated by script and built in KiCad: INT carries the Pi header, the 1-Wire bus master and the isolated relay inputs, and EXT carries the field terminals and the supply. Their documents are in `docs/io-boards/`, filed by revision.
+
+# Related repositories
+
+| Repository | Holds |
+|------------|-------|
+| [Arduino](https://github.com/dglcinc/Arduino) | Sketches for the pressure, water-meter and Modbus nodes that `ArduinoSensor`, `DomesticWater` and `ChiltrixModbus` read |
+| `airmaster` (private) | AirMaster, the Pico W module for Unico air handlers: firmware, boards, case and documents. This repository keeps its two readers, `UnicoSCB` and `ArduinoSensor`, and `docs/unico-scb-protocol.md` |
+| [ha-airmaster](https://github.com/dglcinc/ha-airmaster) | The Home Assistant integration for AirMaster units |
+
+# Documentation
+
+`docs/` holds the design notes, measurements and procedures behind the installation: the heat pump and hydronic loops (`chiltrix-*`, `hydronic-*`), the air handlers (`unico-*`), the probes (`onewire-notes.md`, `ds18b20-*`), the boiler reader (`sentry-cv-notes.md`), Grafana alerting (`grafana-alerting-notes.md`) and operations (`operational-notes.md`).
 
 # Licensing
 

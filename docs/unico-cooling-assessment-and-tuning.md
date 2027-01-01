@@ -836,7 +836,7 @@ rather than one more series.
 **Y2 is read on the air-handler node.** A 792 relay with its 24 VAC coil across Y2 and C at the
 master bedroom's air handler feeds the node that also reads the coil's water and air, so the fan stage, the coil and
 the room are sampled together at the zone that raises the question. Wiring and sketch are in
-`docs/mbr-air-handler-node-plan.md`.
+the `airmaster` repository's `docs/nodes/mbr-air-handler-node-plan.md`.
 
 ---
 
@@ -1259,7 +1259,7 @@ reading lay between 75 and 76.4 °F, while the return air read 72.2 to 73.9 °F.
 probably about 2. Three causes fit: the thermostat runs warm, from sun on it or its wall and from
 its slower response; the Unico's high-velocity outlets short-circuit some 55 °F supply air to the
 return grille; or the grille draws from a cooler part of the room. The fan-on check of
-`docs/mbr-air-handler-node-plan.md` §6 step 3, run at about 10:30 on a sunny morning, separates
+the `airmaster` repository's `docs/nodes/mbr-air-handler-node-plan.md` §6 step 3, run at about 10:30 on a sunny morning, separates
 them. A thermostat still 2 °F above the return air with no conditioned air moving is reading warm,
 and the call runs longer than the room needs. If the two agree, the gap belongs to the running
 coil, and the thermostat reads the room.
@@ -2431,7 +2431,7 @@ zone.
 Build this only after the loop sensors and the primary flow meter, which cost less and answer
 larger questions ([8](#8-sequence)). It remains the only route to attribution within a loop and to
 the sensible and latent split at a single coil. The build plan for the master bedroom's node,
-with wiring, sketch and pivac config, is `docs/mbr-air-handler-node-plan.md`; this appendix holds
+with wiring, sketch and pivac config, is the `airmaster` repository's `docs/nodes/mbr-air-handler-node-plan.md`; this appendix holds
 the reasoning behind it.
 
 ## E.1 Everything hangs off one Arduino at the air handler
@@ -2714,7 +2714,7 @@ water in it and the duct mass all need to reach steady state.
 | `environment.inside.hvac.ah.mbr.y2` | 0/1 | node |
 
 > Y2 is sensed on the node, through a 24 VAC relay at the air handler
-> (`docs/mbr-air-handler-node-plan.md` §3.3), and never also through `pivac.GPIO`. Publishing the
+> (the `airmaster` repository's `docs/nodes/mbr-air-handler-node-plan.md` §3.3), and never also through `pivac.GPIO`. Publishing the
 > same signal on both paths would split its history the day one is retired.
 
 The four secondary-loop sensors in [4.2](#42-the-sensor-package) go on the Pi's
