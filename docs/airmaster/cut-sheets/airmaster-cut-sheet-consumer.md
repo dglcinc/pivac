@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
 <!-- Copyright David Lewis -->
 
-# AirMaster for the homeowner
+# Your Unico air handlers, on your phone
 
 > Finally, an easy way to see and tune your Unico air handlers from your phone, with options to join your other systems, up to full house automation.
 

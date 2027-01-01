@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
 <!-- Copyright David Lewis -->
 
-# AirMaster: a connected module for the Unico S.M.A.R.T. Control Board
+# A connected module for the Unico S.M.A.R.T. Control Board
 
 > An easy way for dealers and owners to monitor and adjust Unico air handlers remotely, with integration options for other systems, including full house automation.
 

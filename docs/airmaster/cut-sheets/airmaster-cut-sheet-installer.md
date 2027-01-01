@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
 <!-- Copyright David Lewis -->
 
-# AirMaster for the installer
+# WiFi monitoring and airflow control for Unico air handlers
 
 > Finally, an easy way to monitor and adjust Unico air handlers remotely, with open integrations for the rest of the plant, up to full house automation.
 
