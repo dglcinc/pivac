@@ -298,9 +298,84 @@ The owner of a high-end house expects one touch screen for everything, and often
 4. The two fit together. Crestron Home and Control4 both accept third-party drivers, and AirMaster's interface is local and documented, so a driver could put each air handler's call, airflow and ΔT on the client's Crestron screen. No such driver exists yet.
 5. Dedicated wall panels cost about $2,530 for Crestron's 10-inch model. A wall-mounted iPad does the same job for Home Assistant.
 
+## 11. Patent search
+
+This is a preliminary keyword search of Google Patents made on 2027-01-01. It is no legal opinion and no clearance to sell. It ran no classification search, and applications filed in about the last 18 months are unpublished.
+
+The control board's protocol belongs to Unico and is outside the candidates. The search covered what the unit does with the data.
+
+| Topic | Prior art found | Blocking claim found |
+|---|---|---|
+| Module on a blower control's service port | Around it | None |
+| Delivered heat from the blower's own CFM | Each element | None |
+| Coil heat with no call | In the literature | None |
+| Ceiling fan from return air and thermostat | Nearby | None |
+| Save found settings, restore in one step | Crowded | None |
+| Unico's own patents | Mechanical only | None |
+
+1. Service-port module: Regal Beloit holds live claims on wireless inside the motor (US10006462, US10844861) and on a wirelessly configured interface module that controls a motor (US20240093897). Carrier's phone-configuration applications are abandoned. Emerson's retrofit monitors read control lines and write nothing (US9551504, US10670293). No document found claims a module on a maker's PC service port that reads status and writes stored airflow.
+2. US20240093897 is the one to read with an attorney. Its module controls the motor itself. AirMaster writes settings to Unico's board, which controls the motor.
+3. Delivered heat: 1.08 × CFM × ΔT is trade practice, and airflow from motor data is patented many times (Lennox US8880224 among them). No claim found multiplies the motor's own reported CFM by measured air ΔT. Novelty is low because each element is known.
+4. Coil heat with no call: NIST's air handler fault rules (NISTIR 6964) list a leaking coil valve, and a 2025 paper calls coil temperature difference the traditional test. Belimo's patent on the same four sensors (US10465925) covers lack of airflow. Published literature makes a broad claim unobtainable for anyone.
+5. Ceiling fan: Delta T, the maker of Big Ass Fans, holds live claims to 2030 on a sensor near the ceiling and one near the floor setting fan speed (US11598344, US12006945). Lutron describes a thermostat passing HVAC mode to a fan (US10379208). No document found uses an air handler's return air against the room thermostat as the signal.
+6. Restore: backup and restore of HVAC settings is well covered (Lennox US8762666, expired; Resideo US11156375; KMC US10006654). Capturing the found settings before the first write is common software practice.
+7. Unico: its patents found cover outlets, a blower restrictor and a packaged unit, all expired. Its one controls application, a ventilation damper (US20150204571), is abandoned. Nothing found covers the control board or its PC tool. A second company named Unico makes motor drives, and the applicant's address on that application was not confirmed.
+
+## 12. What is patentable and how to protect it
+
+The search found nothing that blocks the design. It also found little that a patent would protect broadly, for three reasons: the protocol is Unico's, each method's elements are published, and the design has been public since October 2026.
+
+| Candidate | First public | Prospect |
+|---|---|---|
+| Fan speed from return air minus thermostat | 2026-12-19 | Best of the five; narrow |
+| Service-port module as a combination | 2026-10-18 to 2026-12-02 | Possible; narrow |
+| Delivered heat from the blower's CFM | 2026-11-01 | Weak |
+| Coil heat with no call | 2026-11 | None |
+| Save and restore | 2026-12-02 | None |
+
+1. Fan speed: the claim would be a method that infers stratification from the air handler's return air and the thermostat, with no added room sensor, and sets a fan from it. It must stay clear of Delta T's ceiling and floor sensors. The measured result, 16 to 18 % more coil output, supports its usefulness.
+2. Module: the claim would be the combination of a host on the maker's service port, power from the 24 VAC, passive reading, and guarded writing with limits and a saved original. An examiner may find the combination obvious.
+3. Dates: the first public commits are in the public repositories. United States law gives the inventor one year from their own disclosure, so the earliest deadline is 2027-10-18. Most other countries give none, so foreign rights to what is published are gone.
+
+Recommendations, in order of value:
+
+1. **Treat the licences and Unico's agreement as the main protection.** The firmware, board and case are copyrighted and published under terms that reserve commercial use. A maker or competitor needs a licence to sell them. The protocol is Unico's, so a product needs Unico's consent whatever is patented.
+2. **Take one consultation with a patent attorney before July 2027** on candidates 1 and 2, with this section and US20240093897 in hand. If the attorney sees a claim, file one provisional application covering both before 2027-10-18. A provisional holds the date for a year at a low filing fee; the attorney's drafting is the larger cost.
+3. **Keep new inventions out of the public repositories until that decision.** A push publishes the idea that day and starts its own one-year clock. The candidates above are already public; this applies to what comes next.
+4. **Count the public record as protection.** The dated commits are prior art against anyone who later tries to patent the same methods, Unico included. They secure the freedom to keep using the design.
+5. **Register the firmware's copyright** before licensing talks. Registration is inexpensive and is needed to sue in the United States.
+6. **Skip a design patent on the case** unless the case becomes the product's look. The same one-year limit runs from 2026-11-16.
+7. **Protect a new name as a trademark** once one is chosen (section 13).
+
+## 13. Name search
+
+"AirMaster" is crowded in HVAC and the risk is high. Records were read on the USPTO's status pages and on Justia on 2027-01-01.
+
+| Mark | Owner | Goods | Status |
+|---|---|---|---|
+| AIRMASTER | Airmaster Fan Company | Fans, air moving equipment | Live, reg. 923452 |
+| AIRMASTER | Airmaster Fan Company | Roof, duct and ceiling fans | Live, reg. 5227447 |
+| AIRMASTER | Airmaster Fan Company | Space heaters | Live, reg. 5082228 |
+| AIRMASTER, word and logo | Airmaster Fan Company | HVAC units, air handlers | Allowed 2026-11-03 |
+| AIR MASTER | Airmaster Fan Company | Air moving equipment | Allowed 2026-11-03 |
+| AIRMASTER ULTRA | Aquion (RainSoft) | Duct air purifiers | Live, reg. 4113763 |
+| AIRMASTER | M.D. Manufacturing | Central vacuums | Live, reg. 4639780 |
+| AIRMASTER | Thales | Airborne radar | Live, reg. 5881834 |
+| AIR MASTERS | Air Masters Corporation | HVAC contracting | Registered |
+
+1. Airmaster Fan Company owns 35 of the 91 AIRMASTER records on Justia. Its 2026 applications, serials 99914580 and 99914620, name "HVAC units; Air handlers; Air handling units".
+2. A WiFi module for an air handler would register in Class 9, where the only live AIRMASTER found is the radar. That helps little: related goods conflict across classes, and a module that plugs into an air handler is closely related to air handlers.
+3. Others use the name unregistered or abroad: Airmaster A/S in Denmark (ventilation units), Airmaster Equipments Emirates (grilles and dampers) and Airmaster in Australia (HVAC service).
+4. No one was found using the name for a thermostat, an HVAC controller or a monitoring module.
+5. Unico's marks are UNICO SYSTEM, UNICHILLER and TWIST FIT. None resembles AirMaster.
+6. airmaster.com has been registered since 1997 and shows no site.
+7. The USPTO's own search, state registers and foreign registers were not run.
+
+**Recommendation.** Choose another name before any money goes into the brand, and have a trademark attorney clear it. The unit, its firmware, the Home Assistant integration and the cut sheets all carry "AirMaster" today as a working name, which a private installation may keep.
+
 ## What this means
 
-**AirMaster.** It has no direct competitor, and it gives Unico what Trane, Carrier, Lennox and Daikin already give their dealers. Its exposure is its dependence on a control board protocol that Unico has not published: Unico could change the protocol or ship its own module.
+**AirMaster.** It has no direct competitor, and it gives Unico what Trane, Carrier, Lennox and Daikin already give their dealers. Its exposure is its dependence on a control board protocol that Unico owns and has not published: Unico could change the protocol or ship its own module. A patent would change that little (section 12), and the name needs replacing before it becomes a product (section 13).
 
 **pivac.** Its parts have substitutes and its whole has none found. An installer who standardises on tekmar or HBX controls gets that maker's monitoring for the boiler side. The closest in kind is OpenEnergyMonitor, which is open and measures heat and electricity for one heat pump. Chiltrix leaves Modbus integration to the customer, which pivac's reader does.
 
@@ -381,3 +456,7 @@ The owner of a high-end house expects one touch screen for everything, and often
 58. Wink: https://www.consumerreports.org/smart-home/wink-tells-users-pay-up-or-we-will-disable-smart-home-hub/
 59. MyQ: https://www.home-assistant.io/blog/2023/11/06/removal-of-myq-integration/
 60. Nexia: https://www.contractingbusiness.com/hvacrdb/trane-comfortlink-ii-now-includes-remote-climate-management-nexia-home-intelligence
+61. Patents: https://patents.google.com/patent/US20240093897A1/en, and the same address with each number cited in section 11
+62. NIST air handler fault rules: https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir6964.pdf
+63. Trademark records: https://trademarks.justia.com/search?q=airmaster and the USPTO status page for each serial, https://tsdr.uspto.gov/
+64. Unico's marks: https://trademarks.justia.com/owners/unico-inc-2460716

@@ -79,5 +79,5 @@ Trane, Carrier, Lennox and Daikin offer their dealers remote diagnostics on thei
 1. Safety and radio approval of the assembly. The radio module carries its own FCC grant; the assembly has none.
 2. Unico's review of the control board protocol as the unit speaks it, and of which settings the page may change.
 3. Validation on each Unico model and control board firmware. Five units have run since November 2026.
-4. A name search on "AirMaster".
+4. A new name. "AirMaster" is crowded in HVAC: Airmaster Fan Company holds live registrations and 2026 applications that name air handlers (`../competitive-analysis.md`, section 13).
 5. A production build. The units in service are hand built, at about $71 in parts and case in a batch of five.
