@@ -19,31 +19,23 @@ AirMaster is a WiFi module that plugs into the control box's USB port and the ai
 
 ## Benefits
 
-| For | Benefit | Note |
+| For | Feature | Benefit |
 |---|---|---|
-| Installer | Airflow set from a phone | 1 |
-| Installer | Calls and airflow seen live | 2 |
-| Installer | Coil performance measured | 3 |
-| Installer | Faults found from data | 4 |
-| Homeowner | Each air handler on a phone | 5 |
-| Homeowner | No account, no subscription | 6 |
-| Homeowner | Works with Home Assistant | 7 |
-| Unico | A connected product, no cloud to run | 8 |
-| Unico | Fewer laptop support sessions | 9 |
-| Unico | Field data on installed units | 10 |
-| Unico | Open to integrators | 11 |
+| Installer | Airflow settings on a phone | Sets every call's CFM with no Windows laptop, ECMConfig install or cable at the unit. The page enforces the model's limit and keeps the settings it found. |
+| Installer | Live calls, CFM and RPM | Confirms thermostat and zone wiring in one look, on the case LEDs and on the page. |
+| Installer | Coil water and air ΔT | Measures delivered heat: BTU/h = 1.08 × CFM × ΔT. |
+| Installer | Readings on every unit | Finds faults from data. Five units showed a leaking zone valve, ductwork at the 1800 RPM limit near 495 CFM, and a coil at 0.84 effectiveness against 0.89 in the bulletin. |
+| Installer | Return air temperature | Finds room air flow problems. A ceiling fan cut return air from 7.8 to 3.3 °F above the thermostat and raised coil output 16 to 18 %. |
+| Homeowner | A tile for each air handler | Sees every unit's call, airflow and temperatures on a phone. |
+| Homeowner | Served from the unit | Needs no account and no subscription. Nothing leaves the house. |
+| Homeowner | Home Assistant discovery | Gets history, alerts and a dashboard card with no configuration. |
+| Homeowner | Choice of who monitors | Lets the installer watch the system, the owner, or both. |
+| Unico | The unit is the server | Adds a connected product with nothing to host and no customer data to hold. |
+| Unico | Settings and calls on a phone | Replaces laptop support sessions. An owner or dealer reads the unit during the call. |
+| Unico | Measured CFM, RPM and coil ΔT | Shows how installed units perform against the bulletins. The owner chooses whether to share; the unit sends nothing by default. |
+| Unico | Documented, versioned interface | Lets a controls integrator build on a Unico system without a gateway. |
 
-1. The installer needs no Windows laptop, ECMConfig install or USB cable at the unit. The page enforces the model's airflow limit and keeps the settings found at first read.
-2. Five LEDs on the case show the fan and the calls at the air handler. The page shows the same calls with airflow in CFM and blower speed in RPM, which confirms thermostat and zone wiring in one look.
-3. Water ΔT and air ΔT read in the direction of the call. Airflow and air ΔT together give delivered heat: BTU/h = 1.08 × CFM × ΔT.
-4. On the five units in service the readings found a zone valve passing water to an idle coil, ductwork that reached the 1800 RPM limit at about 495 CFM, and a coil at 0.84 effectiveness against 0.89 in the bulletin.
-5. A tile for every unit in the house shows its call, airflow and temperatures.
-6. The page is served by the unit. Nothing leaves the house.
-7. The units appear in Home Assistant without configuration, with a dashboard card.
-8. The unit is the server. Unico would host nothing and hold no customer data. Trane, Carrier, Lennox and Daikin offer their dealers remote diagnostics on their own communicating equipment (`../competitive-analysis.md`).
-9. An owner or dealer on a support call reads the unit's calls, airflow and settings from a phone, with no laptop at the air handler.
-10. Measured airflow, blower speed and coil ΔT on installed systems show how units perform against the bulletins. Collection would be the owner's choice; the unit sends nothing by default.
-11. The interface is documented and versioned, so a controls integrator can build on a Unico system without a gateway.
+Trane, Carrier, Lennox and Daikin offer their dealers remote diagnostics on their own communicating equipment (`../competitive-analysis.md`).
 
 ## Specifications
 

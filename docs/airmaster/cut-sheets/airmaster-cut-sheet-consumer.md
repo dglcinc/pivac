@@ -22,12 +22,26 @@ AirMaster shows what each Unico air handler in your house is doing, on your phon
 
 ## Why have one
 
-1. You can see that a room's system is running and delivering heat or cooling, without opening the air handler.
-2. Your installer can set airflow for comfort and quiet from a phone, and can put the original settings back in one step.
-3. When something is wrong, the readings show where: no call from the thermostat, a call with no airflow, or airflow with no heat in the coil.
-4. Your data stays in your house. The box serves its own page and sends nothing to a company.
-5. You pay no subscription.
-6. You add the page to your phone's home screen like an app.
+| Feature | Benefit |
+|---|---|
+| Live page for each air handler | Know that a room's system is running and delivering, without opening the air handler. |
+| Readings at every step | See where a problem starts: no call from the thermostat, a call with no airflow, or airflow with no heat in the coil. |
+| Return air temperature | Find problems with your room's air flow. Return air far warmer than the thermostat reading means heat is collecting at the ceiling. |
+| Airflow set from a phone | Your installer tunes each room for comfort and quiet, and can put the original settings back in one step. |
+| Served from the box | Your data stays in your house. The box sends nothing to a company. |
+| No account | You pay no subscription, and the page goes on your phone's home screen like an app. |
+
+## Who watches it
+
+You choose who monitors the system.
+
+| Choice | What you get |
+|---|---|
+| Your installer | Your installer watches the readings and calls you when something looks wrong. You do nothing. |
+| You | You open the page, or Home Assistant, whenever you like. Nothing leaves the house. |
+| Both | You and your installer see the same readings, so a service call starts from the facts. |
+
+Installer monitoring runs over a secure connection into your network that you approve and can end.
 
 ## With Home Assistant
 
@@ -55,4 +69,4 @@ Other software can read the units through a documented interface, for a custom s
 
 1. The box shows live readings. History and alerts need Home Assistant or similar software.
 2. Changing a setting needs the password on the unit's label, or one you choose.
-3. The page works on your home network. Viewing it away from home needs a secure connection that you or an integrator set up.
+3. The page works on your home network. Viewing it away from home, by you or your installer, needs a secure connection that you or an integrator set up.

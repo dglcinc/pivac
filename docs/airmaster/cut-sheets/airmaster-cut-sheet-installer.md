@@ -11,25 +11,17 @@ AirMaster puts a Unico air handler's control board on your phone. Plug it into t
 
 ## What you get
 
-| Task | With AirMaster | Note |
-|---|---|---|
-| Set airflow | From a phone, per call | 1 |
-| Undo a change | One-step restore | 2 |
-| Check wiring | Calls shown live | 3 |
-| Commission a coil | Water and air ΔT | 4 |
-| Prove delivery | Airflow × air ΔT | 5 |
-| Several units | One page, a tile each | 6 |
-| Service call | Read the unit first | 7 |
-| Custom systems | Documented interface | 8 |
-
-1. The page sets the stored airflow and RPM limit for G, Y1, Y2, W1, W2 and E, and the Air Cycle, comfort style and damper settings. It refuses a value beyond the model's limit. You need no Windows laptop and no ECMConfig.
-2. The unit reads and keeps the settings it finds before it allows a change. Restore writes them back.
-3. LEDs on the case show the fan and the calls. The page names the call in force, such as "Cooling, high", with actual CFM and RPM. A miswired thermostat or zone panel shows at once.
-4. ΔT reads positive when the coil works with the call. A negative figure means the coil works against it.
-5. BTU/h = 1.08 × CFM × air ΔT, from airflow the control board reports and temperatures the unit measures.
-6. Each unit finds the others on the network. `airmaster.local` opens one of them, and its tiles open the rest.
-7. With the owner's network reachable, the same page works remotely. That needs a secure path the owner or an integrator sets up; the unit has none built in.
-8. Home Assistant finds the units by itself. Other software reads them over HTTP or MQTT.
+| Feature | Benefit |
+|---|---|
+| Airflow settings on your phone | Set the CFM for every call in a minute, with no Windows laptop and no ECMConfig. The page refuses a value beyond the model's limit. |
+| One-step restore | Try a setting without risk. The unit saves the settings it found and writes them back when you ask. |
+| Live calls, CFM and RPM | Catch a miswired thermostat or zone panel before you leave. The case LEDs and the page name the call in force, such as "Cooling, high". |
+| Coil water and air ΔT | Commission by measurement. A negative ΔT tells you the coil is working against the call. |
+| Delivered BTU/h | Show the owner what the system delivers: 1.08 × CFM × air ΔT, from the board's own airflow and measured temperatures. |
+| Return air temperature | Find problems with room air flow. Return air far above the thermostat reading means heat is pooling at the ceiling. |
+| A tile for every unit | See the whole house on one page. The units find each other, and `airmaster.local` opens them. |
+| Remote view | Read the unit before you drive out, once the owner gives you a secure path into their network. |
+| Open interface | Build the custom system your client asks for. Home Assistant finds the units by itself, and other software reads them over HTTP or MQTT. |
 
 ## Found on a working system
 
@@ -40,6 +32,7 @@ Five units in one house, in service since November 2026, showed:
 3. A hot water coil at 0.84 effectiveness against 0.89 in the bulletin.
 4. Water circulating through an idle coil after a control wiring error.
 5. The change in output from 375 to 450 to 400 CFM on one zone, measured night by night.
+6. Heat pooling under a high ceiling: return air 7.8 °F above the thermostat, cut to 3.3 °F by a ceiling fan, with 16 to 18 % more heat from the coil.
 
 ## Installation
 
