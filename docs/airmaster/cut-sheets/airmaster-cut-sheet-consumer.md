@@ -5,7 +5,7 @@
 
 Cut sheet for homeowners. Draft for review.
 
-![AirMaster in its case](../rev-d/air-handler-pico-revd-case-closed-top.png)
+![AirMaster Rev D.1 in its black case](airmaster-d1-black.png)
 
 AirMaster shows what each Unico air handler in your house is doing, on your phone. It is a small box at the air handler that your installer plugs in. It uses your home WiFi and needs no account.
 

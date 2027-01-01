@@ -5,7 +5,7 @@
 
 Cut sheet for Unico. Draft for review.
 
-![AirMaster in its case](../rev-d/air-handler-pico-revd-case-closed-top.png)
+![AirMaster Rev D.1 in its black case](airmaster-d1-black.png)
 
 AirMaster is a WiFi module that plugs into the control box's USB port and the air handler's 24 VAC. It shows what the control board is doing, measures what the coil delivers, and sets airflow from a phone. It needs no cloud service, no account and no change to the control board.
 

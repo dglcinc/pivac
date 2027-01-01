@@ -5,7 +5,7 @@
 
 Cut sheet for installing contractors. Draft for review.
 
-![AirMaster in its case](../rev-d/air-handler-pico-revd-case-closed-top.png)
+![AirMaster Rev D.1 in its black case](airmaster-d1-black.png)
 
 AirMaster puts a Unico air handler's control board on your phone. Plug it into the control box's USB port and 24 VAC, scan the label, and read the calls, the airflow and the coil temperatures. Set airflow from the same page.
 
